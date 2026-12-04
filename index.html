@@ -1579,7 +1579,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <div class="stat-main">
       <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
       <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sRate">正答率</span></div>
-      <div class="stat"><b id="menuStatBest">0</b><span data-i18n="sBest">最高連続</span></div>
+      <div class="stat"><b id="menuStatToday">0</b><span data-i18n="sToday">今日の復習</span></div>
     </div>
     <div class="stat-sub">
       <span><span data-i18n="sEarly">前の席</span> <b id="menuEarlyRate">-</b></span>
@@ -1598,9 +1598,9 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
         <span data-i18n="mLive">実戦</span>
         <span class="menu-btn-sub" data-i18n="mLiveSub">コンピューターと対戦</span>
       </button>
-      <button class="menu-btn secondary" id="btnGoTut">
-        <span data-i18n="mTut">入門</span>
-        <span class="menu-btn-sub" id="tutMenuSub">ルールと役を学ぶ</span>
+      <button class="menu-btn secondary" id="btnGoReview">
+        <span data-i18n="mReview">復習</span>
+        <span class="menu-btn-sub" id="btnReviewSub">今日の復習 0問</span>
       </button>
     </div>
     <div class="menu-row">
@@ -1614,6 +1614,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       </a>
     </div>
   </div>
+  <a class="info-link" id="tutLink" href="#"><span class="tl-long">ポーカー入門</span><span class="tl-short">入門</span></a>
   <a class="info-link" id="howToLink" href="./how-to-use.html" data-guide="how-to-use.html" data-i18n="howTo">使い方</a>
 
   <p class="disclaimer" data-i18n="disclaimer">当サイトは学習・娯楽目的の情報サイトです。実際の金銭を賭けるギャンブルを推奨するものではありません。紹介する戦略は勝利を保証するものではなく、当サイトの情報を利用した結果について一切の責任を負いません。</p>
@@ -1623,13 +1624,14 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 <div class="view" id="playView">
   <div class="play-header">
     <button class="back-btn" id="backFromPlay" data-i18n="menu">メニュー</button>
-    <span class="mode-badge" data-i18n="mPlay">判断練習</span>
+    <span class="mode-badge" id="modeBadge" data-i18n="mPlay">判断練習</span>
   </div>
 
   <div class="stats">
     <span><span data-i18n="sTotal">出題数</span>: <b id="statTotal">0</b></span>
     <span><span data-i18n="sRate">正答率</span>: <b id="statRate">-</b></span>
     <span><span data-i18n="sStreak">連続正解</span>: <b id="statStreak">0</b></span>
+    <span><span data-i18n="sToday">今日の復習</span>: <b id="statReview">0</b></span>
   </div>
 
   <div class="table-area" id="tableArea">
@@ -1648,6 +1650,14 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       <button class="choice" data-action="fold" data-i18n="a_fold">フォールド</button>
     </div>
     <div class="kbd-hint" data-i18n="kbd">キーボード: R レイズ / F フォールド / Enter 次へ</div>
+  </div>
+
+  <div class="review-empty" id="reviewEmpty">
+    <div class="review-empty-msg"><p id="reviewEmptyText"></p></div>
+    <div class="review-empty-btns btn-row">
+      <button type="button" class="btn-menu" id="reviewEmptyBackBtn" data-i18n="menu">メニュー</button>
+      <button class="next-btn" id="reviewEmptyMainBtn"></button>
+    </div>
   </div>
 </div>
 
@@ -1860,8 +1870,8 @@ const I18N = {
   "mPlaySub": "Decide whether to play your two cards",
   "mLive": "Live play",
   "mLiveSub": "Play against the computer",
-  "mTut": "Basics",
-  "mTutSub": "Learn the rules and hands",
+  "mReview": "Review",
+  "sToday": "Due today",
   "mChart": "Hand chart",
   "mChartSub": "Hands to play by seat",
   "cHint": "Upper right: suited. Lower left: offsuit. Diagonal: pocket pairs. Tap a cell to see which seats play it.",
@@ -1907,8 +1917,8 @@ const I18N = {
   "mPlaySub": "Decide si juegas tus dos cartas",
   "mLive": "Partida",
   "mLiveSub": "Juega contra la computadora",
-  "mTut": "Inicio",
-  "mTutSub": "Aprende las reglas y las manos",
+  "mReview": "Repaso",
+  "sToday": "Para hoy",
   "mChart": "Tabla de manos",
   "mChartSub": "Manos para jugar según el asiento",
   "cHint": "Arriba a la derecha: suited. Abajo a la izquierda: offsuit. En diagonal: parejas de mano. Toca una casilla para ver desde qué asientos se juega.",
@@ -1954,8 +1964,8 @@ const I18N = {
   "mPlaySub": "用發到的兩張牌決定是否參與",
   "mLive": "實戰",
   "mLiveSub": "與電腦對戰",
-  "mTut": "入門",
-  "mTutSub": "學習規則與牌型",
+  "mReview": "複習",
+  "sToday": "今日複習",
   "mChart": "起手牌表",
   "mChartSub": "各位置可參與的手牌",
   "cHint": "右上是同花，左下是不同花，斜線上是口袋對。點一格可以看到哪些位置會參與。",
@@ -2001,8 +2011,8 @@ const I18N = {
   "mPlaySub": "받은 두 장으로 참여할지 판단",
   "mLive": "실전",
   "mLiveSub": "컴퓨터와 대전",
-  "mTut": "입문",
-  "mTutSub": "규칙과 족보 배우기",
+  "mReview": "복습",
+  "sToday": "오늘 복습",
   "mChart": "핸드 표",
   "mChartSub": "자리별로 참여할 핸드",
   "cHint": "오른쪽 위는 수티드, 왼쪽 아래는 오프수트, 대각선은 포켓 페어입니다. 칸을 누르면 그 핸드로 참여하는 자리가 나옵니다.",
@@ -2085,8 +2095,71 @@ let currentStreak = num(savedState.currentStreak), bestStreak = num(savedState.b
 // 席の分け方: 前の席（UTG・HJ）、後ろの席（CO・BTN）、ブラインド（SB）
 let groupStats = { early:{total:0,correct:0}, late:{total:0,correct:0}, blind:{total:0,correct:0} };
 if(savedState.groupStats) Object.keys(groupStats).forEach(k => { const g = savedState.groupStats[k]; if(g) groupStats[k] = { total:num(g.total), correct:num(g.correct) }; });
+
+// ---------- 復習（ブラックジャック版と同じしくみ） ----------
+// 短期: 間違えた直後に数問後で出し直し、その場で覚え直す（問題数で数える）
+// 長期: その場で正解できたら、1日→3日→7日→14日→30日後と日数で間隔を広げて確かめる
+//       30日後の確認にも正解したら「定着」としてリストから外す
+// 問題は「席と手」（例：UTG・A9o）で覚える。出し直すときのマークは毎回変える
+const SHORT_GAP = 2;
+const LONG_INTERVAL_DAYS = [1, 3, 7, 14, 30];
+let reviewQueue = [];
+let questionCounter = num(savedState.questionCounter);
+let isReviewMode = false, reviewSession = [], reviewSessionTotal = 0, reviewSessionCorrect = 0;
+function dayStartAfter(n){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); }
+function questionKey(q){ return q.pos + '|' + q.hc; }
+function normalizeQueue(list){
+  const seen = new Set(), out = [];
+  (Array.isArray(list) ? list : []).forEach(it => {
+    const q = it && it.question;
+    if(!q || typeof q.pos !== 'string' || typeof q.hc !== 'string') return;
+    const key = questionKey(q); if(seen.has(key)) return; seen.add(key);
+    const question = { pos: q.pos, hc: q.hc };
+    if(it.phase === 'long' && typeof it.level === 'number' && typeof it.dueTime === 'number') out.push({ question, phase:'long', level: it.level, dueTime: it.dueTime });
+    else out.push({ question, phase:'short', dueAt: typeof it.dueAt === 'number' ? it.dueAt : 0 });
+  });
+  return out;
+}
+reviewQueue = normalizeQueue(savedState.reviewQueue);
+function isDue(it){ return it.phase === 'long' ? it.dueTime <= Date.now() : it.dueAt <= questionCounter; }
+// 「今日の復習」＝ 間違えて覚え直し中の問題すべて ＋ 期日が来た長期の問題
+function isTodayItem(it){ return it.phase !== 'long' || isDue(it); }
+function todayCount(){ return reviewQueue.filter(isTodayItem).length; }
+function longPendingCount(){ return reviewQueue.filter(it => it.phase === 'long' && !isDue(it)).length; }
+function peekDueReviewItem(){
+  return reviewQueue.filter(isDue).sort((a, b) => {
+    if(a.phase !== b.phase) return a.phase === 'short' ? -1 : 1;
+    return a.phase === 'short' ? a.dueAt - b.dueAt : a.dueTime - b.dueTime;
+  })[0] || null;
+}
+function findQueued(q){ const k = questionKey(q); return reviewQueue.find(it => questionKey(it.question) === k) || null; }
+function removeFromQueue(it){ const i = reviewQueue.indexOf(it); if(i !== -1) reviewQueue.splice(i, 1); }
+// 間違えたとき: 短期に戻して数問後に出し直す。返り値は案内文を作る関数
+function scheduleWrong(q){
+  let it = findQueued(q);
+  if(!it){ it = { question: { pos: q.pos, hc: q.hc } }; reviewQueue.push(it); }
+  it.phase = 'short'; it.dueAt = questionCounter + SHORT_GAP; delete it.level; delete it.dueTime;
+  return () => L('この問題は復習リストに入り、' + SHORT_GAP + '問後にもう一度出題されます。そこで正解できたら、1日後・3日後・7日後…と間隔を広げて確認します。',
+    'This question goes on your review list and comes back ' + SHORT_GAP + ' questions from now. Get it right then, and it will be checked again after 1 day, 3 days, 7 days and so on.',
+    'Esta pregunta pasa a tu lista de repaso y volverá dentro de ' + SHORT_GAP + ' preguntas. Si la aciertas entonces, se revisará de nuevo después de 1 día, 3 días, 7 días, etc.',
+    '這題已加入複習清單，' + SHORT_GAP + '題後會再次出題。屆時答對的話，會在1天、3天、7天…後再次確認。', '이 문제는 복습 목록에 들어가며 ' + SHORT_GAP + '문제 뒤에 다시 출제됩니다. 그때 맞히면 1일 후, 3일 후, 7일 후… 간격을 넓혀 가며 다시 확인합니다.');
+}
+// 復習の問題に正解したとき: 次の段階へ進める
+function scheduleCorrect(it){
+  if(it.phase !== 'long'){ it.phase = 'long'; it.level = 0; delete it.dueAt; } else it.level++;
+  if(it.level >= LONG_INTERVAL_DAYS.length){
+    removeFromQueue(it);
+    return () => L('30日後の確認にも正解しました。この問題は定着したので、復習リストから外れます。', 'Correct again after 30 days. This one is learned, so it leaves your review list.', 'Correcto de nuevo después de 30 días. Ya la dominas, así que sale de tu lista de repaso.', '30天後再次答對。這題已經記住，將從複習清單中移除。', '30일 후 확인에서도 맞혔습니다. 이 문제는 익혔으므로 복습 목록에서 빠집니다.');
+  }
+  const days = LONG_INTERVAL_DAYS[it.level], level = it.level;
+  it.dueTime = dayStartAfter(days);
+  return () => L('次は ' + days + '日後 に確認します（' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '段階目）。',
+    'Next check in ' + days + (days === 1 ? ' day' : ' days') + ' (step ' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + ').',
+    'Próxima revisión en ' + days + (days === 1 ? ' día' : ' días') + ' (paso ' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + ').',
+    '下次確認：' + days + '天後（第' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '階段）。', '다음 확인은 ' + days + '일 후입니다(' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '단계).');
+}
 function buildStateObject(){
-  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, tutorial: { done: tutState.done }, live: lvSession };
+  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, reviewQueue, questionCounter, tutorial: { done: tutState.done }, live: lvSession };
 }
 function saveState(){
   if(!storageOK) return;
@@ -2132,7 +2205,7 @@ document.getElementById('importFileInput').addEventListener('change', (e) => { c
 
 // 学習記録を削除: 成績を消す（設定は残す）
 document.getElementById('resetStatsBtn').addEventListener('click', () => {
-  if(!confirm(L('学習記録を削除しますか？\n出題数・正答率・席ごとの成績・入門の進み具合・実戦の成績が消えます。元に戻せません。', 'Delete your learning records?\nYour played count, accuracy, stats by seat, progress in the basics and Live play results will be deleted. This cannot be undone.', '¿Borrar tu registro de aprendizaje?\nSe borrarán las preguntas respondidas, la precisión, las estadísticas por asiento, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '要刪除學習紀錄嗎？\n出題數、正確率、各位置的成績、入門進度與實戰成績將被刪除，且無法復原。', '학습 기록을 삭제할까요?\n출제 수·정답률·자리별 성적·입문 진행 상황·실전 성적이 삭제됩니다. 되돌릴 수 없습니다.'))) return;
+  if(!confirm(L('学習記録を削除しますか？\n出題数・正答率・席ごとの成績・復習リスト・入門の進み具合・実戦の成績が消えます。元に戻せません。', 'Delete your learning records?\nYour played count, accuracy, stats by seat, review list, progress in the basics and Live play results will be deleted. This cannot be undone.', '¿Borrar tu registro de aprendizaje?\nSe borrarán las preguntas respondidas, la precisión, las estadísticas por asiento, la lista de repaso, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '要刪除學習紀錄嗎？\n出題數、正確率、各位置的成績、複習清單、入門進度與實戰成績將被刪除，且無法復原。', '학습 기록을 삭제할까요?\n출제 수·정답률·자리별 성적·복습 목록·입문 진행 상황·실전 성적이 삭제됩니다. 되돌릴 수 없습니다.'))) return;
   if(storageOK){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
   location.reload();
 });
@@ -2148,7 +2221,7 @@ function resetTexts(){
   setText('dataMoveLabel', L('別の端末に移す', 'Move to another device', 'Pasar a otro dispositivo', '移到其他裝置', '다른 기기로 옮기기'));
   setText('resetSettingsBtn', L('設定を初期値に戻す', 'Restore default settings', 'Restablecer ajustes', '恢復預設設定', '설정을 초기값으로'));
   setText('resetStatsBtn', L('削除する', 'Delete', 'Borrar', '刪除', '삭제'));
-  setText('resetNote', L('出題数・正答率・席ごとの成績・入門の進み具合・実戦の成績を消します。元に戻せません。', 'Deletes your played count, accuracy, stats by seat, progress in the basics and Live play results. This cannot be undone.', 'Borra las preguntas respondidas, la precisión, las estadísticas por asiento, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '刪除出題數、正確率、各位置的成績、入門進度與實戰成績，且無法復原。', '출제 수·정답률·자리별 성적·입문 진행 상황·실전 성적을 삭제합니다. 되돌릴 수 없습니다.'));
+  setText('resetNote', L('出題数・正答率・席ごとの成績・復習リスト・入門の進み具合・実戦の成績を消します。元に戻せません。', 'Deletes your played count, accuracy, stats by seat, review list, progress in the basics and Live play results. This cannot be undone.', 'Borra las preguntas respondidas, la precisión, las estadísticas por asiento, la lista de repaso, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '刪除出題數、正確率、各位置的成績、複習清單、入門進度與實戰成績，且無法復原。', '출제 수·정답률·자리별 성적·복습 목록·입문 진행 상황·실전 성적을 삭제합니다. 되돌릴 수 없습니다.'));
 }
 resetTexts();
 
@@ -2157,7 +2230,10 @@ function rateText(c, t){ return t > 0 ? Math.round(c / t * 100) + '%' : '-'; }
 function updateMenuStats(){
   setText('menuStatTotal', statTotal);
   setText('menuStatRate', rateText(statCorrect, statTotal));
-  setText('menuStatBest', bestStreak);
+  setText('menuStatToday', todayCount());   // 最高連続のかわりに今日の復習の数を出す（ブラックジャック版と同じ）
+  const pending = longPendingCount();
+  setText('btnReviewSub', L('今日の復習 ' + todayCount() + '問', todayCount() + ' due today', todayCount() + ' para hoy', '今日複習 ' + todayCount() + '題', '오늘 복습 ' + todayCount() + '문제')
+    + (pending > 0 ? L(' ／ 確認待ち ' + pending + '問', ' / ' + pending + ' scheduled', ' / ' + pending + ' programadas', ' ／ 待確認 ' + pending + '題', ' / 확인 대기 ' + pending + '문제') : ''));
   setText('menuEarlyRate', rateText(groupStats.early.correct, groupStats.early.total));
   setText('menuLateRate', rateText(groupStats.late.correct, groupStats.late.total));
   setText('menuBlindRate', rateText(groupStats.blind.correct, groupStats.blind.total));
@@ -2237,6 +2313,12 @@ function correctPlay(pos, hc){ return OPEN_RANGE[pos].has(hc) ? 'raise' : 'fold'
 
 // 出題: 席は UTG〜SB から。手は、半分は BTN で参加する手（迷いやすい手が多い）から、半分は全部の組み合わせから選ぶ
 const ALL_SUITS = ['spade', 'heart', 'diamond', 'club'];
+// 復習の問題（席と手）に、マークを決めてカードを配る
+function dealFor(q){
+  const r1 = q.hc[0], r2 = q.hc[1], s1 = pick(ALL_SUITS); let s2;
+  if(q.hc.length === 2 || q.hc[2] === 'o'){ do{ s2 = pick(ALL_SUITS); }while(s2 === s1); } else s2 = s1;
+  return { pos: q.pos, cards: [{ rank:r1, suit:s1 }, { rank:r2, suit:s2 }], hc: q.hc };
+}
 function dealHand(){
   let r1, r2, s1, s2;
   if(Math.random() < 0.5){
@@ -2344,23 +2426,74 @@ function updateStats(){
   setText('statTotal', statTotal);
   setText('statRate', rateText(statCorrect, statTotal));
   setText('statStreak', currentStreak);
+  setText('statReview', todayCount());
   updateMenuStats();
 }
+const reviewEmpty = document.getElementById('reviewEmpty'), tableArea = document.getElementById('tableArea');
+let curItem = null;   // 復習から出した問題なら、復習リストの項目
 function nextQuestion(){
   modalOverlay.classList.remove('show');
-  curQ = dealHand();
+  questionCounter++;
+  curItem = null;
+  if(isReviewMode){
+    // 復習は、始めたときの「今日の復習」を1周する
+    let it = reviewSession.shift();
+    while(it && !reviewQueue.includes(it)) it = reviewSession.shift();
+    if(!it){ curQ = null; showReviewEmpty(); saveState(); return; }
+    curItem = it;
+  } else curItem = peekDueReviewItem();
+  hideReviewEmpty();
+  curQ = curItem ? dealFor(curItem.question) : dealHand();
   heroCardsEl.innerHTML = curQ.cards.map(cardHTML).join('');
   renderSeats();
   playChoices.forEach(b => { b.disabled = false; });
   updateStats();
+  saveState();
 }
+function showReviewEmpty(){
+  const t = document.getElementById('reviewEmptyText'), n = todayCount(), pend = longPendingCount();
+  if(reviewSessionTotal > 0){
+    t.innerHTML = L('復習が1周終わりました（' + reviewSessionTotal + '問中 ' + reviewSessionCorrect + '問正解）。<br>',
+                    'Review round finished (' + reviewSessionCorrect + ' of ' + reviewSessionTotal + ' correct).<br>',
+                    'Ronda de repaso terminada (' + reviewSessionCorrect + ' de ' + reviewSessionTotal + ' correctas).<br>',
+                    '複習一輪結束（' + reviewSessionTotal + '題中答對' + reviewSessionCorrect + '題）。<br>', '복습 한 바퀴가 끝났습니다(' + reviewSessionTotal + '문제 중 ' + reviewSessionCorrect + '문제 정답).<br>')
+      + (n > 0
+          ? L('間違えた問題が ' + n + '問あります。もう一度「復習」を開くか、判断練習中に数問後に出題されます。',
+              'You missed ' + n + '. Open "Review" again, or they will come back a few questions into the decision drill.',
+              'Fallaste ' + n + '. Abre «Repaso» de nuevo o volverán a salir unas preguntas después en la práctica de jugadas.',
+              '有' + n + '題答錯。可以再次開啟「複習」，或在判斷練習中幾題後再次出題。', '틀린 문제가 ' + n + '문제 있습니다. 「복습」을 다시 열거나, 판단 연습 중 몇 문제 뒤에 다시 출제됩니다.')
+          : (pend > 0
+              ? L('今日の復習は終わりです。正解した問題は、日をあけて（1日後〜）もう一度確認します。', "That's all for today. Questions you got right will be checked again after a gap (from 1 day).", 'Eso es todo por hoy. Las preguntas que acertaste se revisarán de nuevo tras un intervalo (desde 1 día).', '今天的複習已完成。答對的題目會間隔一段時間（1天起）後再次確認。', '오늘 복습은 끝났습니다. 맞힌 문제는 간격을 두고(1일 후부터) 다시 확인합니다.')
+              : L('復習リストは空になりました。お疲れ様でした！', 'Your review list is empty. Nice work!', '¡Tu lista de repaso está vacía! ¡Buen trabajo!', '複習清單已清空，做得好！', '복습 목록이 비었습니다. 수고하셨습니다!')));
+  } else {
+    t.innerHTML = (pend > 0
+        ? L('今日の復習はありません。次の確認日になると、ここに問題が出てきます（確認待ち ' + pend + '問）。', 'Nothing to review today. Questions will appear here on their next check date (' + pend + ' scheduled).', 'Hoy no hay nada que repasar. Las preguntas aparecerán aquí en su próxima fecha de revisión (' + pend + ' programadas).', '今天沒有需要複習的題目。到了下次確認日，題目會出現在這裡（待確認' + pend + '題）。', '오늘은 복습할 문제가 없습니다. 다음 확인일이 되면 여기에 문제가 나옵니다(확인 대기 ' + pend + '문제).')
+        : L('復習待ちの問題はありません。', 'No questions to review.', 'No hay preguntas para repasar.', '沒有需要複習的題目。', '복습할 문제가 없습니다.'))
+      + L('<br>間違えた問題はここに自動的に追加されます。', '<br>Questions you miss are added here automatically.', '<br>Las preguntas que falles se añaden aquí automáticamente.', '<br>答錯的題目會自動加入這裡。', '<br>틀린 문제는 여기에 자동으로 추가됩니다.');
+  }
+  // 間違えた問題が残っていれば「もう一度復習する」、なければ「判断練習を始める」
+  const again = n > 0, mb = document.getElementById('reviewEmptyMainBtn');
+  mb.dataset.go = again ? 'review' : 'play';
+  mb.textContent = again ? L('もう一度復習する', 'Review again', 'Repasar de nuevo', '再複習一次', '다시 복습하기') : L('判断練習を始める', 'Start the Decision drill', 'Empezar la Práctica de jugadas', '開始判斷練習', '판단 연습 시작');
+  modalOverlay.classList.remove('show');
+  tableArea.style.display = 'none';
+  reviewEmpty.classList.add('show');
+  updateStats();
+}
+function hideReviewEmpty(){ tableArea.style.display = ''; reviewEmpty.classList.remove('show'); }
+function modeBadgeText(){ return isReviewMode ? L('復習', 'Review', 'Repaso', '複習', '복습') : L('判断練習', 'Decision drill', 'Práctica de jugadas', '判斷練習', '판단 연습'); }
 playChoices.forEach(btn => btn.addEventListener('click', () => {
   if(btn.disabled || !curQ || modalOverlay.classList.contains('show')) return;
   const q = curQ, ans = correctPlay(q.pos, q.hc), ok = btn.dataset.action === ans;
   playChoices.forEach(b => { b.disabled = true; });
   statTotal++; const g = groupStats[POS_GROUP[q.pos]]; g.total++;
-  if(ok){ statCorrect++; g.correct++; currentStreak++; if(currentStreak > bestStreak) bestStreak = currentStreak; }
-  else currentStreak = 0;
+  if(isReviewMode) reviewSessionTotal++;
+  let noteFn = null;
+  if(ok){
+    statCorrect++; g.correct++; currentStreak++; if(currentStreak > bestStreak) bestStreak = currentStreak;
+    if(isReviewMode) reviewSessionCorrect++;
+    if(curItem) noteFn = scheduleCorrect(curItem);
+  } else { currentStreak = 0; noteFn = scheduleWrong(q); }
   lastResultRender = () => {
     const r = document.getElementById('modalResult');
     r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
@@ -2369,7 +2502,7 @@ playChoices.forEach(btn => btn.addEventListener('click', () => {
       : L('不正解。正解は ' + playLabel(ans) + ' です。', 'Not quite. The right play is ' + playLabel(ans) + '.', 'No exactamente. La jugada correcta es ' + playLabel(ans).toLowerCase() + '.', '答錯了。正確做法是' + playLabel(ans) + '。', '오답. 정답은 ' + playLabel(ans) + '입니다.');
     setText('modalHand', q.pos + '・' + handName(q.hc));
     document.getElementById('modalExplain').innerHTML = seatText(q.pos) + '<br>' + familyText(q.pos, q.hc)
-      + '<span class="rule-context">' + L('目安：6人のテーブル、持ち点は BB の100倍。参加するときは BB の2〜3倍にレイズします。T は 10 のことです。', 'Guide: 6-player table, stacks of 100 big blinds. When you play, raise to 2–3 big blinds. T means 10.', 'Referencia: mesa de 6, fichas de 100 ciegas grandes. Cuando juegues, sube a 2–3 ciegas grandes. T significa 10.', '參考：6人桌，籌碼為大盲的100倍。參與時加注到大盲的2〜3倍。T 代表 10。', '기준: 6인 테이블, 칩은 BB의 100배. 참여할 때는 BB의 2~3배로 레이즈합니다. T는 10입니다.') + '</span>';
+      + '<span class="rule-context">' + L('目安：6人のテーブル、持ち点は BB の100倍。参加するときは BB の2〜3倍にレイズします。T は 10 のことです。', 'Guide: 6-player table, stacks of 100 big blinds. When you play, raise to 2–3 big blinds. T means 10.', 'Referencia: mesa de 6, fichas de 100 ciegas grandes. Cuando juegues, sube a 2–3 ciegas grandes. T significa 10.', '參考：6人桌，籌碼為大盲的100倍。參與時加注到大盲的2〜3倍。T 代表 10。', '기준: 6인 테이블, 칩은 BB의 100배. 참여할 때는 BB의 2~3배로 레이즈합니다. T는 10입니다.') + (noteFn ? '<br>' + noteFn() : '') + '</span>';
   };
   lastResultRender();
   updateStats();
@@ -2380,10 +2513,23 @@ document.getElementById('nextBtn').addEventListener('click', nextQuestion);
 function leavePlay(){ modalOverlay.classList.remove('show'); showView('menu'); updateMenuStats(); }
 document.getElementById('backFromPlay').addEventListener('click', leavePlay);
 document.querySelectorAll('[data-menu="play"]').forEach(b => b.addEventListener('click', leavePlay));
-document.getElementById('btnGoPlay').addEventListener('click', () => { showView('play'); nextQuestion(); });
+function startDrill(review){
+  isReviewMode = review;
+  if(review){
+    // 今日やる問題（短期の出し直しすべて＋期日が来た長期の問題）を1周する
+    reviewSession = reviewQueue.filter(isTodayItem).sort((a, b) => (a.phase === 'long') - (b.phase === 'long'));
+    reviewSessionTotal = 0; reviewSessionCorrect = 0;
+  }
+  setText('modeBadge', modeBadgeText());
+  showView('play'); nextQuestion();
+}
+document.getElementById('btnGoPlay').addEventListener('click', () => startDrill(false));
+document.getElementById('btnGoReview').addEventListener('click', () => startDrill(true));
+document.getElementById('reviewEmptyMainBtn').addEventListener('click', (e) => startDrill(e.currentTarget.dataset.go === 'review'));
+document.getElementById('reviewEmptyBackBtn').addEventListener('click', leavePlay);
 // キーボード（PC向け）: R レイズ / F フォールド / Enter 次へ
 document.addEventListener('keydown', (e) => {
-  if(currentView !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(currentView !== 'play' || !curQ || e.ctrlKey || e.metaKey || e.altKey) return;
   if(modalOverlay.classList.contains('show')){
     if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight'){ e.preventDefault(); nextQuestion(); }
     return;
@@ -2652,17 +2798,15 @@ function tutLessons(){
 }
 
 function tutNextLesson(){ for(let i = 0; i < TUT_COUNT; i++) if(!tutState.done.includes(i)) return i; return -1; }
-// メニューの「入門」ボタンの下の行：始める前は説明、始めたら「◯/5 完了」
+// メニューの下の「ポーカー入門」のリンク（ブラックジャック版と同じ）
 function updateTutMenu(){
-  const n = tutDoneCount();
-  setText('tutMenuSub', n > 0
-    ? L(n + '/' + TUT_COUNT + ' 完了', n + '/' + TUT_COUNT + ' done', n + '/' + TUT_COUNT + ' hechas', '已完成 ' + n + '/' + TUT_COUNT, n + '/' + TUT_COUNT + ' 완료')
-    : L('ルールと役を学ぶ', 'Learn the rules and hands', 'Aprende las reglas y las manos', '學習規則與牌型', '규칙과 족보 배우기'));
+  document.querySelector('#tutLink .tl-long').textContent = L('ポーカー入門', 'Poker basics', 'Póker desde cero', '撲克入門', '포커 입문');
+  document.querySelector('#tutLink .tl-short').textContent = L('入門', 'Basics', 'Inicio', '入門', '입문');
 }
 
 function tutOpen(){ tutPos = null; showView('tut'); tutRender(); }
 function tutStartLesson(li){ tutPos = { li: li, page: 0, qi: -1, picked: null, correct: 0 }; showView('tut'); tutRender(); }
-document.getElementById('btnGoTut').addEventListener('click', tutOpen);
+document.getElementById('tutLink').addEventListener('click', (e) => { e.preventDefault(); tutOpen(); });
 function tutToMenu(){ tutModal.classList.remove('show'); tutPos = null; showView('menu'); updateMenuStats(); updateTutMenu(); }
 tutBack.addEventListener('click', () => {
   tutModal.classList.remove('show');
@@ -3175,6 +3319,8 @@ function setLang(lang){
   updateTutMenu();
   if(currentView === 'tut') tutRender();
   if(tutModal.classList.contains('show')) tutModalRender();
+  setText('modeBadge', modeBadgeText());
+  if(reviewEmpty.classList.contains('show')) showReviewEmpty();
   if(modalOverlay.classList.contains('show') && lastResultRender) lastResultRender();
 }
 document.getElementById('langSelect').addEventListener('change', (e) => setLang(e.target.value));
