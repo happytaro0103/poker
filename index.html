@@ -1488,7 +1488,7 @@ footer .footer-links a:not(:first-child) {
   .no-motion .card.dealt, .no-motion .card.turned{ animation:none; }
   @keyframes dealIn{ from{ transform:translate(28px,-18px); opacity:0; } to{ transform:none; opacity:1; } }
   /* 準備中の画面の文 */
-  /* 判断練習の席（話す順に6つ。降りた席は薄く、自分の席を強調） */
+  /* 判断練習の席（行動する順に6つ。降りた席は薄く、自分の席を強調） */
   .seat-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; width:100%; max-width:420px; margin:0 auto; }
   .seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; border:1px solid var(--border); background:transparent; }
   .seat b{ font-size:calc(0.8rem * var(--ts-ui)); font-weight:600; color:var(--text); }
@@ -1566,16 +1566,23 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   .seat.pick{ border-color:#fff; background:var(--surface); }
 /* 入門：丸いテーブルを上から見た図 */
 .tt{ width:100%; max-width:330px; margin:4px auto 0; }
-.tt-box{ position:relative; width:100%; aspect-ratio:1.55; }
+.tt-box{ position:relative; width:100%; aspect-ratio:1.65; }
 .tt-felt{ position:absolute; left:17%; right:17%; top:20%; bottom:20%; border-radius:50%; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.22); display:flex; align-items:center; justify-content:center; }
-.tt-felt span{ font-size:calc(0.66rem * var(--ts-ui)); color:var(--muted); text-align:center; line-height:1.3; }
+.tt-center{ font-size:calc(0.66rem * var(--ts-ui)); color:var(--muted); text-align:center; line-height:1.3; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.tt.tall .tt-box{ aspect-ratio:1.55; }
+.tt-mini{ display:flex; gap:2px; justify-content:center; }
+#tutView .tt .card{ width:20px; height:28px; padding:1px 2px; border-radius:3px; margin:0; box-shadow:none; aspect-ratio:auto; }
+#tutView .tt .card.back{ border-width:2px; }
+#tutView .tt .card .rank-top{ font-size:0.62rem; line-height:1.1; }
+#tutView .tt .card .suit-mid{ font-size:0.7rem; line-height:1; }
+#tutView .tt .card .rank-bottom{ display:none; }
 .tt-seat{ position:absolute; transform:translate(-50%, -50%); width:64px; display:flex; flex-direction:column; align-items:center; padding:3px 4px; border-radius:10px; border:1px solid var(--border); background:var(--bg); box-sizing:border-box; }
 .tt-seat b{ font-size:calc(0.76rem * var(--ts-ui)); font-weight:600; line-height:1.2; }
 .tt-seat span{ font-size:calc(0.6rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; line-height:1.2; }
 .tt-seat.pick{ border-color:#fff; }   /* 練習問題の席（.seat.pick）と同じ白い枠 */
 .tt-seat.pick span{ color:var(--text); }
-.tt-now{ display:flex; align-items:center; justify-content:center; gap:14px; margin:6px 0 0; }
-.tt-spin{ padding:8px 16px; width:auto; flex:none; }
+.tt-seat.dim{ opacity:0.45; }
+.tt-now{ text-align:center; margin:4px 0 0; }
 .tt-d, .tt-chip{ position:absolute; transform:translate(-50%, -50%); border-radius:999px; font-weight:700; line-height:1; white-space:nowrap; }
 .tt-d{ width:20px; height:20px; display:flex; align-items:center; justify-content:center; background:#fff; color:#111; font-size:0.7rem; }
 .tt-chip{ padding:3px 6px; background:rgba(255,255,255,0.16); color:var(--text); font-size:calc(0.58rem * var(--ts-ui)); }
@@ -1652,7 +1659,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 
   <div class="table-area" id="tableArea">
     <div class="hand hand-dealer">
-      <div class="row-label"><span data-i18n="pSeats">席（話す順）</span></div>
+      <div class="row-label"><span data-i18n="pSeats">席（行動する順）</span></div>
       <div class="seat-row" id="posRow"></div>
     </div>
     <div class="hand hand-player">
@@ -2295,7 +2302,7 @@ document.getElementById('btnGoRules').addEventListener('click', () => showView('
 document.getElementById('backFromRules').addEventListener('click', () => showView('menu'));
 
 // ---------- 判断練習（6人のテーブル。前の全員が降りたときに、最初に参加するか＝レイズ／フォールド） ----------
-// 席は話す順に UTG・HJ・CO・BTN・SB・BB。BB は全員が降りると勝つので出題しない
+// 席は行動する順に UTG・HJ・CO・BTN・SB・BB。BB は全員が降りると勝つので出題しない
 const POS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
 const POS_GROUP = { UTG:'early', HJ:'early', CO:'late', BTN:'late', SB:'blind' };
 const RANKS = 'AKQJT98765432';
@@ -2390,11 +2397,11 @@ function handName(hc){
 function seatText(p){
   const pct = rangePct(p);
   return {
-    UTG: L('UTG は最初に話す席で、後ろにまだ5人います。誰かが強い手を持っていることが多いので、強い手だけで参加します（全体の約' + pct + '%）。', 'UTG acts first, with five players still behind. Someone often has a strong hand, so you play only strong hands (about ' + pct + '% of hands).', 'UTG habla primero y aún quedan cinco jugadores detrás. A menudo alguien tiene una mano fuerte, así que solo juegas manos fuertes (alrededor del ' + pct + '% de las manos).', 'UTG 最先行動，後面還有5人。常有人拿到強牌，所以只用強牌參與（約占全部的' + pct + '%）。', 'UTG는 가장 먼저 말하는 자리로, 뒤에 아직 5명이 있습니다. 누군가 강한 패를 가진 경우가 많으므로 강한 패로만 참여합니다(전체의 약 ' + pct + '%).'),
+    UTG: L('UTG は最初に行動する席で、後ろにまだ5人います。誰かが強い手を持っていることが多いので、強い手だけで参加します（全体の約' + pct + '%）。', 'UTG acts first, with five players still behind. Someone often has a strong hand, so you play only strong hands (about ' + pct + '% of hands).', 'UTG habla primero y aún quedan cinco jugadores detrás. A menudo alguien tiene una mano fuerte, así que solo juegas manos fuertes (alrededor del ' + pct + '% de las manos).', 'UTG 最先行動，後面還有5人。常有人拿到強牌，所以只用強牌參與（約占全部的' + pct + '%）。', 'UTG는 가장 먼저 말하는 자리로, 뒤에 아직 5명이 있습니다. 누군가 강한 패를 가진 경우가 많으므로 강한 패로만 참여합니다(전체의 약 ' + pct + '%).'),
     HJ: L('HJ は後ろに4人います。UTG より少しだけ広く参加します（全体の約' + pct + '%）。', 'HJ has four players behind. You play slightly more hands than from UTG (about ' + pct + '% of hands).', 'HJ tiene cuatro jugadores detrás. Juegas algunas manos más que desde UTG (alrededor del ' + pct + '%).', 'HJ 後面有4人。比 UTG 稍微多參與一些（約' + pct + '%）。', 'HJ는 뒤에 4명이 있습니다. UTG보다 조금 더 넓게 참여합니다(약 ' + pct + '%).'),
     CO: L('CO は後ろに3人。後ろの席に近く有利なので、参加する手を広げられます（全体の約' + pct + '%）。', 'CO has three players behind. Being close to the last seat is an advantage, so you can open more hands (about ' + pct + '%).', 'CO tiene tres jugadores detrás. Estar cerca del último asiento es una ventaja, así que puedes abrir más manos (alrededor del ' + pct + '%).', 'CO 後面有3人。接近最後的位置較有利，可以擴大參與的手牌（約' + pct + '%）。', 'CO는 뒤에 3명. 마지막 자리에 가까워 유리하므로 참여하는 패를 넓힐 수 있습니다(약 ' + pct + '%).'),
-    BTN: L('BTN（ボタン）は、このあと毎回最後に話せる一番有利な席です。後ろはブラインドの2人だけなので、多くの手で参加します（全体の約' + pct + '%）。', 'The button (BTN) acts last on every later round, the best seat. Only the two blinds are behind, so you play many hands (about ' + pct + '%).', 'El botón (BTN) habla último en todas las rondas siguientes: el mejor asiento. Solo quedan las dos ciegas detrás, así que juegas muchas manos (alrededor del ' + pct + '%).', 'BTN（按鈕位）之後每輪都最後行動，是最有利的位置。後面只剩兩個盲注，所以用很多手牌參與（約' + pct + '%）。', 'BTN(버튼)은 이후 매번 마지막에 말할 수 있는 가장 유리한 자리입니다. 뒤에는 블라인드 2명뿐이므로 많은 패로 참여합니다(약 ' + pct + '%).'),
-    SB: L('SB は相手が BB の1人だけですが、このあと毎回先に話す不利な席です。BTN より少し狭く、参加するときはレイズします（全体の約' + pct + '%）。', 'SB faces only the BB, but acts first on every later round, a disadvantage. Play a little tighter than the button, and raise when you play (about ' + pct + '%).', 'La SB solo se enfrenta a la BB, pero habla primero en todas las rondas siguientes, una desventaja. Juega algo más cerrado que el botón y sube cuando juegues (alrededor del ' + pct + '%).', 'SB 只面對 BB 一人，但之後每輪都先行動，是不利的位置。比 BTN 稍微緊一點，參與時就加注（約' + pct + '%）。', 'SB는 상대가 BB 1명뿐이지만 이후 매번 먼저 말하는 불리한 자리입니다. BTN보다 조금 좁게, 참여할 때는 레이즈합니다(약 ' + pct + '%).')
+    BTN: L('BTN（ボタン）は、このあと毎回最後に行動できる一番有利な席です。後ろはブラインドの2人だけなので、多くの手で参加します（全体の約' + pct + '%）。', 'The button (BTN) acts last on every later round, the best seat. Only the two blinds are behind, so you play many hands (about ' + pct + '%).', 'El botón (BTN) habla último en todas las rondas siguientes: el mejor asiento. Solo quedan las dos ciegas detrás, así que juegas muchas manos (alrededor del ' + pct + '%).', 'BTN（按鈕位）之後每輪都最後行動，是最有利的位置。後面只剩兩個盲注，所以用很多手牌參與（約' + pct + '%）。', 'BTN(버튼)은 이후 매번 마지막에 말할 수 있는 가장 유리한 자리입니다. 뒤에는 블라인드 2명뿐이므로 많은 패로 참여합니다(약 ' + pct + '%).'),
+    SB: L('SB は相手が BB の1人だけですが、このあと毎回先に行動する不利な席です。BTN より少し狭く、参加するときはレイズします（全体の約' + pct + '%）。', 'SB faces only the BB, but acts first on every later round, a disadvantage. Play a little tighter than the button, and raise when you play (about ' + pct + '%).', 'La SB solo se enfrenta a la BB, pero habla primero en todas las rondas siguientes, una desventaja. Juega algo más cerrado que el botón y sube cuando juegues (alrededor del ' + pct + '%).', 'SB 只面對 BB 一人，但之後每輪都先行動，是不利的位置。比 BTN 稍微緊一點，參與時就加注（約' + pct + '%）。', 'SB는 상대가 BB 1명뿐이지만 이후 매번 먼저 말하는 불리한 자리입니다. BTN보다 조금 좁게, 참여할 때는 레이즈합니다(약 ' + pct + '%).')
   }[p];
 }
 // 同じ仲間の手（ペア／同じ上のカードのスーテッド／オフスーツ）のうち、この席で参加するもの
@@ -2441,7 +2448,7 @@ function renderSeats(){
     return '<div class="seat ' + st + '"><b>' + p + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
   }).join('');
   setText('questionText', curQ.pos === 'UTG'
-    ? L('あなたは最初に話す席です。参加しますか？', 'You are first to act. Do you play?', 'Hablas primero. ¿Juegas?', '你是第一個行動的人。要參與嗎？', '가장 먼저 말하는 자리입니다. 참여할까요?')
+    ? L('あなたは最初に行動する席です。参加しますか？', 'You are first to act. Do you play?', 'Hablas primero. ¿Juegas?', '你是第一個行動的人。要參與嗎？', '가장 먼저 말하는 자리입니다. 참여할까요?')
     : L('前の全員が降りました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores se retiraron. ¿Juegas?', '前面的人全部棄牌了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?'));
 }
 function updateStats(){
@@ -2621,7 +2628,6 @@ if(savedState.tutorial && Array.isArray(savedState.tutorial.done)) tutState.done
 function tutSave(){ saveState(); }
 function tutDoneCount(){ return tutState.done.length; }
 let tutPos = null;   // null: レッスン一覧 / { li, page, qi, picked, correct }: レッスンの中
-let tutSpin = 0;   // 入門「席とブラインド」の、ボタンが動く図で進めた回数
 const tutBody = document.getElementById('tutBody'), tutBack = document.getElementById('backFromTut');
 
 // 'As' のように「数字＋マーク（s h d c）」で書いたカードを絵にする
@@ -2631,7 +2637,7 @@ function tutCard(c){ return c === 'back' ? '<div class="card back"></div>' : car
 function tutSeats(sd){
   return '<div class="row-label"><span>' + sd.label + '</span></div><div class="seat-row tut-seats">' + sd.order.map(p => {
     const cls = p === sd.me ? 'me' : (sd.pick || []).includes(p) ? 'pick' : (sd.folded || []).includes(p) ? 'folded' : 'wait';
-    const sub = (sd.sub && sd.sub[p]) || (p === sd.me ? L('あなた', 'You', 'Tú', '你', '나') : (sd.folded || []).includes(p) ? L('降りた', 'Folded', 'Retirado', '棄牌', '폴드') : '');
+    const sub = (sd.sub && sd.sub[p]) || (p === sd.me ? (p === J('あなた') ? '' : L('あなた', 'You', 'Tú', '你', '나')) : (sd.folded || []).includes(p) ? L('降りた', 'Folded', 'Retirado', '棄牌', '폴드') : '');
     return '<div class="seat ' + cls + '"><b>' + p + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
   }).join('') + '</div>';
 }
@@ -2639,11 +2645,12 @@ function tutSeats(sd){
 // 各席 { role, sub, cls（'pick' 目立たせる／'dim' うすく）, btn（D の札を置く）, chip（ブラインドの額） }
 function tutTable(t){
   const n = t.seats.length;
-  return (t.label ? '<div class="row-label"><span>' + t.label + '</span></div>' : '') + '<div class="tt"><div class="tt-box"><div class="tt-felt"><span>' + (t.center || '') + '</span></div>'
+  return (t.label ? '<div class="row-label"><span>' + t.label + '</span></div>' : '') + '<div class="tt' + (t.tall ? ' tall' : '') + '"><div class="tt-box"><div class="tt-felt"><div class="tt-center">' + (t.center || '') + '</div></div>'
     + t.seats.map((st, i) => {
       const a = (90 + 360 * i / n) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
       const at = (rx, ry) => 'left:' + (50 + rx * c).toFixed(1) + '%;top:' + (50 + ry * sn).toFixed(1) + '%';
-      return '<div class="tt-seat ' + (st.cls || '') + '" style="' + at(40, 39) + '"><b>' + st.role + '</b><span>' + (st.sub || '&nbsp;') + '</span></div>'
+      return '<div class="tt-seat ' + (st.cls || '') + '" style="' + at(40, 39) + '"><b>' + st.role + '</b>'
+        + (st.cards ? '<div class="tt-mini">' + st.cards.map(tutCard).join('') + '</div>' : '<span>' + (st.sub || '&nbsp;') + '</span>') + '</div>'
         + (st.btn ? '<div class="tt-d" style="' + at(24, 17) + '">D</div>' : '')
         + (st.chip ? '<div class="tt-chip" style="' + at(24, 17) + '">' + st.chip + '</div>' : '');
     }).join('') + '</div></div>';
@@ -2695,12 +2702,31 @@ function tutLessons(){
   const which = L('どちらの手が強い？', 'Which hand is stronger?', '¿Qué mano es más fuerte?', '哪一手比較強？', '어느 핸드가 더 강할까요?');
   const ACTS = ['check', 'call', 'raise', 'fold'].map(actName);
   const RF = [playLabel('raise'), playLabel('fold')];
-  // 席とブラインドの図。k 回目（0 から）のテーブル。席の A〜F さんは下から時計回りに固定し、役目がボタンといっしょに左へ動く
-  // o.pick：目立たせる人、o.chips：ブラインドの札を出すか、o.order：話す順の数字を出す順番（このときは名前の代わりに数字）
+  // 席とブラインドの図。k 回目（0 から）のテーブル。人（あなた・A〜E さん）は下から時計回りに固定し、役目がボタンといっしょに左へ動く
+  // o.pick：目立たせる人、o.chips：ブラインドの札を出すか、o.order：行動する順の数字を出す順番（このときは名前の代わりに数字）
+  // ゲームの流れの図（席の名前はまだ習っていないので、人の名前で並べる）。st：0 ブラインド・1 配る・2 フロップ・3 ターン・4 リバー・5 ショーダウン
+  const NAMES6 = [J('あなた'), J('Aさん'), J('Bさん'), J('Cさん'), J('Dさん'), J('Eさん')];
+  const FLOW_TEXT = [J('① 配る前に、2人が決まった額を出します（ブラインド）。SB は小さい額、BB は大きい額。'),
+                     J('② 全員に2枚ずつ、裏向きで配られます。1回目の賭け（プリフロップ）。'),
+                     J('③ 場に3枚、表向きで置かれます（フロップ）。全員が使えます。2回目の賭け。'),
+                     J('④ 場に4枚目が置かれます（ターン）。3回目の賭け。'),
+                     J('⑤ 場に5枚目が置かれます（リバー）。4回目の賭け。'),
+                     J('⑥ 残った人で手札を見せ合い（ショーダウン）、強い役の人がポットを全部もらいます。')];
+  const flowTable = (st) => {
+    const board = ['Kh', '9c', '5d', '2s', 'Jh'].slice(0, [0, 0, 3, 4, 5, 5][st]);
+    const out = st >= 3 ? [2, 3, 4, 5] : st >= 2 ? [2, 4, 5] : [];   // 降りた人（フロップで B・D・E、ターンで C）
+    const pot = ['', '', '7BB', '13BB', '25BB', '25BB'][st];
+    return tutTable({ tall: true,
+      center: (board.length ? '<div class="tt-mini">' + board.map(tutCard).join('') + '</div>' : J('場')) + (pot ? '<span>' + J('ポット ') + pot + '</span>' : ''),
+      seats: NAMES6.map((nm, i) => ({ role: nm, cls: i === 0 ? 'pick' : out.includes(i) ? 'dim' : '',
+        sub: out.includes(i) ? J('降りた') : '',
+        cards: st === 0 || out.includes(i) ? null : i === 0 ? ['Ks', 'Qd'] : (st === 5 && i === 1) ? ['Jd', 'Tc'] : ['back', 'back'],
+        chip: st <= 1 ? (i === 1 ? J('SB 0.5BB') : i === 2 ? J('BB 1BB') : '') : '' })) });
+  };
   const ROLE6 = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];
   const seatTable = (k, o) => tutTable({ center: o.center, seats: [0, 1, 2, 3, 4, 5].map(i => {
     const role = ROLE6[(i - k + 6) % 6], n = o.order ? o.order.indexOf(role) + 1 : 0;
-    return { role, sub: o.order ? J(n + '番目') : J('ABCDEF'[i] + 'さん'), cls: o.pick === i || n === 1 || n === 6 ? 'pick' : '',
+    return { role, sub: o.order ? J(n + '番目') : (o.folded || []).includes(role) ? J('降りた') : NAMES6[i], cls: o.pick === i || n === 1 || n === 6 ? 'pick' : (o.folded || []).includes(role) ? 'dim' : '',
       btn: role === 'BTN', chip: role === 'SB' ? '0.5BB' : role === 'BB' ? '1BB' : '' };
   }) });
   return [
@@ -2711,13 +2737,16 @@ function tutLessons(){
         '<p>' + L('ポーカー（テキサスホールデム）は、<b>自分だけの2枚</b>と、全員で使う<b>場のカード5枚</b>を合わせて、いちばん強い5枚の組み合わせ（<b>役</b>）を作るゲームです。', 'In poker (Texas Hold\'em) you combine <b>your own two cards</b> with <b>five shared cards</b> on the table to make the best five-card <b>hand</b>.', 'En el póker (Texas Hold\'em) combinas <b>tus dos cartas</b> con <b>cinco cartas comunitarias</b> de la mesa para formar la mejor <b>jugada</b> de cinco cartas.', '德州撲克是用<b>自己的2張手牌</b>，加上所有人共用的<b>5張公共牌</b>，組成最強的5張<b>牌型</b>。', '포커(텍사스 홀덤)는 <b>나만의 카드 2장</b>과 모두가 함께 쓰는 <b>공용 카드 5장</b>을 합쳐 가장 강한 5장의 <b>족보</b>를 만드는 게임입니다.') + '</p>'
         + tutRow(['Ah', 'Kd'], L('= 自分だけの2枚', '= your two cards', '= tus dos cartas', '= 自己的手牌', '= 나만의 카드'))
         + '<p>' + L('手札は相手に見せません。強い手が来たら賭けて、弱い手なら降ります。', 'Nobody sees your cards. You bet when your hand is strong and give up when it is weak.', 'Nadie ve tus cartas. Apuestas cuando tu mano es fuerte y te retiras cuando es débil.', '手牌不給對手看。牌強就下注，牌弱就放棄。', '내 카드는 상대에게 보여 주지 않습니다. 강하면 베팅하고, 약하면 포기합니다.') + '</p>',
-        '<p><b>' + L('1回の流れ', 'The flow of a hand', 'Cómo transcurre una mano', '一手牌的流程', '한 판의 흐름') + '</b></p><ol class="tut-ol">'
-        + '<li>' + L('2人が<b>ブラインド</b>（決まった額の賭け金）を置きます。', 'Two players post the <b>blinds</b> (fixed forced bets).', 'Dos jugadores ponen las <b>ciegas</b> (apuestas obligatorias fijas).', '兩位玩家先放<b>盲注</b>（固定金額的強制下注）。', '두 사람이 <b>블라인드</b>(정해진 강제 베팅)를 냅니다.') + '</li>'
-        + '<li>' + L('全員に2枚ずつ配られ、1回目の賭け（<b>プリフロップ</b>）。', 'Everyone gets two cards, then the first betting round (<b>preflop</b>).', 'Cada uno recibe dos cartas y llega la primera ronda de apuestas (<b>preflop</b>).', '每人發2張牌，進行第1輪下注（<b>翻牌前</b>）。', '모두 2장씩 받고 첫 번째 베팅(<b>프리플롭</b>).') + '</li>'
-        + '<li>' + L('場に3枚（<b>フロップ</b>）が開き、2回目の賭け。', 'Three shared cards are dealt (the <b>flop</b>), then the second round.', 'Se abren tres cartas comunitarias (el <b>flop</b>) y la segunda ronda.', '翻開3張公共牌（<b>翻牌</b>），第2輪下注。', '공용 카드 3장(<b>플롭</b>)이 열리고 두 번째 베팅.') + '</li>'
-        + '<li>' + L('4枚目（<b>ターン</b>）が開き、3回目の賭け。', 'The fourth card (the <b>turn</b>), then the third round.', 'La cuarta carta (el <b>turn</b>) y la tercera ronda.', '翻開第4張（<b>轉牌</b>），第3輪下注。', '네 번째 카드(<b>턴</b>)가 열리고 세 번째 베팅.') + '</li>'
-        + '<li>' + L('5枚目（<b>リバー</b>）が開き、4回目の賭け。', 'The fifth card (the <b>river</b>), then the fourth round.', 'La quinta carta (el <b>river</b>) y la cuarta ronda.', '翻開第5張（<b>河牌</b>），第4輪下注。', '다섯 번째 카드(<b>리버</b>)가 열리고 네 번째 베팅.') + '</li>'
-        + '<li>' + L('残った人で手札を見せ合い（<b>ショーダウン</b>）、いちばん強い役の人が賭け金を全部もらいます。', 'Players still in show their cards (the <b>showdown</b>). The best hand wins all the chips.', 'Los que siguen muestran sus cartas (el <b>showdown</b>). La mejor jugada se lleva todas las fichas.', '留下的人亮牌比大小（<b>攤牌</b>），牌型最強的人贏得全部籌碼。', '남은 사람끼리 카드를 공개(<b>쇼다운</b>)하고, 가장 강한 족보가 칩을 모두 가져갑니다.') + '</li></ol>'
+        // 1回の流れ：1段＝1ページ。図は同じ位置に出るので、めくると図が進んで見える（まだ日本語だけ）
+        ...[0, 1, 2, 3, 4, 5].map(st => '<p>' + FLOW_TEXT[st] + '</p>' + flowTable(st)
+          + '<p class="tut-note">' + J('カードは自分で引きません。うすい席は降りた人です。') + '</p>'),
+        // ポットとオールイン（まだ日本語だけ）
+        '<p>' + J('賭けたチップは、テーブルの真ん中に集まります。') + '</p>'
+        + '<ul class="tut-ul">'
+        + '<li>' + J('<b>ポット</b>：真ん中に集まったチップ。勝った人が全部もらう。') + '</li>'
+        + '<li>' + J('<b>オールイン</b>：持っているチップを全部賭けること。') + '</li>'
+        + '<li>' + J('<b>降りる</b>：その回の勝負をやめること。出したチップは戻らない。') + '</li>'
+        + '<li>' + J('<b>ハンド</b>：1回の勝負のこと。配ってから、勝ち負けが決まるまで。') + '</li></ul>'
         + '<p class="tut-note">' + L('途中で全員が降りたら、残った1人がその場で勝ちです。', 'If everyone else folds along the way, the last player left wins right away.', 'Si todos los demás se retiran, el último que queda gana en ese momento.', '如果途中其他人都棄牌，留下的那一人直接獲勝。', '도중에 모두 포기하면 남은 한 사람이 바로 이깁니다.') + '</p>',
         '<p>' + L('自分の2枚と場の5枚、合わせて7枚から、いちばん強くなる5枚を選びます。', 'From your two cards and the five shared cards, seven in all, you use the best five.', 'De tus dos cartas y las cinco comunitarias, siete en total, usas las cinco mejores.', '從自己的2張和5張公共牌，共7張中，選出最強的5張。', '내 카드 2장과 공용 카드 5장, 모두 7장 중에서 가장 강한 5장을 고릅니다.') + '</p>'
         + '<p><b>' + L('自分', 'You', 'Tú', '你', '나') + '</b></p>' + tutRow(['9s', '9d'])
@@ -2732,12 +2761,93 @@ function tutLessons(){
           why: L('最初の3枚がフロップ、4枚目がターン、5枚目がリバーです。', 'The first three are the flop, the fourth is the turn and the fifth is the river.', 'Las tres primeras son el flop, la cuarta el turn y la quinta el river.', '前3張是翻牌，第4張是轉牌，第5張是河牌。', '처음 3장이 플롭, 4번째가 턴, 5번째가 리버입니다.') },
         { rows: [[J('場'), ['Kh', '9c', '5d', '2s', 'Jh']], [L('あなた', 'You', 'Tú', '你', '나'), ['As', 'Qd']]], q: L('場の5枚が開くまでに、賭けは最大で何回ある？', 'How many betting rounds can a hand have?', '¿Cuántas rondas de apuestas puede tener una mano?', '一手牌最多有幾輪下注？', '한 판에서 베팅은 최대 몇 번?'), choices: ['2', '3', '4', '5'], ans: 2,
           why: L('プリフロップ・フロップ・ターン・リバーの4回です。', 'Four: preflop, flop, turn and river.', 'Cuatro: preflop, flop, turn y river.', '翻牌前、翻牌、轉牌、河牌，共4輪。', '프리플롭·플롭·턴·리버, 모두 4번입니다.') },
-        { seats: { label: L('席（話す順）', 'Seats (in turn order)', 'Asientos (orden de turno)', '位置（行動順）', '자리(말하는 순서)'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'CO', folded: ['UTG', 'HJ', 'BTN', 'SB', 'BB'] }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ts', '8s']]], q: L('ほかの全員が降りました。どうなる？', 'What happens if everyone else folds?', '¿Qué pasa si todos los demás se retiran?', '途中其他人全部棄牌的話？', '도중에 다른 사람이 모두 포기하면?'),
+        { seats: { label: J('テーブルの6人'), order: NAMES6, me: NAMES6[0], folded: NAMES6.slice(1) }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ts', '8s']]], q: L('ほかの全員が降りました。どうなる？', 'What happens if everyone else folds?', '¿Qué pasa si todos los demás se retiran?', '途中其他人全部棄牌的話？', '도중에 다른 사람이 모두 포기하면?'),
           choices: [L('残った人の勝ち', 'The last player wins', 'Gana el que queda', '留下的人贏', '남은 사람의 승리'), L('最後まで場を開く', 'Deal out the rest', 'Se abren todas las cartas', '繼續發完公共牌', '끝까지 카드를 연다'), L('配り直し', 'Redeal', 'Se reparte de nuevo', '重新發牌', '다시 나눠 준다')], ans: 0,
-          why: L('最後に残った1人が、その場で賭け金を全部もらいます。手札を見せる必要もありません。', 'The last player left takes all the chips at once, without showing any cards.', 'El último que queda se lleva todas las fichas en ese momento, sin mostrar sus cartas.', '最後留下的那一人直接贏得全部籌碼，也不用亮牌。', '마지막에 남은 한 사람이 그 자리에서 칩을 모두 가져갑니다. 카드를 보여 줄 필요도 없습니다.') }
+          why: L('最後に残った1人が、その場で賭け金を全部もらいます。手札を見せる必要もありません。', 'The last player left takes all the chips at once, without showing any cards.', 'El último que queda se lleva todas las fichas en ese momento, sin mostrar sus cartas.', '最後留下的那一人直接贏得全部籌碼，也不用亮牌。', '마지막에 남은 한 사람이 그 자리에서 칩을 모두 가져갑니다. 카드를 보여 줄 필요도 없습니다.') },
+        { rows: [[J('場'), ['Kh', '9c', '5d', '2s', 'Jh']], [L('あなた', 'You', 'Tú', '你', '나'), ['Ks', 'Qd']]], q: J('ショーダウンであなたが勝ちました。もらえるのは？'),
+          choices: [J('ポットのチップ全部'), J('自分が出したチップだけ'), J('ポットの半分')], ans: 0,
+          why: J('勝った人は、真ん中に集まったチップ（ポット）を全部もらいます。') }
       ] },
 
-    // 2. 役の強さ
+    // 2. 5つの行動
+    { title: L('5つの行動', 'The five actions', 'Las cinco acciones', '5種動作', '5가지 행동'),
+      sub: [actName('check'), actName('bet'), actName('call'), actName('raise'), actName('fold')].join('・'),
+      pages: [
+        '<p><b>' + L('まだ誰も賭けていないとき', 'When nobody has bet yet', 'Cuando nadie ha apostado todavía', '還沒有人下注時', '아직 아무도 베팅하지 않았을 때') + '</b></p><dl class="tut-dl">'
+        + '<dt>' + actName('check') + '</dt><dd>' + L('賭けずに、次の人に回します。', 'Pass without betting.', 'Pasas el turno sin apostar.', '不下注，輪到下一個人。', '베팅하지 않고 다음 사람에게 넘깁니다.') + '</dd>'
+        + '<dt>' + actName('bet') + '</dt><dd>' + L('最初に賭けます。ほかの人は、続けるならその額を出す必要があります。', 'Make the first bet. Others must match it to stay in.', 'Haces la primera apuesta. Los demás deben igualarla para seguir.', '第一個下注。其他人要繼續，就得跟上這個金額。', '처음으로 베팅합니다. 다른 사람은 계속하려면 그만큼 내야 합니다.') + '</dd></dl>',
+        '<p><b>' + L('誰かが賭けたとき', 'When someone has bet', 'Cuando alguien ha apostado', '有人下注時', '누군가 베팅했을 때') + '</b></p><dl class="tut-dl">'
+        + '<dt>' + actName('call') + '</dt><dd>' + L('同じ額を出して、続けます。', 'Put in the same amount and stay in.', 'Pones la misma cantidad y sigues.', '放入相同金額，繼續。', '같은 금액을 내고 계속합니다.') + '</dd>'
+        + '<dt>' + actName('raise') + '</dt><dd>' + L('額を上げます。ほかの人は、上げた額に合わせるか降りるかを選びます。', 'Increase the bet. Others must match the new amount or fold.', 'Aumentas la apuesta. Los demás deben igualar la nueva cantidad o retirarse.', '提高金額。其他人要跟上新的金額，或是棄牌。', '금액을 올립니다. 다른 사람은 올린 금액에 맞추거나 포기합니다.') + '</dd>'
+        + '<dt>' + actName('fold') + '</dt><dd>' + L('降ります。それまでに出したチップは戻りません。', 'Give up the hand. Chips you already put in stay in the pot.', 'Abandonas la mano. Las fichas que ya pusiste no se devuelven.', '放棄這手牌。之前放入的籌碼不會退還。', '포기합니다. 그때까지 낸 칩은 돌려받지 못합니다.') + '</dd></dl>'
+        + '<p class="tut-note">' + L('プリフロップ（2枚だけのとき）は、BB（大きいブラインド）がもう賭けている扱いなので、最初の人からコール・レイズ・フォールドのどれかを選びます。', 'Preflop, the big blind counts as a bet already made, so the first player chooses between call, raise and fold.', 'En el preflop, la ciega grande cuenta como una apuesta ya hecha, así que el primer jugador elige entre igualar, subir o retirarse.', '翻牌前，大盲注算是已經下注，所以第一位玩家就要在跟注、加注、棄牌中選一個。', '프리플롭에서는 BB가 이미 베팅한 것으로 보므로, 첫 사람부터 콜·레이즈·폴드 중에서 고릅니다.') + '</p>'
+      ],
+      quiz: [
+        { seats: { label: J('フロップの順番'), order: NAMES6, me: NAMES6[0] }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ac', '7c']]], q: L('まだ誰も賭けていません。賭けずに次へ回すのは？', 'Nobody has bet yet. How do you pass without betting?', 'Nadie ha apostado. ¿Cómo pasas sin apostar?', '還沒有人下注。不下注、輪給下一個人是？', '아직 아무도 베팅하지 않았습니다. 베팅하지 않고 넘기는 것은?'), choices: ACTS, ans: 0,
+          why: L(actName('check') + 'です。誰かが賭けたあとは、' + actName('check') + 'はできません。', actName('check') + '. Once someone has bet, you can no longer check.', actName('check') + '. Cuando alguien ya apostó, ya no puedes pasar.', '是' + actName('check') + '。有人下注之後，就不能' + actName('check') + '了。', actName('check') + '입니다. 누군가 베팅한 뒤에는 체크할 수 없습니다.') },
+        { seats: { label: J('フロップの順番'), order: NAMES6.slice(1, 2).concat(NAMES6[0], NAMES6.slice(2)), me: NAMES6[0], sub: { [NAMES6[1]]: J('ベット 100') } }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ac', '7c']]], q: L('前の人が100賭けました。同じ100を出して続けるのは？', 'The player before you bet 100. How do you put in 100 and stay in?', 'El jugador anterior apostó 100. ¿Cómo pones 100 y sigues?', '前面的人下注100。放入同樣的100繼續是？', '앞사람이 100을 베팅했습니다. 같은 100을 내고 계속하는 것은?'), choices: ACTS, ans: 1,
+          why: L('同じ額を出すのが' + actName('call') + 'です。', 'Matching the bet is a ' + actName('call').toLowerCase() + '.', 'Poner la misma cantidad es ' + actName('call').toLowerCase() + '.', '放入相同金額就是' + actName('call') + '。', '같은 금액을 내는 것이 콜입니다.') },
+        { seats: { label: J('フロップの順番'), order: NAMES6.slice(1, 2).concat(NAMES6[0], NAMES6.slice(2)), me: NAMES6[0], sub: { [NAMES6[1]]: J('ベット 100') } }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Kd', 'Kh']]], q: L('前の人が100賭けました。300に上げるのは？', 'The player before you bet 100. How do you make it 300?', 'El jugador anterior apostó 100. ¿Cómo lo subes a 300?', '前面的人下注100。提高到300是？', '앞사람이 100을 베팅했습니다. 300으로 올리는 것은?'), choices: ACTS, ans: 2,
+          why: L('額を上げるのが' + actName('raise') + 'です。ほかの人は300に合わせるか、降りるかを選びます。', 'Increasing the bet is a ' + actName('raise').toLowerCase() + '. The others must match 300 or fold.', 'Aumentar la apuesta es ' + actName('raise').toLowerCase() + '. Los demás deben igualar 300 o retirarse.', '提高金額就是' + actName('raise') + '。其他人要跟到300，或是棄牌。', '금액을 올리는 것이 레이즈입니다. 다른 사람은 300에 맞추거나 포기합니다.') },
+        { seats: { label: J('フロップの順番'), order: NAMES6.slice(1, 2).concat(NAMES6[0], NAMES6.slice(2)), me: NAMES6[0], sub: { [NAMES6[1]]: J('ベット 300'), [NAMES6[0]]: J('出した 100') } }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['9h', '4c']]], q: L(actName('fold') + 'したら、それまでに出したチップは？', 'If you fold, what happens to the chips you already put in?', 'Si te retiras, ¿qué pasa con las fichas que ya pusiste?', actName('fold') + '的話，之前放入的籌碼呢？', '폴드하면 그때까지 낸 칩은?'),
+          choices: [L('戻ってくる', 'You get them back', 'Te las devuelven', '會退還', '돌려받는다'), L('戻らない', 'They stay in the pot', 'No se devuelven', '不會退還', '돌려받지 못한다'), L('半分戻る', 'You get half back', 'Te devuelven la mitad', '退還一半', '절반을 돌려받는다')], ans: 1,
+          why: L('戻りません。だから、弱い手では早めに降りて、チップを無駄にしないことが大切です。', 'They stay in the pot. That is why folding weak hands early saves chips.', 'No se devuelven. Por eso conviene retirarse pronto con manos débiles.', '不會退還。所以牌弱時早點棄牌，不浪費籌碼很重要。', '돌려받지 못합니다. 그래서 약한 패는 일찍 포기해 칩을 아끼는 것이 중요합니다.') }
+      ] },
+
+    // 3. 席とブラインド
+    { title: L('席とブラインド', 'Seats and blinds', 'Asientos y ciegas', '位置與盲注', '자리와 블라인드'),
+      sub: L('BTN・SB・BB と行動する順番', 'BTN, SB, BB and the order of play', 'BTN, SB, BB y el orden de juego', 'BTN、SB、BB 與行動順序', 'BTN·SB·BB와 말하는 순서'),
+      pages: [
+        // どのページも「1文の説明 → 図か箇条書き → 補足（うすい字）」の形にそろえる（まだ日本語だけ）
+        '<p>' + J('3つの席に役目があります。') + '</p>'
+        + seatTable(0, { center: J('↻ 左どなりへ<br>順に回る') })
+        + '<ul class="tut-ul">'
+        + '<li>' + J('<b>BTN</b>：ボタン。親（ディーラー）の印 D の席。') + '</li>'
+        + '<li>' + J('<b>SB</b>：スモールブラインド。先に 0.5BB を出す。') + '</li>'
+        + '<li>' + J('<b>BB</b>：ビッグブラインド。先に 1BB を出す。') + '</li></ul>'
+        + '<p class="tut-note">' + J('お店では店の人が配るので、親の代わりに札（ボタン）を置きます。') + '</p>',
+        // 残りの3つの席の名前（覚えなくてよい）
+        '<p>' + J('残りの3つの席にも名前があります。') + '</p>'
+        + seatTable(0, { center: J('↻ 左どなりへ<br>順に回る') })
+        + '<ul class="tut-ul">'
+        + '<li>' + J('<b>UTG</b>（アンダー・ザ・ガン）：プリフロップで最初に行動する席。') + '</li>'
+        + '<li>' + J('<b>HJ・CO</b>（ハイジャック・カットオフ）：その間の2つの席。') + '</li></ul>'
+        + '<p class="tut-note">' + J('英語のあだ名です。覚えなくて大丈夫。') + '</p>',
+        // ボタンが動く：1回目〜3回目を1ページずつ。めくると図が1回分進んで見える
+        ...[0, 1, 2].map(k => '<p>' + (k === 0 ? J('1回終わるごとに、ボタン（D）が左どなりへ1つ動きます。') : J('ボタン（D）が左どなりへ動き、席の呼び名もいっしょにずれました。')) + '</p>'
+          + seatTable(k, { center: J((k + 1) + '回目'), pick: 0 })
+          + '<p class="tt-now">' + J('あなたは今 <b>' + ROLE6[(6 - k) % 6] + '</b>') + '</p>'
+          + (k === 2 ? '<p class="tut-note">' + J('これをくり返し、6回で一周。全員が同じ回数ずつ BTN・SB・BB になります。') + '</p>' : '')),
+        '<p>' + J('チップは「BB の何回分か」で数えます。お店でもネットでも同じです。') + '</p>'
+        + '<ul class="tut-ul">'
+        + '<li>' + J('<b>100BB</b>：BB の100回分。BB が 200円なら 20,000円。') + '</li>'
+        + '<li>' + J('<b>2.5BB にレイズ</b>：BB の2.5倍の額にレイズすること。') + '</li>'
+        + '<li>' + J('<b>0.5BB</b>：SB の額。BB の半分。') + '</li></ul>'
+        + '<p class="tut-note">' + J('このアプリでも、持ち点と賭け金はすべて BB で表します。') + '</p>',
+        '<p>' + J('プリフロップ（2枚だけのとき）は、UTG が最初、BB が最後に行動します。') + '</p>'
+        + seatTable(0, { center: J('プリフロップ<br>（場のカードなし）'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'] })
+        + '<p class="tut-note">' + J('ブラインドの2人は、先に出しているかわりに最後に行動できます。') + '</p>',
+        '<p>' + J('フロップから先は、SB が最初、BTN が最後に行動します。') + '</p>'
+        + seatTable(0, { center: J('フロップから先<br>（場にカードあり）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'] })
+        + '<p class="tut-note">' + J('BTN は、フロップから先はいつも最後に行動できます。') + '</p>',
+        '<p>' + L('あとから行動する方が有利です。相手が何をしたかを見てから決められるからです。', 'Acting later is an advantage, because you see what others do before you decide.', 'Hablar después es una ventaja: ves lo que hacen los demás antes de decidir.', '越晚行動越有利，因為可以先看對手怎麼做再決定。', '나중에 말하는 쪽이 유리합니다. 상대가 무엇을 했는지 보고 결정할 수 있기 때문입니다.') + '</p>'
+        + '<p class="tut-note">' + L('だから BTN がいちばん有利な席です。前の席ほど不利なので、強い手だけで参加します。', 'That makes the BTN the best seat. Earlier seats are at a disadvantage, so they play only strong hands.', 'Por eso el BTN es el mejor asiento. Los asientos anteriores están en desventaja y juegan solo manos fuertes.', '所以 BTN 是最有利的位置。越前面的位置越不利，只用強牌參與。', '그래서 BTN이 가장 유리한 자리입니다. 앞자리일수록 불리하므로 강한 패로만 참여합니다.') + '</p>'
+      ],
+      quiz: [
+        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('プリフロップで最初に行動する席は？', 'Who acts first preflop?', '¿Quién habla primero en el preflop?', '翻牌前最先行動的位置是？', '프리플롭에서 가장 먼저 말하는 자리는?'), choices: ['UTG', 'BTN', 'SB', 'BB'], ans: 0,
+          why: L('BB の左の UTG から行動します。BB は最後です。', 'UTG, left of the BB, acts first. The BB acts last.', 'Habla primero UTG, a la izquierda de la BB. La BB habla la última.', '由 BB 左邊的 UTG 先行動，BB 最後。', 'BB 왼쪽의 UTG부터 말합니다. BB는 마지막입니다.') },
+        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('フロップから先、最後に行動する席は？', 'From the flop on, who acts last?', 'Desde el flop, ¿quién habla el último?', '翻牌之後，最後行動的位置是？', '플롭부터 마지막에 말하는 자리는?'), choices: ['UTG', 'BTN', 'SB', 'BB'], ans: 1,
+          why: L('BTN です。毎回最後に行動できるので、いちばん有利な席です。', 'The BTN. Acting last on every round makes it the best seat.', 'El BTN. Hablar último en cada ronda lo convierte en el mejor asiento.', '是 BTN。每輪都最後行動，所以是最有利的位置。', 'BTN입니다. 매번 마지막에 말할 수 있어 가장 유리한 자리입니다.') },
+        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('カードを見る前に、決まった額を賭ける席は？', 'Which seat puts in a fixed amount before seeing any cards?', '¿Qué asiento pone una cantidad fija antes de ver las cartas?', '看牌前就要下固定金額的位置是？', '카드를 보기 전에 정해진 금액을 내는 자리는?'), choices: ['UTG', 'CO', 'BTN', 'BB'], ans: 3,
+          why: L('BB（ビッグブラインド）です。SB はその半分を賭けます。', 'The BB (big blind). The SB puts in half of it.', 'La BB (ciega grande). La SB pone la mitad.', '是 BB（大盲注）。SB 下它的一半。', 'BB(빅 블라인드)입니다. SB는 그 절반을 냅니다.') },
+        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'], sub: { SB: J('100円'), BB: J('200円') } }, q: J('BB が 200円のテーブルで、持ち点が 100BB。持ち点はいくら？'), choices: [J('2,000円'), J('10,000円'), J('20,000円'), J('200,000円')], ans: 2,
+          why: J('100BB は BB の100回分なので、200円 × 100 ＝ 20,000円です。') },
+        { seats: { label: J('フロップの席（行動する順）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'], me: 'BTN', sub: { SB: J('チェック'), BB: J('チェック'), UTG: J('ベット'), HJ: J('降りた'), CO: J('降りた') }, folded: ['HJ', 'CO'] }, q: L('あとから行動する方が有利なのはなぜ？', 'Why is acting later an advantage?', '¿Por qué es una ventaja hablar después?', '為什麼越晚行動越有利？', '나중에 말하는 쪽이 유리한 이유는?'),
+          choices: [L('相手の行動を見てから決められる', 'You see what others do first', 'Ves antes lo que hacen los demás', '可以先看對手的動作再決定', '상대의 행동을 보고 결정할 수 있다'), L('いいカードが配られやすい', 'You get better cards', 'Te tocan mejores cartas', '比較容易拿到好牌', '좋은 카드가 잘 나온다'), L('賭け金が安くなる', 'Betting costs less', 'Apostar cuesta menos', '下注比較便宜', '베팅 금액이 싸진다')], ans: 0,
+          why: L('配られるカードはどの席でも同じです。有利なのは、相手の行動という情報を先に持てるからです。', 'Every seat gets the same cards on average. The edge comes from knowing what others did first.', 'Todos los asientos reciben las mismas cartas en promedio. La ventaja es saber antes lo que hicieron los demás.', '每個位置拿到的牌都一樣。有利是因為能先掌握對手動作的資訊。', '어느 자리든 받는 카드는 같습니다. 상대의 행동이라는 정보를 먼저 알 수 있어서 유리합니다.') }
+      ] },
+
+    // 4. 役の強さ
     { title: L('役の強さ', 'Hand rankings', 'Ranking de jugadas', '牌型大小', '족보의 강함'),
       sub: L('ハイカードからロイヤルフラッシュまで', 'From high card to royal flush', 'De carta alta a escalera real', '從高牌到皇家同花順', '하이카드부터 로열 플러시까지'),
       pages: [
@@ -2760,84 +2870,23 @@ function tutLessons(){
           why: L('どちらも' + RN[8] + '。A のペアの方が K のペアより大きいので、A の勝ちです。', 'Both are one pair. A pair of Aces beats a pair of Kings.', 'Ambas son pareja. La pareja de ases gana a la de K.', '兩手都是' + RN[8] + '。A 的對子比 K 的對子大，A 贏。', '둘 다 ' + RN[8] + '입니다. A 페어가 K 페어보다 높아서 A가 이깁니다.') }
       ] },
 
-    // 3. 5つの行動
-    { title: L('5つの行動', 'The five actions', 'Las cinco acciones', '5種動作', '5가지 행동'),
-      sub: [actName('check'), actName('bet'), actName('call'), actName('raise'), actName('fold')].join('・'),
-      pages: [
-        '<p><b>' + L('まだ誰も賭けていないとき', 'When nobody has bet yet', 'Cuando nadie ha apostado todavía', '還沒有人下注時', '아직 아무도 베팅하지 않았을 때') + '</b></p><dl class="tut-dl">'
-        + '<dt>' + actName('check') + '</dt><dd>' + L('賭けずに、次の人に回します。', 'Pass without betting.', 'Pasas el turno sin apostar.', '不下注，輪到下一個人。', '베팅하지 않고 다음 사람에게 넘깁니다.') + '</dd>'
-        + '<dt>' + actName('bet') + '</dt><dd>' + L('最初に賭けます。ほかの人は、続けるならその額を出す必要があります。', 'Make the first bet. Others must match it to stay in.', 'Haces la primera apuesta. Los demás deben igualarla para seguir.', '第一個下注。其他人要繼續，就得跟上這個金額。', '처음으로 베팅합니다. 다른 사람은 계속하려면 그만큼 내야 합니다.') + '</dd></dl>',
-        '<p><b>' + L('誰かが賭けたとき', 'When someone has bet', 'Cuando alguien ha apostado', '有人下注時', '누군가 베팅했을 때') + '</b></p><dl class="tut-dl">'
-        + '<dt>' + actName('call') + '</dt><dd>' + L('同じ額を出して、続けます。', 'Put in the same amount and stay in.', 'Pones la misma cantidad y sigues.', '放入相同金額，繼續。', '같은 금액을 내고 계속합니다.') + '</dd>'
-        + '<dt>' + actName('raise') + '</dt><dd>' + L('額を上げます。ほかの人は、上げた額に合わせるか降りるかを選びます。', 'Increase the bet. Others must match the new amount or fold.', 'Aumentas la apuesta. Los demás deben igualar la nueva cantidad o retirarse.', '提高金額。其他人要跟上新的金額，或是棄牌。', '금액을 올립니다. 다른 사람은 올린 금액에 맞추거나 포기합니다.') + '</dd>'
-        + '<dt>' + actName('fold') + '</dt><dd>' + L('降ります。それまでに出したチップは戻りません。', 'Give up the hand. Chips you already put in stay in the pot.', 'Abandonas la mano. Las fichas que ya pusiste no se devuelven.', '放棄這手牌。之前放入的籌碼不會退還。', '포기합니다. 그때까지 낸 칩은 돌려받지 못합니다.') + '</dd></dl>'
-        + '<p class="tut-note">' + L('プリフロップは、BB がもう賭けている扱いなので、最初の人からコール・レイズ・フォールドのどれかを選びます。', 'Preflop, the big blind counts as a bet already made, so the first player chooses between call, raise and fold.', 'En el preflop, la ciega grande cuenta como una apuesta ya hecha, así que el primer jugador elige entre igualar, subir o retirarse.', '翻牌前，大盲注算是已經下注，所以第一位玩家就要在跟注、加注、棄牌中選一個。', '프리플롭에서는 BB가 이미 베팅한 것으로 보므로, 첫 사람부터 콜·레이즈·폴드 중에서 고릅니다.') + '</p>'
-      ],
-      quiz: [
-        { seats: { label: J('フロップの席（話す順）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'], me: 'SB' }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ac', '7c']]], q: L('まだ誰も賭けていません。賭けずに次へ回すのは？', 'Nobody has bet yet. How do you pass without betting?', 'Nadie ha apostado. ¿Cómo pasas sin apostar?', '還沒有人下注。不下注、輪給下一個人是？', '아직 아무도 베팅하지 않았습니다. 베팅하지 않고 넘기는 것은?'), choices: ACTS, ans: 0,
-          why: L(actName('check') + 'です。誰かが賭けたあとは、' + actName('check') + 'はできません。', actName('check') + '. Once someone has bet, you can no longer check.', actName('check') + '. Cuando alguien ya apostó, ya no puedes pasar.', '是' + actName('check') + '。有人下注之後，就不能' + actName('check') + '了。', actName('check') + '입니다. 누군가 베팅한 뒤에는 체크할 수 없습니다.') },
-        { seats: { label: J('フロップの席（話す順）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'], me: 'BB', sub: { SB: J('ベット 100') } }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ac', '7c']]], q: L('前の人が100賭けました。同じ100を出して続けるのは？', 'The player before you bet 100. How do you put in 100 and stay in?', 'El jugador anterior apostó 100. ¿Cómo pones 100 y sigues?', '前面的人下注100。放入同樣的100繼續是？', '앞사람이 100을 베팅했습니다. 같은 100을 내고 계속하는 것은?'), choices: ACTS, ans: 1,
-          why: L('同じ額を出すのが' + actName('call') + 'です。', 'Matching the bet is a ' + actName('call').toLowerCase() + '.', 'Poner la misma cantidad es ' + actName('call').toLowerCase() + '.', '放入相同金額就是' + actName('call') + '。', '같은 금액을 내는 것이 콜입니다.') },
-        { seats: { label: J('フロップの席（話す順）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'], me: 'BB', sub: { SB: J('ベット 100') } }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Kd', 'Kh']]], q: L('前の人が100賭けました。300に上げるのは？', 'The player before you bet 100. How do you make it 300?', 'El jugador anterior apostó 100. ¿Cómo lo subes a 300?', '前面的人下注100。提高到300是？', '앞사람이 100을 베팅했습니다. 300으로 올리는 것은?'), choices: ACTS, ans: 2,
-          why: L('額を上げるのが' + actName('raise') + 'です。ほかの人は300に合わせるか、降りるかを選びます。', 'Increasing the bet is a ' + actName('raise').toLowerCase() + '. The others must match 300 or fold.', 'Aumentar la apuesta es ' + actName('raise').toLowerCase() + '. Los demás deben igualar 300 o retirarse.', '提高金額就是' + actName('raise') + '。其他人要跟到300，或是棄牌。', '금액을 올리는 것이 레이즈입니다. 다른 사람은 300에 맞추거나 포기합니다.') },
-        { seats: { label: J('フロップの席（話す順）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'], me: 'BB', sub: { SB: J('ベット 300'), BB: J('出した 100') } }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['9h', '4c']]], q: L(actName('fold') + 'したら、それまでに出したチップは？', 'If you fold, what happens to the chips you already put in?', 'Si te retiras, ¿qué pasa con las fichas que ya pusiste?', actName('fold') + '的話，之前放入的籌碼呢？', '폴드하면 그때까지 낸 칩은?'),
-          choices: [L('戻ってくる', 'You get them back', 'Te las devuelven', '會退還', '돌려받는다'), L('戻らない', 'They stay in the pot', 'No se devuelven', '不會退還', '돌려받지 못한다'), L('半分戻る', 'You get half back', 'Te devuelven la mitad', '退還一半', '절반을 돌려받는다')], ans: 1,
-          why: L('戻りません。だから、弱い手では早めに降りて、チップを無駄にしないことが大切です。', 'They stay in the pot. That is why folding weak hands early saves chips.', 'No se devuelven. Por eso conviene retirarse pronto con manos débiles.', '不會退還。所以牌弱時早點棄牌，不浪費籌碼很重要。', '돌려받지 못합니다. 그래서 약한 패는 일찍 포기해 칩을 아끼는 것이 중요합니다.') }
-      ] },
-
-    // 4. 席とブラインド
-    { title: L('席とブラインド', 'Seats and blinds', 'Asientos y ciegas', '位置與盲注', '자리와 블라인드'),
-      sub: L('BTN・SB・BB と話す順番', 'BTN, SB, BB and the order of play', 'BTN, SB, BB y el orden de juego', 'BTN、SB、BB 與行動順序', 'BTN·SB·BB와 말하는 순서'),
-      pages: [
-        // どのページも「1文の説明 → 図か箇条書き → 補足（うすい字）」の形にそろえる（まだ日本語だけ）
-        '<p>' + J('テーブルを上から見た図です。3つの席に役目があります。') + '</p>'
-        + seatTable(0, { center: J('↻ 左どなりへ<br>順に回る') })
-        + '<ul class="tut-ul">'
-        + '<li>' + J('<b>BTN</b>：ボタン（D）の席。') + '</li>'
-        + '<li>' + J('<b>SB</b>：BTN の左。カードを見る前に 0.5BB を出す。') + '</li>'
-        + '<li>' + J('<b>BB</b>：SB の左。カードを見る前に 1BB を出す。') + '</li></ul>',
-        // 「次の回へ」を押すと、図のテーブルが1回分進む
-        '<p>' + J('1回終わるごとに、ボタン（D）が左どなりへ1つ動きます。') + '</p>'
-        + seatTable(tutSpin % 6, { center: J((tutSpin + 1) + '回目'), pick: 0 })
-        + '<div class="tt-now"><span>' + J('A さんは今 <b>' + ROLE6[(6 - tutSpin % 6) % 6] + '</b>') + '</span>'
-        + '<button type="button" class="btn-menu tt-spin" data-go="spin">' + J('次の回へ') + '</button></div>'
-        + '<p class="tut-note">' + J('6回で一周し、全員が同じ回数ずつ BTN・SB・BB になります。') + '</p>',
-        '<p>' + J('チップは「BB の何回分か」で数えます。お店でもネットでも同じです。') + '</p>'
-        + '<ul class="tut-ul">'
-        + '<li>' + J('<b>100BB</b>：BB の100回分。BB が 200円なら 20,000円。') + '</li>'
-        + '<li>' + J('<b>2.5BB にレイズ</b>：BB の2.5倍の額にレイズすること。') + '</li>'
-        + '<li>' + J('<b>0.5BB</b>：SB の額。BB の半分。') + '</li></ul>'
-        + '<p class="tut-note">' + J('このアプリでも、持ち点と賭け金はすべて BB で表します。') + '</p>',
-        '<p>' + J('プリフロップ（2枚だけのとき）は、UTG が最初、BB が最後に話します。') + '</p>'
-        + seatTable(0, { center: J('プリフロップ'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'] })
-        + '<p class="tut-note">' + J('ブラインドの2人は、先に出しているかわりに最後に話せます。') + '</p>',
-        '<p>' + J('フロップから先は、SB が最初、BTN が最後に話します。') + '</p>'
-        + seatTable(0, { center: J('フロップから先'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'] })
-        + '<p class="tut-note">' + J('BTN は、フロップから先はいつも最後に話せます。') + '</p>',
-        '<p>' + L('あとから話す方が有利です。相手が何をしたかを見てから決められるからです。', 'Acting later is an advantage, because you see what others do before you decide.', 'Hablar después es una ventaja: ves lo que hacen los demás antes de decidir.', '越晚行動越有利，因為可以先看對手怎麼做再決定。', '나중에 말하는 쪽이 유리합니다. 상대가 무엇을 했는지 보고 결정할 수 있기 때문입니다.') + '</p>'
-        + '<p class="tut-note">' + L('だから BTN がいちばん有利な席です。前の席ほど不利なので、強い手だけで参加します。', 'That makes the BTN the best seat. Earlier seats are at a disadvantage, so they play only strong hands.', 'Por eso el BTN es el mejor asiento. Los asientos anteriores están en desventaja y juegan solo manos fuertes.', '所以 BTN 是最有利的位置。越前面的位置越不利，只用強牌參與。', '그래서 BTN이 가장 유리한 자리입니다. 앞자리일수록 불리하므로 강한 패로만 참여합니다.') + '</p>'
-      ],
-      quiz: [
-        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('プリフロップで最初に話す席は？', 'Who acts first preflop?', '¿Quién habla primero en el preflop?', '翻牌前最先行動的位置是？', '프리플롭에서 가장 먼저 말하는 자리는?'), choices: ['UTG', 'BTN', 'SB', 'BB'], ans: 0,
-          why: L('BB の左の UTG から話します。BB は最後です。', 'UTG, left of the BB, acts first. The BB acts last.', 'Habla primero UTG, a la izquierda de la BB. La BB habla la última.', '由 BB 左邊的 UTG 先行動，BB 最後。', 'BB 왼쪽의 UTG부터 말합니다. BB는 마지막입니다.') },
-        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('フロップから先、最後に話す席は？', 'From the flop on, who acts last?', 'Desde el flop, ¿quién habla el último?', '翻牌之後，最後行動的位置是？', '플롭부터 마지막에 말하는 자리는?'), choices: ['UTG', 'BTN', 'SB', 'BB'], ans: 1,
-          why: L('BTN です。毎回最後に話せるので、いちばん有利な席です。', 'The BTN. Acting last on every round makes it the best seat.', 'El BTN. Hablar último en cada ronda lo convierte en el mejor asiento.', '是 BTN。每輪都最後行動，所以是最有利的位置。', 'BTN입니다. 매번 마지막에 말할 수 있어 가장 유리한 자리입니다.') },
-        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('カードを見る前に、決まった額を賭ける席は？', 'Which seat puts in a fixed amount before seeing any cards?', '¿Qué asiento pone una cantidad fija antes de ver las cartas?', '看牌前就要下固定金額的位置是？', '카드를 보기 전에 정해진 금액을 내는 자리는?'), choices: ['UTG', 'CO', 'BTN', 'BB'], ans: 3,
-          why: L('BB（ビッグブラインド）です。SB はその半分を賭けます。', 'The BB (big blind). The SB puts in half of it.', 'La BB (ciega grande). La SB pone la mitad.', '是 BB（大盲注）。SB 下它的一半。', 'BB(빅 블라인드)입니다. SB는 그 절반을 냅니다.') },
-        { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'], sub: { SB: J('100円'), BB: J('200円') } }, q: J('BB が 200円のテーブルで、持ち点が 100BB。持ち点はいくら？'), choices: [J('2,000円'), J('10,000円'), J('20,000円'), J('200,000円')], ans: 2,
-          why: J('100BB は BB の100回分なので、200円 × 100 ＝ 20,000円です。') },
-        { seats: { label: J('フロップの席（話す順）'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'], me: 'BTN', sub: { SB: J('チェック'), BB: J('チェック'), UTG: J('ベット'), HJ: J('降りた'), CO: J('降りた') }, folded: ['HJ', 'CO'] }, q: L('あとから話す方が有利なのはなぜ？', 'Why is acting later an advantage?', '¿Por qué es una ventaja hablar después?', '為什麼越晚行動越有利？', '나중에 말하는 쪽이 유리한 이유는?'),
-          choices: [L('相手の行動を見てから決められる', 'You see what others do first', 'Ves antes lo que hacen los demás', '可以先看對手的動作再決定', '상대의 행동을 보고 결정할 수 있다'), L('いいカードが配られやすい', 'You get better cards', 'Te tocan mejores cartas', '比較容易拿到好牌', '좋은 카드가 잘 나온다'), L('賭け金が安くなる', 'Betting costs less', 'Apostar cuesta menos', '下注比較便宜', '베팅 금액이 싸진다')], ans: 0,
-          why: L('配られるカードはどの席でも同じです。有利なのは、相手の行動という情報を先に持てるからです。', 'Every seat gets the same cards on average. The edge comes from knowing what others did first.', 'Todos los asientos reciben las mismas cartas en promedio. La ventaja es saber antes lo que hicieron los demás.', '每個位置拿到的牌都一樣。有利是因為能先掌握對手動作的資訊。', '어느 자리든 받는 카드는 같습니다. 상대의 행동이라는 정보를 먼저 알 수 있어서 유리합니다.') }
-      ] },
-
     // 5. ハンド表の覚え方
     { title: L('ハンド表の覚え方', 'Learning the hand chart', 'Cómo aprender la tabla de manos', '起手牌表的記法', '핸드 표 익히는 법'),
       sub: L('丸暗記しなくて大丈夫', 'No need to memorize it all', 'No hace falta memorizarla', '不用死背', '통째로 외우지 않아도 됩니다'),
       pages: [
-        '<p>' + L('「判断練習」と「ハンド表」は、前の全員が降りたときに、' + playLabel('raise') + 'で参加するか' + playLabel('fold') + 'するかを決める場面です。', 'The Decision drill and the Hand chart cover one situation: everyone before you folded, and you decide to raise or fold.', 'La Práctica de jugadas y la Tabla de manos tratan una situación: todos los anteriores se retiraron y decides si subir o retirarte.', '「判斷練習」和「起手牌表」都是在前面的人全部棄牌時，決定要' + playLabel('raise') + '參與還是' + playLabel('fold') + '。', '「판단 연습」과 「핸드 표」는 앞사람이 모두 폴드했을 때 레이즈로 참여할지 폴드할지 정하는 장면입니다.') + '</p>'
-        + '<p>' + L('表は、全部を丸暗記しなくて大丈夫です。プロでも1マスずつ覚えているわけではありません。大まかな形をつかめば十分です。', 'You do not need to memorize every cell. Even pros do not learn it square by square. Getting the overall shape is enough.', 'No hace falta memorizar cada casilla. Ni los profesionales la aprenden casilla por casilla. Basta con captar la forma general.', '表不用全部死背。就算是職業玩家，也不是一格一格記的。掌握大致的形狀就夠了。', '표를 통째로 외우지 않아도 됩니다. 프로도 한 칸씩 외우지는 않습니다. 대략적인 모양만 잡으면 충분합니다.') + '</p>',
-        '<p><b>' + L('覚え方のコツ', 'Tips', 'Consejos', '記憶訣竅', '익히는 요령') + '</b></p><ul class="tut-ul">'
+        // 判断練習の場面を図で（まだ日本語だけ）
+        '<p>' + J('判断練習とハンド表は、自分より前の人が全員降りたときの場面です。') + '</p>'
+        + seatTable(1, { center: J('プリフロップ'), pick: 0, folded: ['UTG', 'HJ'] })
+        + '<p class="tt-now">' + J('あなたは CO。前の UTG・HJ が降りました。') + '</p>'
+        + '<p class="tut-note">' + J('ここで、レイズで参加するか、フォールド（降りる）するかを決めます。') + '</p>',
+        // 手の書き方（まだ日本語だけ）
+        '<p>' + J('表では、自分の2枚をこう書きます。') + '</p>'
+        + tutRow(['8s', '8h'], J('ポケットペア：同じ数字（88）'))
+        + tutRow(['As', 'Ks'], J('スーテッド：同じマーク（AKs）'))
+        + tutRow(['Ah', 'Kd'], J('オフスーツ：違うマーク（AKo）'))
+        + '<p class="tut-note">' + J('s は「同じマーク」、o は「違うマーク」の印。マークの種類（♠♥♦♣）は関係ありません。') + '</p>',
+        '<p>' + L('表は、全部を丸暗記しなくて大丈夫です。プロでも1マスずつ覚えているわけではありません。大まかな形をつかめば十分です。', 'You do not need to memorize every cell. Even pros do not learn it square by square. Getting the overall shape is enough.', 'No hace falta memorizar cada casilla. Ni los profesionales la aprenden casilla por casilla. Basta con captar la forma general.', '表不用全部死背。就算是職業玩家，也不是一格一格記的。掌握大致的形狀就夠了。', '표를 통째로 외우지 않아도 됩니다. 프로도 한 칸씩 외우지는 않습니다. 대략적인 모양만 잡으면 충분합니다.') + '</p>',
+        '<p>' + L('覚え方のコツ', 'Tips', 'Consejos', '記憶訣竅', '익히는 요령') + '</p><ul class="tut-ul">'
         + '<li>' + L('大きいカード同士（AA・KK・AK など）は、どの席でも参加します。表の左上です。', 'Big cards together (AA, KK, AK and so on) are played from every seat. That is the top left of the chart.', 'Las cartas altas juntas (AA, KK, AK…) se juegan desde cualquier asiento. Es la esquina superior izquierda.', '大牌組合（AA、KK、AK 等）在任何位置都參與，就是表的左上角。', '높은 카드끼리(AA·KK·AK 등)는 어느 자리에서나 참여합니다. 표의 왼쪽 위입니다.') + '</li>'
         + '<li>' + L('後ろの席ほど、参加する手が右下へ広がります（UTG 約' + rangePct('UTG') + '% → BTN 約' + rangePct('BTN') + '%）。', 'The later the seat, the further the played hands spread toward the bottom right (UTG about ' + rangePct('UTG') + '% → BTN about ' + rangePct('BTN') + '%).', 'Cuanto más tarde el asiento, más se extienden las manos hacia abajo a la derecha (UTG alrededor del ' + rangePct('UTG') + '% → BTN alrededor del ' + rangePct('BTN') + '%).', '位置越後面，參與的手牌越往右下擴大（UTG 約' + rangePct('UTG') + '% → BTN 約' + rangePct('BTN') + '%）。', '뒷자리일수록 참여하는 핸드가 오른쪽 아래로 넓어집니다(UTG 약 ' + rangePct('UTG') + '% → BTN 약 ' + rangePct('BTN') + '%).') + '</li>'
         + '<li>' + L('ポケットペアは、前の席では 66 以上、BTN と SB では全部参加します。', 'Pocket pairs: 66 or better from early seats, all of them from the BTN and SB.', 'Parejas de mano: 66 o mejor en los primeros asientos, todas desde el BTN y la SB.', '口袋對在前面位置是 66 以上，BTN 和 SB 則全部參與。', '포켓 페어는 앞자리에서는 66 이상, BTN과 SB에서는 전부 참여합니다.') + '</li>'
@@ -2845,13 +2894,13 @@ function tutLessons(){
         + '<p>' + L('迷ったら「前の席は強い手だけ、後ろの席は広く」。境目の手を少し間違えても、大きな損にはなりません。問題を解いていくうちに、よく出る手から自然に身につきます。', 'When in doubt: strong hands only from early seats, wider from late seats. Small mistakes on borderline hands cost little, and you will pick up the common hands as you practice.', 'Ante la duda: solo manos fuertes en los primeros asientos y más amplio en los últimos. Fallar en manos límite cuesta poco, y aprenderás las manos comunes al practicar.', '猶豫時就記住「前面位置只玩強牌，後面位置玩得廣」。邊緣手牌稍微錯一點也不會大虧。多做練習，常見的手牌自然就會記住。', '헷갈리면 「앞자리는 강한 패만, 뒷자리는 넓게」. 경계에 있는 핸드를 조금 틀려도 큰 손해는 아닙니다. 문제를 풀다 보면 자주 나오는 핸드부터 자연스럽게 익혀집니다.') + '</p>'
       ],
       quiz: [
-        { rows: [['UTG', ['Ah', 'As']]], q: L('UTG で前の全員が降りました。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
+        { seats: { label: J('行動する順'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'UTG' }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ah', 'As']]], q: L('あなたは UTG（最初に行動する席）です。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
           why: L('AA はいちばん強い手です。どの席でも参加します。', 'AA is the strongest hand. Play it from every seat.', 'AA es la mano más fuerte. Se juega desde cualquier asiento.', 'AA 是最強的手牌，任何位置都參與。', 'AA는 가장 강한 핸드입니다. 어느 자리에서나 참여합니다.') },
-        { rows: [['UTG', ['7d', '2c']]], q: L('UTG で前の全員が降りました。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 1,
+        { seats: { label: J('行動する順'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'UTG' }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['7d', '2c']]], q: L('あなたは UTG（最初に行動する席）です。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 1,
           why: L('72 の違うマークは、表のいちばん右下。どの席でも降ります。', '72 offsuit sits in the far bottom right of the chart. Fold it from every seat.', '72 offsuit está en la esquina inferior derecha. Se tira desde cualquier asiento.', '72 不同花在表的最右下角，任何位置都棄牌。', '72 오프수트는 표의 맨 오른쪽 아래입니다. 어느 자리에서나 폴드합니다.') },
-        { rows: [['BTN', ['2s', '2h']]], q: L('BTN で前の全員が降りました。どうする？', 'You are on the BTN and everyone before you folded. What do you do?', 'Estás en el BTN y todos los anteriores se retiraron. ¿Qué haces?', '你在 BTN，前面的人全部棄牌。要怎麼做？', 'BTN에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
+        { seats: { label: J('行動する順'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'BTN', folded: ['UTG', 'HJ', 'CO'] }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['2s', '2h']]], q: L('あなたは BTN。前の UTG・HJ・CO が降りました。どうする？', 'You are on the BTN and everyone before you folded. What do you do?', 'Estás en el BTN y todos los anteriores se retiraron. ¿Qué haces?', '你在 BTN，前面的人全部棄牌。要怎麼做？', 'BTN에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
           why: L('BTN では、ポケットペアは全部参加します。前の席なら 22 は降ります。', 'From the BTN, play every pocket pair. From early seats, 22 is a fold.', 'Desde el BTN se juegan todas las parejas de mano. En los primeros asientos, 22 se tira.', '在 BTN，口袋對全部參與。前面位置的話 22 要棄牌。', 'BTN에서는 포켓 페어를 전부 참여합니다. 앞자리라면 22는 폴드합니다.') },
-        { seats: { label: L('席（話す順）', 'Seats (in turn order)', 'Asientos (orden de turno)', '位置（行動順）', '자리(말하는 순서)'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], pick: ['UTG', 'BTN'] }, q: L('参加する手が広いのはどちらの席？', 'Which seat plays more hands?', '¿Qué asiento juega más manos?', '哪個位置參與的手牌比較多？', '참여하는 핸드가 더 넓은 자리는?'), choices: ['UTG', 'BTN'], ans: 1,
+        { seats: { label: L('席（行動する順）', 'Seats (in turn order)', 'Asientos (orden de turno)', '位置（行動順）', '자리(말하는 순서)'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], pick: ['UTG', 'BTN'] }, q: L('参加する手が広いのはどちらの席？', 'Which seat plays more hands?', '¿Qué asiento juega más manos?', '哪個位置參與的手牌比較多？', '참여하는 핸드가 더 넓은 자리는?'), choices: ['UTG', 'BTN'], ans: 1,
           why: L('BTN です（約' + rangePct('BTN') + '%）。UTG は約' + rangePct('UTG') + '%の強い手だけです。', 'The BTN (about ' + rangePct('BTN') + '%). UTG plays only about ' + rangePct('UTG') + '%, the strong hands.', 'El BTN (alrededor del ' + rangePct('BTN') + '%). UTG solo juega alrededor del ' + rangePct('UTG') + '%, las manos fuertes.', '是 BTN（約' + rangePct('BTN') + '%）。UTG 只玩約' + rangePct('UTG') + '%的強牌。', 'BTN입니다(약 ' + rangePct('BTN') + '%). UTG는 약 ' + rangePct('UTG') + '%의 강한 패만 참여합니다.') }
       ] }
   ];
@@ -2978,14 +3027,11 @@ function tutClick(e){
   if(!go) return;
   const ls = tutPos ? tutLessons()[tutPos.li] : null;
   switch(go.dataset.go){
-    case 'spin': tutSpin++; break;
     case 'prev':
-      tutSpin = 0;
       // 説明のページを1つ戻る。最初のページなら、レッスンの一覧へ
       if(tutPos.page > 0) tutPos.page--; else tutPos = null;
       break;
     case 'page':
-      tutSpin = 0;
       if(tutPos.page < ls.pages.length - 1) tutPos.page++; else { tutPos.qi = 0; tutPos.picked = null; }
       break;
     case 'nextLesson': tutStartLesson(tutPos.li + 1); return;
@@ -3006,9 +3052,9 @@ function GUIDE_DIR(){ return './'; }
 // 入門の各レッスンの完了画面から案内する攻略ガイドの記事
 const TUT_GUIDE = [
   { page: 'poker-rules.html', name: J('テキサスホールデムの基本ルール') },
-  { page: 'hand-rankings.html', name: J('役の強さ（ハンドランキング）') },
   { page: 'poker-rules.html#actions', name: J('5つの行動') },
   { page: 'positions.html', name: J('ポジション（席）が大事な理由') },
+  { page: 'hand-rankings.html', name: J('役の強さ（ハンドランキング）') },
   { page: 'starting-hands.html', name: J('参加する手の選び方') }
 ];
 // 額は内部では「0.5BB＝1」の整数で持つ（SB 0.5BB を割り切れるように）。持ち点は毎回全員 100BB（＝200）から
@@ -3139,7 +3185,7 @@ function lvAct(p, a, to){
   }
   p.acted = true;
 }
-// 次に話す人へ。賭けがそろったら次の段階へ
+// 次に行動する人へ。賭けがそろったら次の段階へ
 function lvNext(){
   if(LV.over) return;
   const live = lvLive();
@@ -3169,10 +3215,10 @@ function lvNextStreet(){
   if(LV.street === 1) LV.board.push(LV.deck.pop(), LV.deck.pop(), LV.deck.pop());
   else LV.board.push(LV.deck.pop());
   LV.log = [J(''), J('フロップ'), J('ターン'), J('リバー')][LV.street] + J('が開きました。');
-  // 話せる人が1人以下なら、残りの場のカードを開いていく
+  // 行動できる人が1人以下なら、残りの場のカードを開いていく
   const canAct = LV.players.filter(lvCanAct);
   if(canAct.length <= 1){ lvRender(); lvTimer = setTimeout(lvNextStreet, 900); return; }
-  // BTN の左（SB 側）から話す
+  // BTN の左（SB 側）から行動する
   LV.toAct = (lvBtn + 1) % 6;
   lvNext();
 }
