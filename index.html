@@ -1488,7 +1488,6 @@ footer .footer-links a:not(:first-child) {
   .no-motion .card.dealt, .no-motion .card.turned{ animation:none; }
   @keyframes dealIn{ from{ transform:translate(28px,-18px); opacity:0; } to{ transform:none; opacity:1; } }
   /* 準備中の画面の文 */
-  .soon-text{ color:var(--muted); text-align:center; margin:32px 16px; font-size:calc(1rem * var(--ts)); line-height:1.7; }
   /* 判断練習の席（話す順に6つ。降りた席は薄く、自分の席を強調） */
   .seat-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; width:100%; max-width:420px; margin:0 auto; }
   .seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; border:1px solid var(--border); background:transparent; }
@@ -1609,12 +1608,13 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
         <span data-i18n="mChart">ハンド表</span>
         <span class="menu-btn-sub" data-i18n="mChartSub">席ごとに参加する手</span>
       </button>
-      <button class="menu-btn secondary" id="btnGoGuide" data-soon="mGuide">
+      <a class="menu-btn secondary" id="btnGoGuide" href="./strategy-guide.html" data-guide="strategy-guide.html">
         <span data-i18n="mGuide">攻略ガイド</span>
         <span class="menu-btn-sub" data-i18n="mGuideSub">判断の理由を解説</span>
-      </button>
+      </a>
     </div>
   </div>
+  <a class="info-link" id="howToLink" href="./how-to-use.html" data-guide="how-to-use.html" data-i18n="howTo">使い方</a>
 
   <p class="disclaimer" data-i18n="disclaimer">当サイトは学習・娯楽目的の情報サイトです。実際の金銭を賭けるギャンブルを推奨するものではありません。紹介する戦略は勝利を保証するものではなく、当サイトの情報を利用した結果について一切の責任を負いません。</p>
 
@@ -1702,15 +1702,6 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   </div>
   <div class="tut-body" id="tutBody"></div>
   <div class="tut-foot" id="tutFoot"></div>
-</div>
-
-<!-- まだ作っていない画面（順番に作る。できたら、その画面に置きかえる） -->
-<div class="view" id="soonView">
-  <div class="play-header">
-    <button class="back-btn" id="backFromSoon" data-i18n="menu">メニュー</button>
-    <span class="mode-badge" id="soonBadge"></span>
-  </div>
-  <p class="soon-text" data-i18n="soon">この画面は準備中です。順番に作っています。</p>
 </div>
 
 <div class="view" id="rulesView">
@@ -1875,7 +1866,7 @@ const I18N = {
   "mChartSub": "Hands to play by seat",
   "cHint": "Upper right: suited. Lower left: offsuit. Diagonal: pocket pairs. Tap a cell to see which seats play it.",
   "mGuideSub": "Why each play is right",
-  "soon": "This screen is coming soon. We are building it step by step."
+  "howTo": "How to use"
  },
  "es": {
   "pSeats": "Asientos (orden de juego)",
@@ -1922,7 +1913,7 @@ const I18N = {
   "mChartSub": "Manos para jugar según el asiento",
   "cHint": "Arriba a la derecha: suited. Abajo a la izquierda: offsuit. En diagonal: parejas de mano. Toca una casilla para ver desde qué asientos se juega.",
   "mGuideSub": "Por qué es la jugada correcta",
-  "soon": "Esta pantalla estará disponible pronto. La estamos creando paso a paso."
+  "howTo": "Cómo usar"
  },
  "zh-Hant": {
   "pSeats": "座位（行動順序）",
@@ -1969,7 +1960,7 @@ const I18N = {
   "mChartSub": "各位置可參與的手牌",
   "cHint": "右上是同花，左下是不同花，斜線上是口袋對。點一格可以看到哪些位置會參與。",
   "mGuideSub": "解說判斷的理由",
-  "soon": "這個畫面正在準備中，我們正依序製作。"
+  "howTo": "使用方法"
  },
  "ko": {
   "pSeats": "자리(말하는 순서)",
@@ -2016,7 +2007,7 @@ const I18N = {
   "mChartSub": "자리별로 참여할 핸드",
   "cHint": "오른쪽 위는 수티드, 왼쪽 아래는 오프수트, 대각선은 포켓 페어입니다. 칸을 누르면 그 핸드로 참여하는 자리가 나옵니다.",
   "mGuideSub": "판단의 이유를 해설",
-  "soon": "이 화면은 준비 중입니다. 순서대로 만들고 있습니다."
+  "howTo": "사용 방법"
  }
 };
 I18N['zh-Hans'] = {}; Object.keys(I18N['zh-Hant']).forEach(k => { I18N['zh-Hans'][k] = toHans(I18N['zh-Hant'][k]); });
@@ -2204,11 +2195,6 @@ function updateCrumb(){
 })();
 document.getElementById('btnGoRules').addEventListener('click', () => showView('rules'));
 document.getElementById('backFromRules').addEventListener('click', () => showView('menu'));
-// まだ作っていない画面は「準備中」の画面を出す（画面名は押したボタンの名前）
-let soonKey = null;
-function soonRender(){ if(soonKey) setText('soonBadge', (I18N[LANG] && I18N[LANG][soonKey]) || document.querySelector('[data-i18n="' + soonKey + '"]').dataset.ja || ''); }
-document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () => { soonKey = b.dataset.soon; soonRender(); showView('soon'); }));
-document.getElementById('backFromSoon').addEventListener('click', () => showView('menu'));
 
 // ---------- 判断練習（6人のテーブル。前の全員が降りたときに、最初に参加するか＝レイズ／フォールド） ----------
 // 席は話す順に UTG・HJ・CO・BTN・SB・BB。BB は全員が降りると勝つので出題しない
@@ -2456,6 +2442,8 @@ document.getElementById('chartContent').addEventListener('click', (e) => {
   chartSel = td.dataset.h === chartSel ? null : td.dataset.h; renderChart();
 });
 document.getElementById('btnGoChart').addEventListener('click', () => { chartSel = null; renderChart(); showView('chart'); });
+// 攻略ガイドの「ハンド表」から #chart 付きで開いたときは、ハンド表を出す
+if(location.hash === '#chart'){ history.replaceState(null, '', location.pathname + location.search); document.getElementById('btnGoChart').click(); }
 document.getElementById('backFromChart').addEventListener('click', () => showView('menu'));
 
 // ---------- 入門（ブラックジャック版の入門と同じ作り：一覧 → 説明 → 練習問題 → 完了） ----------
@@ -2690,6 +2678,9 @@ function tutRender(){
   let h = '', foot = '';
   const btn = (go, label) => '<div class="btn-row"><button type="button" class="btn-menu" data-menu="tut">' + L('メニュー', 'Menu', 'Menú', '選單', '메뉴') + '</button><button type="button" class="next-btn" data-go="' + go + '">' + label + '</button></div>';
   const playLbl = L('判断練習を始める', 'Start the Decision drill', 'Empezar la Práctica de jugadas', '開始判斷練習', '판단 연습 시작');
+  // 攻略ガイドの記事へのリンク（記事はまだ日本語だけなので、どの言語でも ./ の記事を開く。翻訳したら LANG_DIR[LANG] にする）
+  const guideA = (page, text) => '<a class="tut-guide" href="' + GUIDE_DIR() + page + '">' + text + '</a>';
+  const hubLink = guideA('strategy-guide.html', J('攻略ガイドでポーカーの考え方を学ぶ'));
   const chartLink = '<button type="button" class="tut-guide" data-go="chart">' + L('ハンド表を見る', 'Open the Hand chart', 'Ver la Tabla de manos', '查看起手牌表', '핸드 표 보기') + '</button>';
   if(!tutPos){
     const next = tutNextLesson();
@@ -2700,7 +2691,7 @@ function tutRender(){
           return '<button type="button" class="tut-lesson' + (done ? ' done' : '') + (now ? ' now' : '') + '" data-li="' + i + '"><span class="n">' + (done ? '✓' : (i + 1)) + '</span><span class="tl-text"><b>' + ls.title + '</b><small>' + ls.sub + '</small></span>'
             + '<span class="st">' + (done ? L('完了', 'Done', 'Hecha', '完成', '완료') : now ? (tutDoneCount() === 0 ? L('ここから', 'Start here', 'Empieza aquí', '從這裡開始', '여기서 시작') : L('次はここ', 'Next', 'Siguiente', '下一課', '다음')) : '') + '</span></button>';
         }).join('') + '</div>'
-      + (tutDoneCount() >= TUT_COUNT ? '<div class="tut-fb ok"><b>' + L('入門はすべて完了です', 'You have finished the basics', 'Has terminado lo básico', '入門課程全部完成', '입문을 모두 마쳤습니다') + '</b><p>' + L('「判断練習」で、席ごとの参加する手を身につけていきましょう。', 'Keep going with the Decision drill to learn which hands to play from each seat.', 'Sigue con la Práctica de jugadas para aprender qué manos jugar desde cada asiento.', '用「判斷練習」學會各位置要參與的手牌吧。', '「판단 연습」으로 자리별로 참여할 핸드를 익혀 봅시다.') + '</p></div>' + chartLink : '');
+      + (tutDoneCount() >= TUT_COUNT ? '<div class="tut-fb ok"><b>' + L('入門はすべて完了です', 'You have finished the basics', 'Has terminado lo básico', '入門課程全部完成', '입문을 모두 마쳤습니다') + '</b><p>' + L('「判断練習」で、席ごとの参加する手を身につけていきましょう。', 'Keep going with the Decision drill to learn which hands to play from each seat.', 'Sigue con la Práctica de jugadas para aprender qué manos jugar desde cada asiento.', '用「判斷練習」學會各位置要參與的手牌吧。', '「판단 연습」으로 자리별로 참여할 핸드를 익혀 봅시다.') + '</p></div>' + chartLink + hubLink : '');
     if(tutDoneCount() >= TUT_COUNT) foot = btn('play', playLbl);
   } else {
     const ls = lessons[tutPos.li], num = (tutPos.li + 1) + '. ';
@@ -2715,7 +2706,9 @@ function tutRender(){
       h = '<h2 class="tut-h">' + num + ls.title + '</h2>'
         + '<div class="tut-fb ok"><b>' + L('レッスン完了！', 'Lesson complete!', '¡Lección completada!', '課程完成！', '레슨 완료!') + '</b><p>'
         + L(ls.quiz.length + '問中 ' + tutPos.correct + '問 正解しました。', 'You got ' + tutPos.correct + ' of ' + ls.quiz.length + ' right.', 'Acertaste ' + tutPos.correct + ' de ' + ls.quiz.length + '.', ls.quiz.length + '題中答對' + tutPos.correct + '題。', ls.quiz.length + '문제 중 ' + tutPos.correct + '문제 정답입니다.') + '</p></div>'
-        + (lastLesson ? '<p class="tut-lead">' + L('入門はこれで終わりです。次は「判断練習」で、席ごとに参加する手を練習しましょう。迷ったら「ハンド表」で確かめられます。', 'That is the end of the basics. Next, practice which hands to play from each seat in the Decision drill. You can check the Hand chart whenever you are unsure.', 'Aquí termina lo básico. Ahora practica qué manos jugar desde cada asiento en la Práctica de jugadas. Si dudas, consulta la Tabla de manos.', '入門到此結束。接下來用「判斷練習」練習各位置要參與的手牌。猶豫時可以用「起手牌表」確認。', '입문은 여기까지입니다. 다음은 「판단 연습」으로 자리별로 참여할 핸드를 연습해 봅시다. 헷갈리면 「핸드 표」로 확인할 수 있습니다.') + '</p>' + chartLink : '');
+        + (lastLesson ? '<p class="tut-lead">' + L('入門はこれで終わりです。次は「判断練習」で、席ごとに参加する手を練習しましょう。迷ったら「ハンド表」で確かめられます。', 'That is the end of the basics. Next, practice which hands to play from each seat in the Decision drill. You can check the Hand chart whenever you are unsure.', 'Aquí termina lo básico. Ahora practica qué manos jugar desde cada asiento en la Práctica de jugadas. Si dudas, consulta la Tabla de manos.', '入門到此結束。接下來用「判斷練習」練習各位置要參與的手牌。猶豫時可以用「起手牌表」確認。', '입문은 여기까지입니다. 다음은 「판단 연습」으로 자리별로 참여할 핸드를 연습해 봅시다. 헷갈리면 「핸드 표」로 확인할 수 있습니다.') + '</p>' + chartLink : '')
+        + guideA(TUT_GUIDE[tutPos.li].page, J('もっと詳しく：') + TUT_GUIDE[tutPos.li].name + J('（攻略ガイド）'))
+        + (lastLesson ? hubLink : '');
       foot = lastLesson ? btn('play', playLbl) : btn('nextLesson', L('次のレッスンへ', 'Next lesson', 'Siguiente lección', '下一課', '다음 레슨'));
     } else {
       const q = ls.quiz[tutPos.qi];
@@ -2794,6 +2787,16 @@ updateTutMenu();
 // ---------- 実戦（6人のテーブルで、コンピューター5人と1ハンドずつ遊ぶ） ----------
 // まだ日本語だけ（公開の前にまとめて翻訳する）。J() は翻訳がまだの文
 function J(ja){ return ja; }
+// 攻略ガイドの記事のフォルダ（いまは日本語だけ）
+function GUIDE_DIR(){ return './'; }
+// 入門の各レッスンの完了画面から案内する攻略ガイドの記事
+const TUT_GUIDE = [
+  { page: 'poker-rules.html', name: J('テキサスホールデムの基本ルール') },
+  { page: 'hand-rankings.html', name: J('役の強さ（ハンドランキング）') },
+  { page: 'poker-rules.html#actions', name: J('5つの行動') },
+  { page: 'positions.html', name: J('ポジション（席）が大事な理由') },
+  { page: 'starting-hands.html', name: J('参加する手の選び方') }
+];
 // 額は内部では「0.5BB＝1」の整数で持つ（SB 0.5BB を割り切れるように）。持ち点は毎回全員 100BB（＝200）から
 const LV_STACK = 200, LV_SB = 1, LV_BB = 2;
 function bbText(u){ const v = u / 2; return (Number.isInteger(v) ? v : v.toFixed(1)) + 'BB'; }
@@ -3165,7 +3168,6 @@ function setLang(lang){
   applyStaticI18n();
   resetTexts();
   tsUpdateUI();
-  soonRender();
   updateMenuStats();
   renderSeats();
   if(currentView === 'chart') renderChart();
