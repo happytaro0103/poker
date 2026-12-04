@@ -1489,6 +1489,14 @@ footer .footer-links a:not(:first-child) {
   @keyframes dealIn{ from{ transform:translate(28px,-18px); opacity:0; } to{ transform:none; opacity:1; } }
   /* 準備中の画面の文 */
   .soon-text{ color:var(--muted); text-align:center; margin:32px 16px; font-size:calc(1rem * var(--ts)); line-height:1.7; }
+  /* 判断練習の席（話す順に6つ。降りた席は薄く、自分の席を強調） */
+  .seat-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; width:100%; max-width:420px; margin:0 auto; }
+  .seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; border:1px solid var(--border); background:transparent; }
+  .seat b{ font-size:calc(0.8rem * var(--ts-ui)); font-weight:600; color:var(--text); }
+  .seat span{ font-size:calc(0.62rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; }
+  .seat.folded{ opacity:0.45; }
+  .seat.me{ border-color:var(--accent); background:var(--surface); }
+  .seat.me b, .seat.me span{ color:var(--accent); }
 </style>
 </head>
 <body>
@@ -1515,7 +1523,7 @@ footer .footer-links a:not(:first-child) {
   </div>
 
   <div class="menu-buttons">
-    <button class="menu-btn" id="btnGoPlay" data-soon="mPlay">
+    <button class="menu-btn" id="btnGoPlay">
       <span data-i18n="mPlay">判断練習</span>
       <span class="menu-btn-sub" data-i18n="mPlaySub">配られた2枚で、参加するかを答える</span>
     </button>
@@ -1543,6 +1551,37 @@ footer .footer-links a:not(:first-child) {
 
   <p class="disclaimer" data-i18n="disclaimer">当サイトは学習・娯楽目的の情報サイトです。実際の金銭を賭けるギャンブルを推奨するものではありません。紹介する戦略は勝利を保証するものではなく、当サイトの情報を利用した結果について一切の責任を負いません。</p>
 
+</div>
+
+<div class="view" id="playView">
+  <div class="play-header">
+    <button class="back-btn" id="backFromPlay" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" data-i18n="mPlay">判断練習</span>
+  </div>
+
+  <div class="stats">
+    <span><span data-i18n="sTotal">出題数</span>: <b id="statTotal">0</b></span>
+    <span><span data-i18n="sRate">正答率</span>: <b id="statRate">-</b></span>
+    <span><span data-i18n="sStreak">連続正解</span>: <b id="statStreak">0</b></span>
+  </div>
+
+  <div class="table-area" id="tableArea">
+    <div class="hand hand-dealer">
+      <div class="row-label"><span data-i18n="pSeats">席（話す順）</span></div>
+      <div class="seat-row" id="posRow"></div>
+    </div>
+    <div class="hand hand-player">
+      <div class="row-label"><span data-i18n="pYou">あなたの手</span></div>
+      <div class="cards-row" id="heroCards"></div>
+    </div>
+
+    <div class="question-text" id="questionText"></div>
+    <div class="choices" id="choicesArea">
+      <button class="choice" data-action="raise" data-i18n="a_raise">レイズ</button>
+      <button class="choice" data-action="fold" data-i18n="a_fold">フォールド</button>
+    </div>
+    <div class="kbd-hint" data-i18n="kbd">キーボード: R レイズ / F フォールド / Enter 次へ</div>
+  </div>
 </div>
 
 <!-- まだ作っていない画面（順番に作る。できたら、その画面に置きかえる） -->
@@ -1591,6 +1630,15 @@ footer .footer-links a:not(:first-child) {
   </div>
 </div>
 
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-result" id="modalResult"></div>
+    <div class="modal-hand" id="modalHand"></div>
+    <div class="modal-explain" id="modalExplain"></div>
+    <div class="btn-row"><button type="button" class="btn-menu" data-menu="play" data-i18n="menu">メニュー</button><button class="next-btn" id="nextBtn" data-i18n="next">次の問題</button></div>
+  </div>
+</div>
+
   <footer>
     <p class="footer-links">
       <a href="https://happytaro0103.github.io/terms.html" data-i18n="fPrivacy" data-site-page="terms.html">規約・プライバシー</a>
@@ -1635,7 +1683,7 @@ function detectLang(){
 }
 let LANG = detectLang();
 // L(日本語, English, Español, 繁體中文, 한국어)。簡体字中国語は繁體中文を変換して使う（tools/t2s.py と同じ対応表）
-const T2S_PAIRS = '丟丢並并來来個个們们側侧備备傳传僅仅價价優优儲储內内兩两刪删則则動动務务勝胜勢势勵励區区參参啟启單单嗎吗國国圍围圖图報报場场塗涂增增夠够夥伙娛娱學学實实寫写將将對对屆届帳帐帶带幾几廠厂廣广張张強强後后從从復复徵征惱恼態态憑凭憶忆應应戰战戲戏擁拥擇择據据擬拟擴扩換换損损撲扑掛挂敗败數数斷断於于時时書书會会極极樂乐標标樣样機机檔档檢检欄栏權权歐欧歡欢決决沒没況况準准濟济瀏浏為为無无營营狀状獲获現现產产畫画異异當当發发盡尽盤盘確确碼码種种稱称積积竅窍範范簡简籌筹紀纪約约純纯細细終终組组結结絕绝絡络給给統统經经網网緒绪線线編编練练縮缩績绩繫系繼继續续聯联聽听腦脑與与處处號号補补裝装裡里複复見见規规視视親亲覺觉覽览計计訊讯訓训記记訝讶訣诀訪访設设許许詢询話话該该詳详認认語语誤误說说調调請请論论謹谨證证識识議议護护讀读變变讓让負负責责買买費费資资賓宾賠赔賭赌贏赢車车軟软較较載载輪轮輸输這这連连進进遊游運运過过違违適适選选遺遗還还郵邮錄录錢钱錯错鍵键長长門门閉闭開开間间閱阅關关際际隨随險险隱隐雖虽離离難难電电響响頁页項项順顺領领題题類类顧顾顯显風风驚惊體体麼么點点鈕钮莊庄歷历殘残覆覆嚴严屬属醫医齊齐億亿氣气飛飞減减習习針针階阶佈布別别匯汇問问暫暂棄弃煩烦猶犹維维靜静餘余頭头總总傑杰卻却東东滲渗爾尔礎础虧亏蹤踪觀观遠远銷销額额馬马剛刚義义佔占試试課课邁迈鐘钟雙双觸触銜衔紹绍預预條条製制';
+const T2S_PAIRS = '丟丢並并來来個个們们側侧備备傳传僅仅價价優优儲储內内兩两刪删則则動动務务勝胜勢势勵励區区參参啟启單单嗎吗國国圍围圖图報报場场塗涂增增夠够夥伙娛娱學学實实寫写將将對对屆届帳帐帶带幾几廠厂廣广張张強强後后從从復复徵征惱恼態态憑凭憶忆應应戰战戲戏擁拥擇择據据擬拟擴扩換换損损撲扑掛挂敗败數数斷断於于時时書书會会極极樂乐標标樣样機机檔档檢检欄栏權权歐欧歡欢決决沒没況况準准濟济瀏浏為为無无營营狀状獲获現现產产畫画異异當当發发盡尽盤盘確确碼码種种稱称積积竅窍範范簡简籌筹紀纪約约純纯細细終终組组結结絕绝絡络給给統统經经網网緒绪線线編编練练縮缩績绩繫系繼继續续聯联聽听腦脑與与處处號号補补裝装裡里複复見见規规視视親亲覺觉覽览計计訊讯訓训記记訝讶訣诀訪访設设許许詢询話话該该詳详認认語语誤误說说調调請请論论謹谨證证識识議议護护讀读變变讓让負负責责買买費费資资賓宾賠赔賭赌贏赢車车軟软較较載载輪轮輸输這这連连進进遊游運运過过違违適适選选遺遗還还郵邮錄录錢钱錯错鍵键長长門门閉闭開开間间閱阅關关際际隨随險险隱隐雖虽離离難难電电響响頁页項项順顺領领題题類类顧顾顯显風风驚惊體体麼么點点鈕钮莊庄歷历殘残覆覆嚴严屬属醫医齊齐億亿氣气飛飞減减習习針针階阶佈布別别匯汇問问暫暂棄弃煩烦猶犹維维靜静餘余頭头總总傑杰卻却東东滲渗爾尔礎础虧亏蹤踪觀观遠远銷销額额馬马剛刚義义佔占試试課课邁迈鐘钟雙双觸触銜衔紹绍預预條条製制緊紧';
 const T2S = {}; for(let i = 0; i < T2S_PAIRS.length; i += 2) T2S[T2S_PAIRS[i]] = T2S_PAIRS[i + 1];
 const T2S_PHRASES = [["隐私权政策", "隐私政策"], ["档案", "文件"], ["资料", "数据"], ["软体", "软件"], ["照著", "照着"], ["看著", "看着"], ["支援", "支持"], ["设定", "设置"], ["连结", "链接"], ["储存", "保存"], ["汇出", "导出"], ["汇入", "导入"], ["讯息", "信息"], ["资讯", "信息"], ["使用者", "用户"], ["藉此", "借此"]];
 function toHans(t){
@@ -1654,6 +1702,12 @@ function L(ja, en, es, zh, ko){
 }
 const I18N = {
  "en": {
+  "pSeats": "Seats (in order of play)",
+  "pYou": "Your hand",
+  "a_raise": "Raise",
+  "a_fold": "Fold",
+  "kbd": "Keyboard: R Raise / F Fold / Enter Next",
+  "next": "Next question",
   "siteParent": "Game Learning Trainer",
   "storageWarning": "Saving is disabled on this device (private browsing, etc.). Your progress will not be recorded.",
   "iconAlt": "App icon",
@@ -1694,6 +1748,12 @@ const I18N = {
   "soon": "This screen is coming soon. We are building it step by step."
  },
  "es": {
+  "pSeats": "Asientos (orden de juego)",
+  "pYou": "Tu mano",
+  "a_raise": "Subir",
+  "a_fold": "Retirarse",
+  "kbd": "Teclado: R Subir / F Retirarse / Enter Siguiente",
+  "next": "Siguiente pregunta",
   "siteParent": "Game Learning Trainer",
   "storageWarning": "El guardado está desactivado en este dispositivo (navegación privada, etc.). Tu progreso no se registrará.",
   "iconAlt": "Icono de la app",
@@ -1734,6 +1794,12 @@ const I18N = {
   "soon": "Esta pantalla estará disponible pronto. La estamos creando paso a paso."
  },
  "zh-Hant": {
+  "pSeats": "座位（行動順序）",
+  "pYou": "你的手牌",
+  "a_raise": "加注",
+  "a_fold": "棄牌",
+  "kbd": "鍵盤：R 加注 / F 棄牌 / Enter 下一題",
+  "next": "下一題",
   "siteParent": "Game Learning Trainer",
   "storageWarning": "此裝置無法儲存資料（例如正在使用私密瀏覽）。你的進度不會被記錄。",
   "iconAlt": "應用程式圖示",
@@ -1774,6 +1840,12 @@ const I18N = {
   "soon": "這個畫面正在準備中，我們正依序製作。"
  },
  "ko": {
+  "pSeats": "자리(말하는 순서)",
+  "pYou": "내 패",
+  "a_raise": "레이즈",
+  "a_fold": "폴드",
+  "kbd": "키보드: R 레이즈 / F 폴드 / Enter 다음",
+  "next": "다음 문제",
   "siteParent": "Game Learning Trainer",
   "storageWarning": "이 기기에서는 저장이 꺼져 있습니다(시크릿 모드 등). 진행 상황이 기록되지 않습니다.",
   "iconAlt": "앱 아이콘",
@@ -2005,6 +2077,203 @@ function soonRender(){ if(soonKey) setText('soonBadge', (I18N[LANG] && I18N[LANG
 document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () => { soonKey = b.dataset.soon; soonRender(); showView('soon'); }));
 document.getElementById('backFromSoon').addEventListener('click', () => showView('menu'));
 
+// ---------- 判断練習（6人のテーブル。前の全員が降りたときに、最初に参加するか＝レイズ／フォールド） ----------
+// 席は話す順に UTG・HJ・CO・BTN・SB・BB。BB は全員が降りると勝つので出題しない
+const POS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const POS_GROUP = { UTG:'early', HJ:'early', CO:'late', BTN:'late', SB:'blind' };
+const RANKS = 'AKQJT98765432';
+const rIdx = (r) => RANKS.indexOf(r);
+// 手の書き方: 'QQ'（ペア）、'AKs'（同じマーク＝スーテッド）、'AKo'（違うマーク＝オフスーツ）
+function handClass(r1, r2, suited){
+  if(r1 === r2) return r1 + r2;
+  const [a, b] = rIdx(r1) < rIdx(r2) ? [r1, r2] : [r2, r1];
+  return a + b + (suited ? 's' : 'o');
+}
+// 範囲の書き方を手の一覧に広げる: '66+'＝66〜AA、'A9s+'＝A9s〜AKs、'A5s-A3s'、'JTs'
+function expandRange(list){
+  const out = new Set();
+  list.split(/\s*,\s*/).forEach(tok => {
+    let m;
+    if((m = tok.match(/^([AKQJT2-9])\1\+$/))){ for(let i = rIdx(m[1]); i >= 0; i--) out.add(RANKS[i] + RANKS[i]); }
+    else if((m = tok.match(/^([AKQJT2-9])\1-([AKQJT2-9])\2$/))){ for(let i = rIdx(m[1]); i <= rIdx(m[2]); i++) out.add(RANKS[i] + RANKS[i]); }
+    else if((m = tok.match(/^([AKQJT2-9])([AKQJT2-9])([so])\+$/))){ for(let i = rIdx(m[2]); i > rIdx(m[1]); i--) out.add(m[1] + RANKS[i] + m[3]); }
+    else if((m = tok.match(/^([AKQJT2-9])([AKQJT2-9])([so])-\1([AKQJT2-9])\3$/))){ for(let i = rIdx(m[2]); i <= rIdx(m[4]); i++) out.add(m[1] + RANKS[i] + m[3]); }
+    else if(/^([AKQJT2-9])\1$|^[AKQJT2-9]{2}[so]$/.test(tok)) out.add(tok);
+    else throw new Error('range: ' + tok);
+  });
+  return out;
+}
+// 席ごとの最初に参加する手（6人・持ち点100BB・アンティなし。よく使われる考え方をもとにした目安。SB はレイズかフォールド）
+const OPEN_RANGE_TEXT = {
+  UTG: '66+, A9s+, A5s-A4s, KTs+, QTs+, JTs, T9s, ATo+, KJo+',
+  HJ:  '55+, A7s+, A5s-A3s, K9s+, Q9s+, J9s+, T9s, 98s, ATo+, KJo+, QJo',
+  CO:  '33+, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o+, KTo+, QTo+, JTo',
+  BTN: '22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 96s+, 86s+, 75s+, 65s, 54s, A2o+, K8o+, Q9o+, J9o+, T9o, 98o',
+  SB:  '22+, A2s+, K5s+, Q7s+, J8s+, T8s+, 97s+, 86s+, 76s, 65s, 54s, A4o+, K9o+, Q9o+, J9o+, T9o'
+};
+const OPEN_RANGE = {}; Object.keys(OPEN_RANGE_TEXT).forEach(p => { OPEN_RANGE[p] = expandRange(OPEN_RANGE_TEXT[p]); });
+const comboCount = (h) => h.length === 2 ? 6 : (h[2] === 's' ? 4 : 12);
+function rangePct(p){ let n = 0; OPEN_RANGE[p].forEach(h => { n += comboCount(h); }); return Math.round(n / 1326 * 100); }
+function correctPlay(pos, hc){ return OPEN_RANGE[pos].has(hc) ? 'raise' : 'fold'; }
+
+// 出題: 席は UTG〜SB から。手は、半分は BTN で参加する手（迷いやすい手が多い）から、半分は全部の組み合わせから選ぶ
+const ALL_SUITS = ['spade', 'heart', 'diamond', 'club'];
+function dealHand(){
+  let r1, r2, s1, s2;
+  if(Math.random() < 0.5){
+    const list = [...OPEN_RANGE.BTN];
+    // 組み合わせの数の重みで選ぶ
+    let t = Math.random() * list.reduce((a, h) => a + comboCount(h), 0), h = list[0];
+    for(const x of list){ t -= comboCount(x); if(t < 0){ h = x; break; } }
+    r1 = h[0]; r2 = h[1];
+    s1 = pick(ALL_SUITS);
+    if(h.length === 2 || h[2] === 'o'){ do{ s2 = pick(ALL_SUITS); }while(s2 === s1); } else s2 = s1;
+  } else {
+    const deck = []; for(const r of RANKS) for(const s of ALL_SUITS) deck.push([r, s]);
+    const a = randInt(0, 51); let b; do{ b = randInt(0, 51); }while(b === a);
+    [r1, s1] = deck[a]; [r2, s2] = deck[b];
+  }
+  // 強いカードを左に
+  if(rIdx(r2) < rIdx(r1)){ [r1, r2] = [r2, r1]; [s1, s2] = [s2, s1]; }
+  return { pos: pick(['UTG', 'HJ', 'CO', 'BTN', 'SB']), cards: [{ rank:r1, suit:s1 }, { rank:r2, suit:s2 }], hc: handClass(r1, r2, s1 === s2) };
+}
+
+const SUITS = [
+  {name:'spade', symbol:'&spades;', color:'black'},
+  {name:'heart', symbol:'&hearts;', color:'red'},
+  {name:'diamond', symbol:'&diams;', color:'red'},
+  {name:'club', symbol:'&clubs;', color:'black'}
+];
+function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr){ return arr[randInt(0, arr.length - 1)]; }
+const shownRank = (r) => r === 'T' ? '10' : r;
+function cardHTML(card){
+  // 決まった値だけを HTML に入れる
+  const suit = SUITS.find(s => card && s.name === card.suit) || SUITS[0];
+  const rank = card && RANKS.includes(card.rank) ? shownRank(card.rank) : '?';
+  return '<div class="card ' + (suit.color === 'red' ? 'red' : '') + '">'
+    + '<div class="rank-top">' + rank + '</div><div class="suit-mid">' + suit.symbol + '</div><div class="rank-bottom">' + rank + '</div></div>';
+}
+
+// ---------- 言葉 ----------
+function playLabel(a){ return a === 'raise' ? L('レイズ', 'Raise', 'Subir', '加注', '레이즈') : L('フォールド', 'Fold', 'Retirarse', '棄牌', '폴드'); }
+function handName(hc){
+  const n = hc[0] + hc[1];
+  if(hc.length === 2) return L(n + '（ポケットペア）', n + ' (pocket pair)', n + ' (pareja de mano)', n + '（口袋對）', n + '(포켓 페어)');
+  return hc[2] === 's'
+    ? L(n + ' スーテッド（同じマーク）', n + ' suited (same suit)', n + ' suited (mismo palo)', n + ' 同花（花色相同）', n + ' 수티드(같은 무늬)')
+    : L(n + ' オフスーツ（違うマーク）', n + ' offsuit (different suits)', n + ' offsuit (distinto palo)', n + ' 不同花（花色不同）', n + ' 오프수트(다른 무늬)');
+}
+function seatText(p){
+  const pct = rangePct(p);
+  return {
+    UTG: L('UTG は最初に話す席で、後ろにまだ5人います。誰かが強い手を持っていることが多いので、強い手だけで参加します（全体の約' + pct + '%）。', 'UTG acts first, with five players still behind. Someone often has a strong hand, so you play only strong hands (about ' + pct + '% of hands).', 'UTG habla primero y aún quedan cinco jugadores detrás. A menudo alguien tiene una mano fuerte, así que solo juegas manos fuertes (alrededor del ' + pct + '% de las manos).', 'UTG 最先行動，後面還有5人。常有人拿到強牌，所以只用強牌參與（約占全部的' + pct + '%）。', 'UTG는 가장 먼저 말하는 자리로, 뒤에 아직 5명이 있습니다. 누군가 강한 패를 가진 경우가 많으므로 강한 패로만 참여합니다(전체의 약 ' + pct + '%).'),
+    HJ: L('HJ は後ろに4人います。UTG より少しだけ広く参加します（全体の約' + pct + '%）。', 'HJ has four players behind. You play slightly more hands than from UTG (about ' + pct + '% of hands).', 'HJ tiene cuatro jugadores detrás. Juegas algunas manos más que desde UTG (alrededor del ' + pct + '%).', 'HJ 後面有4人。比 UTG 稍微多參與一些（約' + pct + '%）。', 'HJ는 뒤에 4명이 있습니다. UTG보다 조금 더 넓게 참여합니다(약 ' + pct + '%).'),
+    CO: L('CO は後ろに3人。後ろの席に近く有利なので、参加する手を広げられます（全体の約' + pct + '%）。', 'CO has three players behind. Being close to the last seat is an advantage, so you can open more hands (about ' + pct + '%).', 'CO tiene tres jugadores detrás. Estar cerca del último asiento es una ventaja, así que puedes abrir más manos (alrededor del ' + pct + '%).', 'CO 後面有3人。接近最後的位置較有利，可以擴大參與的手牌（約' + pct + '%）。', 'CO는 뒤에 3명. 마지막 자리에 가까워 유리하므로 참여하는 패를 넓힐 수 있습니다(약 ' + pct + '%).'),
+    BTN: L('BTN（ボタン）は、このあと毎回最後に話せる一番有利な席です。後ろはブラインドの2人だけなので、多くの手で参加します（全体の約' + pct + '%）。', 'The button (BTN) acts last on every later round, the best seat. Only the two blinds are behind, so you play many hands (about ' + pct + '%).', 'El botón (BTN) habla último en todas las rondas siguientes: el mejor asiento. Solo quedan las dos ciegas detrás, así que juegas muchas manos (alrededor del ' + pct + '%).', 'BTN（按鈕位）之後每輪都最後行動，是最有利的位置。後面只剩兩個盲注，所以用很多手牌參與（約' + pct + '%）。', 'BTN(버튼)은 이후 매번 마지막에 말할 수 있는 가장 유리한 자리입니다. 뒤에는 블라인드 2명뿐이므로 많은 패로 참여합니다(약 ' + pct + '%).'),
+    SB: L('SB は相手が BB の1人だけですが、このあと毎回先に話す不利な席です。BTN より少し狭く、参加するときはレイズします（全体の約' + pct + '%）。', 'SB faces only the BB, but acts first on every later round, a disadvantage. Play a little tighter than the button, and raise when you play (about ' + pct + '%).', 'La SB solo se enfrenta a la BB, pero habla primero en todas las rondas siguientes, una desventaja. Juega algo más cerrado que el botón y sube cuando juegues (alrededor del ' + pct + '%).', 'SB 只面對 BB 一人，但之後每輪都先行動，是不利的位置。比 BTN 稍微緊一點，參與時就加注（約' + pct + '%）。', 'SB는 상대가 BB 1명뿐이지만 이후 매번 먼저 말하는 불리한 자리입니다. BTN보다 조금 좁게, 참여할 때는 레이즈합니다(약 ' + pct + '%).')
+  }[p];
+}
+// 同じ仲間の手（ペア／同じ上のカードのスーテッド／オフスーツ）のうち、この席で参加するもの
+function familyText(pos, hc){
+  const R = OPEN_RANGE[pos];
+  let members, fam;
+  if(hc.length === 2){
+    members = [...RANKS].map(r => r + r);
+    fam = L('ポケットペア', 'Pocket pairs', 'las parejas de mano', '口袋對', '포켓 페어');
+  } else {
+    const hi = hc[0], s = hc[2];
+    members = [...RANKS].slice(rIdx(hi) + 1).map(r => hi + r + s);
+    const h = hi;
+    fam = s === 's'
+      ? L(h + ' のスーテッド', h + 'x suited', h + 'x suited', h + 'x 同花', h + ' 수티드')
+      : L(h + ' のオフスーツ', h + 'x offsuit', h + 'x offsuit', h + 'x 不同花', h + ' 오프수트');
+  }
+  const inc = members.filter(m => R.has(m));
+  if(inc.length === 0) return L('この席では、' + fam + 'は参加しません。', 'From this seat, ' + fam + ' are not played.', 'Desde este asiento, ' + fam + ' no se juegan.', '在這個位置，' + fam + '不參與。', '이 자리에서는 ' + fam + '로 참여하지 않습니다.');
+  // 続いている所ごとにまとめる（上から続くものは「◯以上」）
+  const runs = []; let cur = [];
+  members.forEach(m => { if(R.has(m)) cur.push(m); else if(cur.length){ runs.push(cur); cur = []; } });
+  if(cur.length) runs.push(cur);
+  const nm = (h) => h;
+  const parts = runs.map(run => {
+    if(run[0] === members[0] && run.length > 1) return L(nm(run[run.length - 1]) + ' 以上', nm(run[run.length - 1]) + ' or better', nm(run[run.length - 1]) + ' o mejor', nm(run[run.length - 1]) + ' 以上', nm(run[run.length - 1]) + ' 이상');
+    return run.length === 1 ? nm(run[0]) : nm(run[0]) + '〜' + nm(run[run.length - 1]);
+  });
+  return L('この席では、' + fam + 'は ' + parts.join('・') + ' で参加します。', 'From this seat, ' + fam + ' are played with ' + parts.join(', ') + '.', 'Desde este asiento, ' + fam + ' se juegan con ' + parts.join(', ') + '.', '在這個位置，' + fam + '用 ' + parts.join('、') + ' 參與。', '이 자리에서는 ' + fam + '를 ' + parts.join(', ') + '로 참여합니다.');
+}
+
+// ---------- 画面 ----------
+const posRowEl = document.getElementById('posRow');
+const heroCardsEl = document.getElementById('heroCards');
+const playChoices = document.querySelectorAll('#choicesArea button.choice');
+const modalOverlay = document.getElementById('modalOverlay');
+let curQ = null, lastResultRender = null;
+function renderSeats(){
+  if(!curQ) return;
+  const me = POS.indexOf(curQ.pos);
+  posRowEl.innerHTML = POS.map((p, i) => {
+    const st = i === me ? 'me' : (i < me ? 'folded' : 'wait');
+    const sub = i === me ? L('あなた', 'You', 'Tú', '你', '나') : (i < me ? L('降りた', 'Folded', 'Retirado', '棄牌', '폴드') : '');
+    return '<div class="seat ' + st + '"><b>' + p + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
+  }).join('');
+  setText('questionText', curQ.pos === 'UTG'
+    ? L('あなたは最初に話す席です。参加しますか？', 'You are first to act. Do you play?', 'Hablas primero. ¿Juegas?', '你是第一個行動的人。要參與嗎？', '가장 먼저 말하는 자리입니다. 참여할까요?')
+    : L('前の全員が降りました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores se retiraron. ¿Juegas?', '前面的人全部棄牌了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?'));
+}
+function updateStats(){
+  setText('statTotal', statTotal);
+  setText('statRate', rateText(statCorrect, statTotal));
+  setText('statStreak', currentStreak);
+  updateMenuStats();
+}
+function nextQuestion(){
+  modalOverlay.classList.remove('show');
+  curQ = dealHand();
+  heroCardsEl.innerHTML = curQ.cards.map(cardHTML).join('');
+  renderSeats();
+  playChoices.forEach(b => { b.disabled = false; });
+  updateStats();
+}
+playChoices.forEach(btn => btn.addEventListener('click', () => {
+  if(btn.disabled || !curQ || modalOverlay.classList.contains('show')) return;
+  const q = curQ, ans = correctPlay(q.pos, q.hc), ok = btn.dataset.action === ans;
+  playChoices.forEach(b => { b.disabled = true; });
+  statTotal++; const g = groupStats[POS_GROUP[q.pos]]; g.total++;
+  if(ok){ statCorrect++; g.correct++; currentStreak++; if(currentStreak > bestStreak) bestStreak = currentStreak; }
+  else currentStreak = 0;
+  lastResultRender = () => {
+    const r = document.getElementById('modalResult');
+    r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
+    r.textContent = ok
+      ? L('正解！ ' + playLabel(ans) + ' です。', 'Correct! ' + playLabel(ans) + '.', '¡Correcto! ' + playLabel(ans) + '.', '答對了！正確做法是' + playLabel(ans) + '。', '정답! ' + playLabel(ans) + '입니다.')
+      : L('不正解。正解は ' + playLabel(ans) + ' です。', 'Not quite. The right play is ' + playLabel(ans) + '.', 'No exactamente. La jugada correcta es ' + playLabel(ans).toLowerCase() + '.', '答錯了。正確做法是' + playLabel(ans) + '。', '오답. 정답은 ' + playLabel(ans) + '입니다.');
+    setText('modalHand', q.pos + '・' + handName(q.hc));
+    document.getElementById('modalExplain').innerHTML = seatText(q.pos) + '<br>' + familyText(q.pos, q.hc)
+      + '<span class="rule-context">' + L('目安：6人のテーブル、持ち点は BB の100倍。参加するときは BB の2〜3倍にレイズします。T は 10 のことです。', 'Guide: 6-player table, stacks of 100 big blinds. When you play, raise to 2–3 big blinds. T means 10.', 'Referencia: mesa de 6, fichas de 100 ciegas grandes. Cuando juegues, sube a 2–3 ciegas grandes. T significa 10.', '參考：6人桌，籌碼為大盲的100倍。參與時加注到大盲的2〜3倍。T 代表 10。', '기준: 6인 테이블, 칩은 BB의 100배. 참여할 때는 BB의 2~3배로 레이즈합니다. T는 10입니다.') + '</span>';
+  };
+  lastResultRender();
+  updateStats();
+  saveState();
+  modalOverlay.classList.add('show');
+}));
+document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+function leavePlay(){ modalOverlay.classList.remove('show'); showView('menu'); updateMenuStats(); }
+document.getElementById('backFromPlay').addEventListener('click', leavePlay);
+document.querySelectorAll('[data-menu="play"]').forEach(b => b.addEventListener('click', leavePlay));
+document.getElementById('btnGoPlay').addEventListener('click', () => { showView('play'); nextQuestion(); });
+// キーボード（PC向け）: R レイズ / F フォールド / Enter 次へ
+document.addEventListener('keydown', (e) => {
+  if(currentView !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(modalOverlay.classList.contains('show')){
+    if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight'){ e.preventDefault(); nextQuestion(); }
+    return;
+  }
+  const a = { r:'raise', f:'fold' }[e.key.toLowerCase()];
+  const b = a && document.querySelector('#choicesArea button.choice[data-action="' + a + '"]');
+  if(b && !b.disabled){ e.preventDefault(); b.click(); }
+});
+
 function setLang(lang){
   LANG = lang;
   try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
@@ -2015,6 +2284,8 @@ function setLang(lang){
   tsUpdateUI();
   soonRender();
   updateMenuStats();
+  renderSeats();
+  if(modalOverlay.classList.contains('show') && lastResultRender) lastResultRender();
 }
 document.getElementById('langSelect').addEventListener('change', (e) => setLang(e.target.value));
 
