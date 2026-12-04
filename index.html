@@ -2745,7 +2745,8 @@ function tutLessons(){
         + '<ul class="tut-ul">'
         + '<li>' + J('<b>ポット</b>：真ん中に集まったチップ。勝った人が全部もらう。') + '</li>'
         + '<li>' + J('<b>オールイン</b>：持っているチップを全部賭けること。') + '</li>'
-        + '<li>' + J('<b>降りる</b>：その回の勝負をやめること。出したチップは戻らない。') + '</li></ul>'
+        + '<li>' + J('<b>降りる</b>：その回の勝負をやめること。出したチップは戻らない。') + '</li>'
+        + '<li>' + J('<b>ハンド</b>：1回の勝負のこと。配ってから、勝ち負けが決まるまで。') + '</li></ul>'
         + '<p class="tut-note">' + L('途中で全員が降りたら、残った1人がその場で勝ちです。', 'If everyone else folds along the way, the last player left wins right away.', 'Si todos los demás se retiran, el último que queda gana en ese momento.', '如果途中其他人都棄牌，留下的那一人直接獲勝。', '도중에 모두 포기하면 남은 한 사람이 바로 이깁니다.') + '</p>',
         '<p>' + L('自分の2枚と場の5枚、合わせて7枚から、いちばん強くなる5枚を選びます。', 'From your two cards and the five shared cards, seven in all, you use the best five.', 'De tus dos cartas y las cinco comunitarias, siete en total, usas las cinco mejores.', '從自己的2張和5張公共牌，共7張中，選出最強的5張。', '내 카드 2장과 공용 카드 5장, 모두 7장 중에서 가장 강한 5장을 고릅니다.') + '</p>'
         + '<p><b>' + L('自分', 'You', 'Tú', '你', '나') + '</b></p>' + tutRow(['9s', '9d'])
@@ -2779,7 +2780,7 @@ function tutLessons(){
         + '<dt>' + actName('call') + '</dt><dd>' + L('同じ額を出して、続けます。', 'Put in the same amount and stay in.', 'Pones la misma cantidad y sigues.', '放入相同金額，繼續。', '같은 금액을 내고 계속합니다.') + '</dd>'
         + '<dt>' + actName('raise') + '</dt><dd>' + L('額を上げます。ほかの人は、上げた額に合わせるか降りるかを選びます。', 'Increase the bet. Others must match the new amount or fold.', 'Aumentas la apuesta. Los demás deben igualar la nueva cantidad o retirarse.', '提高金額。其他人要跟上新的金額，或是棄牌。', '금액을 올립니다. 다른 사람은 올린 금액에 맞추거나 포기합니다.') + '</dd>'
         + '<dt>' + actName('fold') + '</dt><dd>' + L('降ります。それまでに出したチップは戻りません。', 'Give up the hand. Chips you already put in stay in the pot.', 'Abandonas la mano. Las fichas que ya pusiste no se devuelven.', '放棄這手牌。之前放入的籌碼不會退還。', '포기합니다. 그때까지 낸 칩은 돌려받지 못합니다.') + '</dd></dl>'
-        + '<p class="tut-note">' + L('プリフロップは、BB がもう賭けている扱いなので、最初の人からコール・レイズ・フォールドのどれかを選びます。', 'Preflop, the big blind counts as a bet already made, so the first player chooses between call, raise and fold.', 'En el preflop, la ciega grande cuenta como una apuesta ya hecha, así que el primer jugador elige entre igualar, subir o retirarse.', '翻牌前，大盲注算是已經下注，所以第一位玩家就要在跟注、加注、棄牌中選一個。', '프리플롭에서는 BB가 이미 베팅한 것으로 보므로, 첫 사람부터 콜·레이즈·폴드 중에서 고릅니다.') + '</p>'
+        + '<p class="tut-note">' + L('プリフロップ（2枚だけのとき）は、BB（大きいブラインド）がもう賭けている扱いなので、最初の人からコール・レイズ・フォールドのどれかを選びます。', 'Preflop, the big blind counts as a bet already made, so the first player chooses between call, raise and fold.', 'En el preflop, la ciega grande cuenta como una apuesta ya hecha, así que el primer jugador elige entre igualar, subir o retirarse.', '翻牌前，大盲注算是已經下注，所以第一位玩家就要在跟注、加注、棄牌中選一個。', '프리플롭에서는 BB가 이미 베팅한 것으로 보므로, 첫 사람부터 콜·레이즈·폴드 중에서 고릅니다.') + '</p>'
       ],
       quiz: [
         { seats: { label: J('フロップの順番'), order: NAMES6, me: NAMES6[0] }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ac', '7c']]], q: L('まだ誰も賭けていません。賭けずに次へ回すのは？', 'Nobody has bet yet. How do you pass without betting?', 'Nadie ha apostado. ¿Cómo pasas sin apostar?', '還沒有人下注。不下注、輪給下一個人是？', '아직 아무도 베팅하지 않았습니다. 베팅하지 않고 넘기는 것은?'), choices: ACTS, ans: 0,
