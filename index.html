@@ -1494,7 +1494,15 @@ footer .footer-links a:not(:first-child) {
   .seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; border:1px solid var(--border); background:transparent; }
   .seat b{ font-size:calc(0.8rem * var(--ts-ui)); font-weight:600; color:var(--text); }
   .seat span{ font-size:calc(0.62rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; }
-  .seat.folded{ opacity:0.45; }
+  button.seat{ font:inherit; color:inherit; cursor:pointer; }
+.chart-seats{ grid-template-columns:repeat(5, minmax(0, 1fr)); margin:2px auto 8px; }
+table.chart-table.hand-grid td.cross{ font-size:calc(clamp(0.5rem,2.3vw,0.7rem) * var(--ts-tight)); font-weight:700; outline:2px solid #fff; outline-offset:1px; position:relative; z-index:1; }
+.chart-legend .swatch-fold{ background:var(--surface-2); border:1px solid var(--border); }
+table.chart-table.hand-grid{ table-layout:fixed; }
+table.chart-table.hand-grid td{ min-width:0; padding:5px 0; font-size:calc(clamp(0.5rem,2.3vw,0.7rem) * var(--ts-tight)); letter-spacing:-0.02em; }
+table.chart-table.hand-grid td.act-raise{ background:var(--act-hit); color:#fff; }
+table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(--muted); }
+.seat.folded{ opacity:0.45; }
   .seat.me{ border-color:var(--accent); background:var(--surface); }
   .seat.me b, .seat.me span{ color:var(--accent); }
 </style>
@@ -1538,7 +1546,7 @@ footer .footer-links a:not(:first-child) {
       </button>
     </div>
     <div class="menu-row">
-      <button class="menu-btn secondary" id="btnGoChart" data-soon="mChart">
+      <button class="menu-btn secondary" id="btnGoChart">
         <span data-i18n="mChart">ハンド表</span>
         <span class="menu-btn-sub" data-i18n="mChartSub">席ごとに参加する手</span>
       </button>
@@ -1582,6 +1590,23 @@ footer .footer-links a:not(:first-child) {
     </div>
     <div class="kbd-hint" data-i18n="kbd">キーボード: R レイズ / F フォールド / Enter 次へ</div>
   </div>
+</div>
+
+<div class="view" id="chartView">
+  <div class="chart-top">
+  <div class="play-header">
+    <button class="back-btn" id="backFromChart" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" data-i18n="mChart">ハンド表</span>
+  </div>
+  <div class="seat-row chart-seats" id="chartSeats"></div>
+  <div class="chart-legend">
+    <span><i class="swatch" style="background:var(--act-hit)"></i><span data-i18n="a_raise">レイズ</span></span>
+    <span><i class="swatch swatch-fold"></i><span data-i18n="a_fold">フォールド</span></span>
+  </div>
+  <div class="chart-result" id="chartResult" aria-live="polite"></div>
+  </div>
+  <div id="chartContent"></div>
+  <p class="chart-hint" data-i18n="cHint">右上はスーテッド、左下はオフスーツ、斜めの列はポケットペア。マスを押すと、その手で参加する席が出ます。</p>
 </div>
 
 <!-- まだ作っていない画面（順番に作る。できたら、その画面に置きかえる） -->
@@ -1744,6 +1769,7 @@ const I18N = {
   "mTutSub": "Learn the rules and hands",
   "mChart": "Hand chart",
   "mChartSub": "Hands to play by seat",
+  "cHint": "Upper right: suited. Lower left: offsuit. Diagonal: pocket pairs. Tap a cell to see which seats play it.",
   "mGuideSub": "Why each play is right",
   "soon": "This screen is coming soon. We are building it step by step."
  },
@@ -1790,6 +1816,7 @@ const I18N = {
   "mTutSub": "Aprende las reglas y las manos",
   "mChart": "Tabla de manos",
   "mChartSub": "Manos para jugar según el asiento",
+  "cHint": "Arriba a la derecha: suited. Abajo a la izquierda: offsuit. En diagonal: parejas de mano. Toca una casilla para ver desde qué asientos se juega.",
   "mGuideSub": "Por qué es la jugada correcta",
   "soon": "Esta pantalla estará disponible pronto. La estamos creando paso a paso."
  },
@@ -1836,6 +1863,7 @@ const I18N = {
   "mTutSub": "學習規則與牌型",
   "mChart": "起手牌表",
   "mChartSub": "各位置可參與的手牌",
+  "cHint": "右上是同花，左下是不同花，斜線上是口袋對。點一格可以看到哪些位置會參與。",
   "mGuideSub": "解說判斷的理由",
   "soon": "這個畫面正在準備中，我們正依序製作。"
  },
@@ -1882,6 +1910,7 @@ const I18N = {
   "mTutSub": "규칙과 족보 배우기",
   "mChart": "핸드 표",
   "mChartSub": "자리별로 참여할 핸드",
+  "cHint": "오른쪽 위는 수티드, 왼쪽 아래는 오프수트, 대각선은 포켓 페어입니다. 칸을 누르면 그 핸드로 참여하는 자리가 나옵니다.",
   "mGuideSub": "판단의 이유를 해설",
   "soon": "이 화면은 준비 중입니다. 순서대로 만들고 있습니다."
  }
@@ -2274,6 +2303,57 @@ document.addEventListener('keydown', (e) => {
   if(b && !b.disabled){ e.preventDefault(); b.click(); }
 });
 
+// ---------- ハンド表（13×13。右上 suited、左下 offsuit、斜めはペア） ----------
+let chartPos = 'UTG', chartSel = null;
+function cellHand(i, j){
+  const a = RANKS[i], b = RANKS[j];
+  if(i === j) return a + b;
+  return i < j ? a + b + 's' : b + a + 'o';
+}
+function renderChart(){
+  const sw = document.getElementById('chartSeats');
+  sw.innerHTML = POS.slice(0, 5).map(p => '<button type="button" class="seat' + (p === chartPos ? ' me' : '') + '" data-pos="' + p + '"><b>' + p + '</b><span>' + rangePct(p) + '%</span></button>').join('');
+  const R = OPEN_RANGE[chartPos];
+  let h = '<div class="chart-wrap"><table class="chart-table hand-grid"><tbody>';
+  for(let i = 0; i < 13; i++){
+    h += '<tr>';
+    for(let j = 0; j < 13; j++){
+      const hc = cellHand(i, j);
+      h += '<td data-h="' + hc + '" class="' + (R.has(hc) ? 'act-raise' : 'act-fold') + (hc === chartSel ? ' cross' : '') + '">' + hc + '</td>';
+    }
+    h += '</tr>';
+  }
+  document.getElementById('chartContent').innerHTML = h + '</tbody></table></div>';
+  renderChartResult();
+}
+function renderChartResult(){
+  const el = document.getElementById('chartResult');
+  const pct = rangePct(chartPos);
+  if(!chartSel){
+    el.innerHTML = '<div class="cr-title">' + chartPos + '</div><div>' + L('前の全員が降りたとき、全体の約' + pct + '%の手でレイズします。', 'When everyone before you folds, raise with about ' + pct + '% of hands.', 'Cuando todos los anteriores se retiran, sube con alrededor del ' + pct + '% de las manos.', '前面的人全部棄牌時，用約' + pct + '%的手牌加注。', '앞사람이 모두 폴드했을 때, 전체의 약 ' + pct + '% 핸드로 레이즈합니다.') + '</div>';
+    return;
+  }
+  const seats = POS.slice(0, 5).filter(p => OPEN_RANGE[p].has(chartSel));
+  const act = OPEN_RANGE[chartPos].has(chartSel) ? 'raise' : 'fold';
+  const list = seats.join('・');
+  el.innerHTML = '<div class="cr-title">' + handName(chartSel) + '</div><div>'
+    + chartPos + '：' + playLabel(act) + '<br>'
+    + (seats.length
+      ? L('参加する席：' + list, 'Played from: ' + list, 'Se juega desde: ' + list, '參與的位置：' + list, '참여하는 자리: ' + list)
+      : L('どの席でもフォールドします。', 'Folded from every seat.', 'Se retira desde cualquier asiento.', '每個位置都棄牌。', '모든 자리에서 폴드합니다.'))
+    + '</div>';
+}
+document.getElementById('chartSeats').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pos]'); if(!b) return;
+  chartPos = b.dataset.pos; renderChart();
+});
+document.getElementById('chartContent').addEventListener('click', (e) => {
+  const td = e.target.closest('td[data-h]'); if(!td) return;
+  chartSel = td.dataset.h === chartSel ? null : td.dataset.h; renderChart();
+});
+document.getElementById('btnGoChart').addEventListener('click', () => { chartSel = null; renderChart(); showView('chart'); });
+document.getElementById('backFromChart').addEventListener('click', () => showView('menu'));
+
 function setLang(lang){
   LANG = lang;
   try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
@@ -2285,6 +2365,7 @@ function setLang(lang){
   soonRender();
   updateMenuStats();
   renderSeats();
+  if(currentView === 'chart') renderChart();
   if(modalOverlay.classList.contains('show') && lastResultRender) lastResultRender();
 }
 document.getElementById('langSelect').addEventListener('change', (e) => setLang(e.target.value));
