@@ -2265,9 +2265,15 @@ function updateCrumb(){
   /* 「ポーカー」を押すと、今の画面の「メニュー」ボタンと同じ動きでメニューに戻る */
   document.getElementById('crumbApp').addEventListener('click', e => {
     e.preventDefault();
-    const v = document.querySelector('.view.active');
-    const bb = v && v.querySelector('.play-header .back-btn');
-    if(bb && v.id !== 'menuView') bb.click();
+    // どの画面からでも、1回でメニューへ戻る。各画面の「戻る」を押したのと同じ後片付けをするため、
+    // メニューに着くまで左上のボタンを順に押す（入門のレッスン中なら 一覧 → メニュー）
+    for(let i = 0; i < 4; i++){
+      const v = document.querySelector('.view.active');
+      if(!v || v.id === 'menuView') break;
+      const bb = v.querySelector('.play-header .back-btn');
+      if(!bb) break;
+      bb.click();
+    }
   });
 })();
 document.getElementById('btnGoRules').addEventListener('click', () => showView('rules'));
