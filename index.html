@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149"
+     crossorigin="anonymous"></script>
+<meta name="google-site-verification" content="qkZHKfx9IrwYdXMTGgzPEJfvsBAdCzm8cgZHOSYMVjU" />
+<meta name="google-adsense-account" content="ca-pub-8958269603705149">
+<meta charset="UTF-8">
+<meta name="description" content="テキサスホールデム（ポーカー）の判断を無料で練習できるトレーナー。配られた2枚で参加するかを答える判断練習、席ごとのハンド表、コンピューターと対戦する実戦に対応。">
+<link rel="canonical" href="https://happytaro0103.github.io/poker/">
+<link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/poker/">
+<link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/poker/?lang=en">
+<link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/poker/?lang=es">
+<link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/poker/?lang=zh-Hans">
+<link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/poker/?lang=zh-Hant">
+<link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/poker/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://happytaro0103.github.io/poker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ゲーム学習トレーナー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="ポーカー（テキサスホールデム）を無料で練習｜判断練習・ハンド表">
+<meta property="og:description" content="テキサスホールデム（ポーカー）の判断を無料で練習できるトレーナー。配られた2枚で参加するかを答える判断練習、席ごとのハンド表、コンピューターと対戦する実戦に対応。">
+<meta property="og:url" content="https://happytaro0103.github.io/poker/">
+<meta property="og:image" content="https://happytaro0103.github.io/poker/icon-512.png?v=1">
+<meta name="twitter:card" content="summary">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ポーカー（テキサスホールデム）を無料で練習｜判断練習・ハンド表</title>
+<!-- 構造化データ: 検索エンジンに「無料の学習用ウェブアプリ」であることを伝える -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ポーカー", "alternateName": "Poker", "url": "https://happytaro0103.github.io/poker/", "description": "テキサスホールデム（ポーカー）の判断を無料で練習できるトレーナー。配られた2枚で参加するかを答える判断練習、席ごとのハンド表、コンピューターと対戦する実戦に対応。", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "image": "https://happytaro0103.github.io/poker/icon-512.png?v=1", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}</script>
+<link rel="manifest" href="./manifest.webmanifest?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- black-translucent にすると、iOS のホーム画面アプリで表示領域が画面下まで届かず余白が残るため black にする -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Poker">
+<meta name="theme-color" content="#0a3d2e">
+<script>/* 文字の大きさ（解説ページと共通の設定）を表示前に反映 */try{var t=parseFloat(localStorage.getItem('bjTextScale'));if(t>=0.85&&t<=1.8)document.documentElement.style.setProperty('--ts',t);}catch(e){}</script>
+<!-- 画像は同じ名前で差し替えると、Safari が古い画像を使い続けるため、?v= の番号を付ける（ロゴを変えたら番号を上げる） -->
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="./icon-192.png?v=1">
+<style>
+  :root{
+    --bg:#0a3d2e;
+    --card-bg:#ffffff;
+    --card-border:#333;
+    --accent:#f4f1e8;   /* 強調色: 黄色をやめ、クリーム寄りの白にする（緑と白を基調に） */
+    --link:#8fd6b4;     /* リンクの色: 明るい緑 */
+    --correct:#4fd487;
+    --wrong:#e8635f;
+    --double:#4a90d9;
+    --split:#b07be0;
+    --surrender:#8a8a8a;
+  }
+  *{box-sizing:border-box;}
+  /* iPhone で横向き→縦向きに戻したとき、Safari が文字を自動で拡大したままにしないように */
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  /* html には高さ・スクロールの指定をしない（バカラ版と同じ）。html を高さ100%・スクロールなしにすると、
+     Safari の下のバーの裏が画面の外になり、フッターの下に上のバーの色の帯が出るため。画面の固定は body で行う */
+  html,body{
+    margin:0;
+    overscroll-behavior:none;
+    touch-action:manipulation;   /* ダブルタップでの拡大をしない（ピンチでの拡大は下のスクリプトで止める） */
+  }
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    background:#0a3d2e;
+    color:#fff;
+    /* 画面の高さを数値（100vh/100dvh）で指定せず、画面の四辺に合わせる。
+       iPhone のホーム画面から開いたとき、100dvh がステータスバーの分だけ短く計算され
+       下に余白ができるため */
+    position:fixed;
+    top:0; right:0; bottom:0; left:0;
+    height:auto;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:8px 10px;
+    padding-top:calc(env(safe-area-inset-top) + 8px);
+    padding-bottom:0; /* 画面下の余白はフッターの内側でとる（ホーム画面から開いたときにフッターが浮かないように） */
+    padding-left:calc(env(safe-area-inset-left) + 10px);
+    padding-right:calc(env(safe-area-inset-right) + 10px);
+  }
+  h1{
+    font-size:calc(clamp(0.85rem,2.2vw,1.15rem) * var(--ts-head));
+    margin:0 0 6px 0;
+    text-align:center;
+    flex-shrink:0;
+  }
+  .view{
+    display:none;
+    width:100%;
+    max-width:720px;
+    flex:1;
+    min-height:0;
+    flex-direction:column;
+    align-items:center;
+    overflow-y:auto;
+  }
+  .view.active{ display:flex; }
+
+  .storage-warning{
+    display:none;
+    width:100%;
+    background:rgba(232,99,95,0.25);
+    border:1px solid rgba(232,99,95,0.6);
+    border-radius:8px;
+    padding:5px 10px;
+    font-size:calc(clamp(0.62rem,1.6vw,0.75rem) * var(--ts-head));
+    text-align:center;
+    margin-bottom:6px;
+    flex-shrink:0;
+  }
+  .storage-warning.show{ display:block; }
+
+  /* メニューのロゴは文字だけの横長の画像。高さで大きさを決め、横幅は画像に合わせる */
+  .menu-icon{
+    width:auto;
+    height:clamp(40px,11vw,52px);
+    border-radius:0;
+    box-shadow:none;
+    margin:8px 0 14px 0;
+    object-fit:contain;
+    background:transparent;
+  }
+  .menu-stats{
+    display:flex;
+    gap:6px;
+    font-size:calc(clamp(0.62rem,1.6vw,0.75rem) * var(--ts-ui));
+    margin-bottom:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+  }
+  .disclaimer{
+    margin:10px 0 2px;
+    padding:0 8px;
+    font-size:calc(clamp(0.62rem,1.6vw,0.72rem) * var(--ts-menu));
+    line-height:1.6;
+    opacity:0.6;
+    text-align:center;
+  }
+  .menu-stats-sub{ margin-top:-6px; opacity:0.85; }
+  .modal-hand{
+    font-size:calc(clamp(0.78rem,2vw,0.88rem) * var(--ts-ui));
+    text-align:center;
+    opacity:0.85;
+    margin:-4px 0 10px 0;
+  }
+  .kbd-hint{
+    font-size:0.68rem;
+    opacity:0.55;
+    text-align:center;
+    margin-top:6px;
+  }
+  @media (hover:none){ .kbd-hint{ display:none; } }
+  .menu-stats > span{
+    background:rgba(0,0,0,0.25);
+    padding:3px 8px;
+    border-radius:8px;
+  }
+  .menu-stats .info-link{
+    background:transparent;
+    color:#fff;
+    text-decoration:underline;
+    opacity:0.75;
+    cursor:pointer;
+    padding:3px 4px;
+  }
+  .menu-stats .info-link:active{
+    opacity:1;
+  }
+  .menu-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    width:100%;
+    margin-bottom:14px;
+  }
+  .menu-btn{
+    padding:14px 10px;
+    font-size:calc(clamp(0.9rem,2.4vw,1.05rem) * var(--ts-menu));
+    border:none;
+    border-radius:14px;
+    background:var(--accent);
+    color:#222;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,0.3);
+    text-align:center;
+  }
+  .menu-btn:active{ transform:scale(0.98); }
+  .menu-btn.secondary{
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+  }
+  /* 出題・戦略表の上部の「⚙ルール表示」ボタン（今のルールを常に表示し、押すとハウスルールの小窓を開く） */
+  .rules-chip{ flex:0 1 auto; min-width:0; margin:0 6px; display:inline-flex; align-items:center; gap:4px; padding:5px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.3); background:rgba(0,0,0,0.25); color:#fff; font-size:calc(clamp(0.62rem,1.7vw,0.74rem) * var(--ts-head)); font-weight:bold; cursor:pointer; font-family:inherit; }
+  .rules-chip .gear{ font-size:1.15em; line-height:1; }
+  .play-header .mode-badge{ white-space:nowrap; }
+  /* 右端の「⚙ 設定」は右の余白をなくし、右端からの間を左の「メニュー」と同じ 10px にする（バカラ版と同じ） */
+  .play-header > .rules-chip{ margin-right:0; }
+  .rules-chip .rules-chip-text{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rules-modal-box{ max-height:90%; overflow-y:auto; }
+  #rulesSheetBody #rulesBlock{ display:flex; flex-direction:column; gap:10px; margin:6px 0 12px; text-align:left; }
+  /* メニュー画面の右上の歯車（設定画面を開く） */
+  #menuView{ position:relative; }
+  .menu-gear{ position:absolute; top:0; right:0; z-index:2; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.12); color:#fff; font-size:calc(1.25rem * var(--ts-menu)); line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .menu-gear:active{ transform:scale(0.95); }
+  .menu-row{ display:grid; grid-template-columns:1fr 1fr; gap:inherit; }
+  a.menu-btn{ display:block; text-decoration:none; }
+  .settings-title{ font-weight:bold; color:var(--accent); font-size:calc(clamp(0.8rem,2vw,0.92rem) * var(--ts-ui)); margin-top:6px; }
+  .rules-panel-page .menu-backup-row{ margin-bottom:0; }
+  .rules-panel-page p.rule-note{ margin:0; }
+  .rules-panel-page .menu-reset{ align-self:center; }
+  .chart-hint{ font-size:calc(clamp(0.62rem,1.6vw,0.72rem) * var(--ts-ui)); opacity:0.7; text-align:center; margin:2px 0 4px; }
+  .chart-guide-link{ font-size:calc(0.72rem * var(--ts-ui)); font-weight:normal; color:#fff; opacity:0.85; margin-left:8px; }
+  /* 戦略表: 上に残す部分（メニューの行・凡例・選択中の結果） */
+  .chart-top{ position:sticky; top:0; z-index:6; width:100%; background:#0a3d2e; padding-bottom:6px; }
+  .chart-top .play-header{ position:static; padding-bottom:0; }
+  .chart-top .chart-legend{ margin-bottom:6px; }
+  .chart-result{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:6px 10px; font-size:calc(clamp(0.66rem,1.8vw,0.78rem) * var(--ts-ui)); line-height:1.45; max-height:6.8em; overflow-y:auto; }
+  .chart-result.full{ border-color:var(--accent); }
+  .chart-result .cr-title{ font-weight:bold; color:var(--accent); margin-bottom:2px; }
+  .chart-result .cr-hint{ opacity:0.8; }
+  .chart-result a{ color:var(--link); white-space:nowrap; }
+  /* 見出し（列＝ディーラーの見せ札、行＝自分の手）を押して選ぶ */
+  table.chart-table thead th[data-dv], table.chart-table tbody th[data-cat]{ cursor:pointer; }
+  table.chart-table td{ cursor:pointer; }
+  table.chart-table th.sel{ background:var(--accent); color:#0a3d2e; }
+  #chartContent.has-sel td{ opacity:0.45; }
+  #chartContent.has-sel td.row-sel, #chartContent.has-sel td.col-sel{ opacity:1; }
+  table.chart-table td.cross{ opacity:1; outline:3px solid #fff; outline-offset:-3px; font-size:1.15em; font-weight:bold; }
+  /* 横向き（高さが小さい）: 上は「メニュー」の行だけ。左に表（ここだけスクロール）、右に凡例と結果欄 */
+  @media (orientation: landscape) and (max-height: 520px){
+    #chartView.active{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(210px,38%);
+      grid-template-rows:auto auto minmax(0,1fr);
+      grid-template-areas:"head head" "content legend" "content result";
+      column-gap:12px;
+      align-items:stretch;
+      overflow:hidden;
+    }
+    #chartView .chart-top{ display:contents; }
+    #chartView .play-header{ grid-area:head; }
+    #chartView .chart-legend{ grid-area:legend; margin:0 0 6px; gap:4px 8px; justify-content:flex-start; align-self:start; }
+    #chartView .chart-result{ grid-area:result; max-height:none; overflow-y:auto; align-self:stretch; margin-bottom:4px; }
+    #chartContent{ grid-area:content; overflow-y:auto; min-height:0; }
+  }
+  .modal-explain .guide-link{ display:inline-block; margin-top:8px; color:var(--link); }
+  .menu-btn-sub{
+    display:block;
+    margin-top:4px;
+    font-size:0.72em;
+    font-weight:normal;
+    opacity:0.85;
+  }
+  .menu-reset{
+    font-size:calc(clamp(0.62rem,1.6vw,0.72rem) * var(--ts-ui));
+    text-decoration:underline;
+    opacity:0.7;
+    cursor:pointer;
+    margin-bottom:8px;
+  }
+  .menu-backup-row{
+    display:flex;
+    gap:8px;
+    width:100%;
+    margin-bottom:10px;
+  }
+  .menu-backup-btn{
+    flex:1;
+    padding:9px 6px;
+    font-size:calc(clamp(0.62rem,1.6vw,0.75rem) * var(--ts-ui));
+    box-shadow:none;
+  }
+
+  .rules-panel-page{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:6px 4px 24px 4px;
+  }
+  .rule-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    font-size:calc(clamp(0.7rem,1.8vw,0.82rem) * var(--ts-ui));
+    flex-wrap:wrap;
+  }
+  .rule-label{ opacity:0.9; }
+  .toggle-group{
+    display:flex;
+    gap:4px;
+    background:rgba(255,255,255,0.08);
+    border-radius:8px;
+    padding:3px;
+  }
+  .toggle-btn{
+    padding:5px 8px;
+    font-size:calc(clamp(0.65rem,1.7vw,0.78rem) * var(--ts-ui));
+    border:none;
+    border-radius:6px;
+    background:transparent;
+    color:#ddd;
+    cursor:pointer;
+    font-weight:bold;
+  }
+  .toggle-btn.active{
+    background:var(--accent);
+    color:#222;
+  }
+  .deck-select{
+    padding:5px 7px;
+    border-radius:6px;
+    border:none;
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+    font-size:calc(clamp(0.65rem,1.7vw,0.78rem) * var(--ts-ui));
+  }
+  .rule-note{
+    font-size:calc(clamp(0.6rem,1.5vw,0.7rem) * var(--ts-ui));
+    opacity:0.6;
+    line-height:1.3;
+  }
+
+  .play-header{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:6px;
+    flex-shrink:0;
+    /* 戦略表・設定などをスクロールしても「メニュー」と画面名の行は上に残す（解説ページなどのヘッダーと同じ） */
+    position:sticky;
+    top:0;
+    z-index:5;
+    background:#0a3d2e;
+    padding-bottom:4px;
+  }
+  .back-btn{
+    padding:6px 12px;
+    font-size:calc(clamp(0.68rem,1.8vw,0.8rem) * var(--ts-head));
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.15);
+    color:#fff;
+    cursor:pointer;
+    font-weight:bold;
+  }
+  .mode-badge{
+    font-size:calc(clamp(0.68rem,1.8vw,0.8rem) * var(--ts-head));
+    font-weight:bold;
+    color:var(--accent);
+    background:rgba(0,0,0,0.3);
+    padding:5px 10px;
+    border-radius:8px;
+  }
+  .stats{
+    display:flex;
+    gap:6px;
+    font-size:calc(clamp(0.6rem,1.45vw,0.72rem) * var(--ts-head));
+    margin-bottom:4px;
+    flex-wrap:wrap;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .stats > span{
+    background:rgba(0,0,0,0.25);
+    padding:2px 6px;
+    border-radius:8px;
+  }
+  .table-area{
+    width:100%;
+    background:rgba(0,0,0,0.2);
+    border-radius:16px;
+    padding:10px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    flex:1;
+    min-height:0;
+    justify-content:space-around;
+  }
+  .row-label{
+    font-size:calc(clamp(0.75rem,1.9vw,0.9rem) * var(--ts-ui));
+    opacity:0.85;
+    margin-bottom:4px;
+    text-align:center;
+  }
+  .cards-row{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .card{
+    width:clamp(68px,21vw,108px);
+    height:clamp(98px,30vw,156px);
+    background:var(--card-bg);
+    color:var(--card-border);
+    border-radius:10px;
+    border:1px solid var(--card-border);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:5px 7px;
+    font-weight:bold;
+    box-shadow:0 4px 8px rgba(0,0,0,0.28);
+  }
+  .card.red{color:#c0392b;}
+  .card .rank-top{font-size:clamp(1.05rem,3.4vw,1.55rem);line-height:1;}
+  .card .suit-mid{font-size:clamp(1.7rem,5.8vw,2.7rem);text-align:center;}
+  .card .rank-bottom{font-size:clamp(1.05rem,3.4vw,1.55rem);align-self:flex-end;transform:rotate(180deg);line-height:1;}
+  .total-badge{
+    text-align:center;
+    font-size:calc(clamp(0.8rem,2vw,1rem) * var(--ts-ui));
+    margin-top:4px;
+    font-weight:bold;
+    color:var(--accent);
+    min-height:0;
+  }
+  .question-text{
+    text-align:center;
+    font-size:calc(clamp(0.85rem,2.2vw,1.05rem) * var(--ts-ui));
+    margin:2px 0;
+  }
+  .choices{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+    margin-top:2px;
+  }
+  button.choice{
+    padding:10px 4px;
+    font-size:calc(clamp(0.78rem,2.1vw,0.95rem) * var(--ts-ui));
+    border:none;
+    border-radius:10px;
+    background:var(--accent);
+    color:#222;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform 0.1s, background 0.15s, color 0.15s;
+  }
+  button.choice:disabled{opacity:0.55;cursor:not-allowed;}
+  button.choice:active{transform:scale(0.97);}
+  button.choice.flash-correct{ background:var(--correct)!important; color:#08301c!important; opacity:1!important; }
+  button.choice.flash-wrong{ background:var(--wrong)!important; color:#fff!important; opacity:1!important; }
+  button.choice.flash-answer{ background:var(--correct)!important; color:#08301c!important; opacity:1!important; box-shadow:0 0 0 2px #fff inset; }
+
+  .review-empty{
+    display:none;
+    flex:1;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:14px;
+    padding:20px;
+  }
+  .review-empty.show{ display:flex; }
+  .review-empty p{
+    font-size:calc(clamp(0.85rem,2.2vw,1rem) * var(--ts-ui));
+    line-height:1.6;
+  }
+
+  .modal-overlay{
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.72);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:50;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal-box{
+    background:#12463a;
+    border-radius:16px;
+    padding:18px 18px 16px 18px;
+    max-width:520px;
+    width:100%;
+    max-height:calc(var(--vh,1vh) * 88);
+    overflow-y:auto;
+    box-shadow:0 8px 24px rgba(0,0,0,0.5);
+  }
+  .modal-result{
+    font-size:calc(clamp(1rem,2.8vw,1.25rem) * var(--ts-ui));
+    font-weight:bold;
+    margin-bottom:8px;
+    text-align:center;
+  }
+  .modal-result.correct{ color:var(--correct); }
+  .modal-result.wrong{ color:var(--wrong); }
+  .modal-explain{
+    font-size:calc(clamp(0.82rem,2.2vw,0.95rem) * var(--ts-ui));
+    line-height:1.6;
+    background:rgba(0,0,0,0.25);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  .modal-explain .rule-context{
+    display:block;
+    margin-top:8px;
+    font-size:calc(clamp(0.7rem,1.9vw,0.8rem) * var(--ts-ui));
+    opacity:0.75;
+    border-top:1px solid rgba(255,255,255,0.15);
+    padding-top:6px;
+  }
+  .modal-title{
+    font-size:calc(clamp(0.95rem,2.6vw,1.15rem) * var(--ts-ui));
+    font-weight:bold;
+    margin-bottom:10px;
+    text-align:center;
+    color:var(--accent);
+  }
+  
+  .modal-close-btn{
+    width:100%;
+    padding:14px 10px;
+    font-size:calc(clamp(0.9rem,2.4vw,1.05rem) * var(--ts-ui));
+    border:none;
+    border-radius:14px;
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .modal-close-btn:active{ transform:scale(0.98); }
+
+  .next-btn{
+    width:100%;
+    padding:12px;
+    font-size:calc(1rem * var(--ts-ui));
+    border:none;
+    border-radius:10px;
+    background:#fff;
+    color:#0a3d2e;
+    font-weight:bold;
+    cursor:pointer;
+  }
+
+footer {
+  flex-shrink: 0;
+  width: 100%;
+  background: rgba(10,61,46,0.95);
+  backdrop-filter: blur(4px);
+  border-top: 1px solid rgba(255,255,255,0.15);
+  padding: 8px 12px;
+  /* iPhone のホームインジケーター用の領域を、フッターの下の余白として使う */
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  font-size:calc(clamp(0.65rem, 1.7vw, 0.75rem) * var(--ts-foot));
+  text-align: center;
+  margin-top: 6px;
+}
+footer a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+footer a:active {
+  color: rgba(255,255,255,1);
+}
+footer .footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+}
+footer .footer-links a:not(:first-child) {
+  border-left: 1px solid rgba(255,255,255,0.35);
+  padding-left: 14px;
+  margin-left: 14px;
+}
+
+  .chart-wrap{
+    width:100%;
+    overflow-x:auto;
+    margin-bottom:14px;
+  }
+  .chart-title{
+    font-size:calc(clamp(0.82rem,2.1vw,0.98rem) * var(--ts-ui));
+    font-weight:bold;
+    color:var(--accent);
+    margin:10px 0 6px 0;
+    text-align:center;
+  }
+  .chart-rule-summary{
+    font-size:calc(clamp(0.6rem,1.5vw,0.7rem) * var(--ts-ui));
+    opacity:0.7;
+    text-align:center;
+    margin-bottom:10px;
+  }
+  table.chart-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:calc(clamp(0.58rem,1.6vw,0.72rem) * var(--ts-tight));
+  }
+  table.chart-table th, table.chart-table td{
+    border:1px solid rgba(255,255,255,0.25);
+    text-align:center;
+    padding:4px 2px;
+    min-width:24px;
+  }
+  table.chart-table th{
+    background:rgba(0,0,0,0.35);
+  }
+  table.chart-table td.act-hit{ background:var(--act-hit); color:#fff; }
+  table.chart-table td.act-stand{ background:var(--act-stand); color:#fff; }
+  table.chart-table td.act-double{ background:var(--act-double); color:#fff; }
+  table.chart-table td.act-split{ background:var(--act-split); color:#fff; }
+  table.chart-table td.act-surrender{ background:var(--act-surrender); color:#fff; }
+  .chart-legend{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    font-size:calc(clamp(0.62rem,1.6vw,0.74rem) * var(--ts-tight));
+    margin-bottom:14px;
+  }
+  .chart-legend span{
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .chart-legend .swatch{
+    width:16px;
+    height:16px;
+    border-radius:3px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-style:normal;
+    font-weight:bold;
+    font-size:0.62rem;
+    color:#fff;
+    margin-right:3px;
+  }
+
+  /* 縦長だが高さが小さい画面（iPhone SE など）: カードとアイコンを縮めて回答ボタンを画面内に収める */
+  /* 縦向きでフッターが2行になる高さ: メニューのアイコンを小さくしてボタンを画面内に収める */
+  @media (orientation: portrait) and (max-height: 720px){
+    .menu-icon{ width:auto; height:36px; margin:4px 0 10px 0; }
+  }
+  @media (orientation: portrait) and (max-height: 640px){
+    h1{ margin-bottom:4px; }
+    .menu-icon{ width:auto; height:26px; margin:0 0 6px 0; }
+    .menu-buttons{ gap:8px; margin-bottom:10px; }
+    .menu-btn{ padding:10px 10px; }
+    .menu-stats{ margin-bottom:8px; }
+    .table-area{ padding:8px; gap:4px; }
+    .card{ width:62px; height:90px; padding:4px 6px; }
+    .card .rank-top, .card .rank-bottom{ font-size:1rem; }
+    .card .suit-mid{ font-size:1.6rem; }
+    .row-label{ margin-bottom:2px; }
+    button.choice{ padding:9px 4px; }
+  }
+  /* 横向きのスマホ: メニューは左に成績、右にボタンを並べる */
+  @media (orientation: landscape) and (max-height: 520px){
+    #menuView.active{
+      display:grid;
+      grid-template-columns:minmax(220px,36%) 1fr;
+      grid-template-areas:
+        "icon   buttons"
+        "stats  buttons"
+        "sub    buttons"
+        "disc   buttons";
+      grid-template-rows:auto auto auto 1fr;
+      column-gap:18px;
+      align-content:start;
+      align-items:start;
+    }
+    #menuView > .menu-icon{ grid-area:icon; justify-self:center; width:auto; height:24px; margin:0 0 4px 0; }
+    #menuView > .stat-card{ grid-area:stats; margin-bottom:4px; }
+    #menuView > .info-link{ grid-area:sub; margin:2px 0 0; }
+    #menuView > .disclaimer{ grid-area:disc; margin:6px 0 0 0; font-size:calc(0.6rem * var(--ts-menu)); }
+    #menuView > .menu-buttons{ grid-area:buttons; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+    #menuView .menu-btn{ padding:8px 6px; }
+    #menuView .menu-row{ display:contents; }
+    #menuView > .menu-gear{ position:static; grid-area:icon; justify-self:end; align-self:start; }
+    #menuView .menu-btn-sub{ font-size:0.66em; margin-top:2px; }
+  }
+  /* 横向きのスマホ: 手札と回答ボタンを横に並べる */
+  @media (orientation: landscape) and (max-height: 520px){
+    .table-area{
+      display:grid;
+      grid-template-columns:auto auto minmax(200px,1fr);
+      grid-template-areas:"dealer player question" "dealer player choices" "dealer player hint";
+      align-items:center;
+      column-gap:14px;
+    }
+    .table-area > div:nth-child(1){ grid-area:dealer; }
+    .table-area > div:nth-child(2){ grid-area:player; }
+    .table-area > .question-text{ grid-area:question; }
+    .table-area > .choices{ grid-area:choices; }
+    .table-area > .kbd-hint{ grid-area:hint; }
+    .card{ width:auto; height:min(calc(var(--vh,1vh) * 34),112px,var(--card-h,112px)); aspect-ratio:68/98; }
+    .cards-row{ flex-wrap:nowrap; gap:8px; }
+  }
+  @media (max-width: 400px){
+    footer .footer-links a:not(:first-child){ padding-left:10px; margin-left:10px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px){
+    h1{ font-size:calc(0.78rem * var(--ts-head)); margin-bottom:4px; }
+    .menu-icon{ width:auto; height:32px; margin-bottom:8px; border-radius:0; box-shadow:none; }
+    .stats{ font-size:calc(0.58rem * var(--ts-head)); gap:4px; }
+    .table-area{ padding:6px; gap:4px; }
+    .row-label{ font-size:calc(0.68rem * var(--ts-ui)); margin-bottom:2px; }
+    .card .suit-mid{ font-size:clamp(1.2rem,4vw,1.9rem); }
+    .question-text{ font-size:calc(0.78rem * var(--ts-ui)); margin:1px 0; }
+    button.choice{ padding:7px 4px; font-size:calc(0.75rem * var(--ts-ui)); }
+  }
+  footer .footer-links, footer .footer-links a{ font-size:calc(0.8rem * var(--ts-foot)); }
+  footer{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:18px; row-gap:4px; }
+  .lang-picker{ display:inline-flex; align-items:center; gap:5px; color:rgba(255,255,255,0.85); font-size:calc(0.8rem * var(--ts-foot)); cursor:pointer; }
+  .lang-picker select{ background:rgba(0,0,0,0.25); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:6px; padding:3px 6px; font-size:calc(0.8rem * var(--ts-foot)); font-family:inherit; }
+  .lang-picker select option{ color:#000; }
+
+  /* ===== デザインの調整（シンプル・スマホ向け）=====
+     色は緑の背景・金色の強調・白の3色を基本にし、面は半透明の白で重ねる。
+     金色は「いちばん押してほしいボタン」と選択中の印だけに使う */
+  :root{
+    --bg2:#072b20;
+    --surface:rgba(255,255,255,0.06);
+    --surface-2:rgba(255,255,255,0.10);
+    --border:rgba(255,255,255,0.12);
+    --muted:rgba(255,255,255,0.66);
+    --radius:16px;
+    --act-hit:#c95a52;
+    --act-stand:#3c9a6a;
+    --act-double:#3a76bf;
+    --act-split:#8a5cc6;
+    --act-surrender:#6f7a75;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI","Yu Gothic UI",Meiryo,sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1{ font-weight:600; letter-spacing:0.02em; opacity:0.92; }
+  button,select,input{ font-family:inherit; }
+  button{ -webkit-tap-highlight-color:transparent; }
+
+  /* ヘッダー（メニューに戻る・画面名） */
+  .play-header{ background:transparent; }
+  .chart-top{ background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 85%,rgba(10,61,46,0.0) 100%); }
+  .back-btn{ background:var(--surface-2); border-radius:999px; padding:7px 14px 7px 10px; font-weight:600; }
+  .back-btn::before{ content:"‹"; margin-right:5px; font-size:1.2em; line-height:0; position:relative; top:0.05em; }
+  .mode-badge{ background:transparent; color:#fff; font-weight:600; padding:5px 2px; opacity:0.9; }
+  .rules-chip{ background:var(--surface); border-color:var(--border); font-weight:600; }
+
+  /* メニュー */
+  .menu-icon{ width:auto; height:clamp(36px,10vw,46px); border-radius:0; margin:6px 0 14px; }
+  .menu-gear{ width:40px; height:40px; background:var(--surface); border-color:var(--border); font-size:calc(1.15rem * var(--ts-menu)); }
+  .stat-card{ width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 8px 10px; margin-bottom:14px; }
+  .stat-main{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; }
+  .stat-main .stat{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .stat-main .stat + .stat{ border-left:1px solid var(--border); }
+  .stat-main b{ font-size:calc(clamp(1.25rem,5.4vw,1.6rem) * var(--ts-menu)); font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .stat-main span{ font-size:calc(0.7rem * var(--ts-menu)); color:var(--muted); }
+  .stat-sub{ display:flex; justify-content:center; flex-wrap:wrap; gap:4px 16px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:calc(0.72rem * var(--ts-menu)); color:var(--muted); }
+  .stat-sub b{ color:#fff; font-weight:600; margin-left:2px; font-variant-numeric:tabular-nums; }
+  .menu-buttons{ gap:10px; margin-bottom:10px; }
+  .menu-btn{ border-radius:var(--radius); box-shadow:none; font-weight:700; padding:15px 12px; }
+  .menu-btn:not(.secondary){ box-shadow:0 4px 14px rgba(0,0,0,0.25); color:#123d2f; }
+  .menu-btn.secondary{ background:var(--surface); border:1px solid var(--border); }
+  .menu-btn-sub{ opacity:0.72; }
+  .menu-btn:not(.secondary) .menu-btn-sub{ opacity:0.75; }
+  #menuView > .info-link{ color:var(--muted); font-size:calc(0.78rem * var(--ts-menu)); text-decoration:none; padding:6px 10px; }
+  #menuView > .info-link::after{ content:" ›"; }
+  .disclaimer{ opacity:0.5; }
+
+  /* 出題画面 */
+  .stats{ gap:0; color:var(--muted); margin-bottom:6px; }
+  .stats > span{ background:transparent; padding:0 8px; }
+  .stats > span + span{ border-left:1px solid var(--border); }
+  .stats b{ color:#fff; font-weight:600; font-variant-numeric:tabular-nums; }
+  .table-area{ background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:12px; }
+  .row-label{ font-size:calc(0.75rem * var(--ts-ui)); color:var(--muted); opacity:1; letter-spacing:0.04em; }
+  .card{ border:none; border-radius:12px; box-shadow:0 6px 16px rgba(0,0,0,0.28); color:#1f2a2e; }
+  .card.red{ color:#c8382f; }
+  .total-badge{ font-weight:600; }
+  .question-text{ font-size:calc(0.85rem * var(--ts-ui)); color:var(--muted); }
+  .choices{ gap:10px; }
+  button.choice{ min-height:52px; border-radius:14px; background:#f7f4ec; color:#123d2f; font-weight:700; font-size:calc(clamp(0.85rem,2.3vw,1rem) * var(--ts-ui)); box-shadow:0 2px 0 rgba(0,0,0,0.18); }
+  button.choice:disabled{ opacity:0.5; }
+
+  /* 結果・ハウスルールの小窓: スマホ縦向きでは画面の下からせり上がるシート（親指で「次の問題」を押しやすく） */
+  .modal-overlay{ background:rgba(0,0,0,0.5); }
+  .modal-box{ background:#0f4535; border:1px solid var(--border); border-radius:20px; }
+  .modal-explain{ background:var(--surface); border-radius:12px; }
+  .next-btn{ background:var(--accent); color:#123d2f; border-radius:14px; min-height:52px; font-weight:700; }
+  .modal-close-btn{ background:var(--surface-2); border-radius:14px; }
+  /* 説明が長くて小窓がスクロールしても「次の問題」「閉じる」は常に見えるように */
+  .modal-box .next-btn, .modal-box .modal-close-btn{ position:sticky; bottom:0; box-shadow:0 -8px 16px #0f4535, 0 40px 0 24px #0f4535; }
+  .modal-box .modal-close-btn{ background:#2a5a4c; }
+  @media (orientation:portrait) and (max-width:600px){
+    .modal-overlay{ align-items:flex-end; padding:0; }
+    .modal-box{ border-radius:22px 22px 0 0; border-bottom:none; max-height:85%; padding:10px 18px calc(env(safe-area-inset-bottom) + 18px); animation:sheet-up .22s ease-out; }
+    .modal-box::before{ content:""; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); margin:0 auto 12px; }
+    /* つまみは「下に引いて閉じられる」しるし。閉じてはいけない小窓（判断練習・入門の解説）は線だけ消し、余白は残す */
+    .modal-overlay:not(.swipe-close) .modal-box::before{ background:transparent; }
+  }
+  @keyframes sheet-up{ from{ transform:translateY(60px); } to{ transform:none; } }
+  @media (prefers-reduced-motion:reduce){ .modal-box{ animation:none; } }
+
+  /* 戦略表 */
+  .chart-result{ background:var(--surface); border-color:var(--border); border-radius:12px; }
+  .chart-title{ font-weight:700; }
+  .chart-wrap{ border-radius:12px; }
+  table.chart-table{ border-collapse:separate; border-spacing:2px; }
+  table.chart-table th, table.chart-table td{ border:none; border-radius:4px; }
+  table.chart-table th{ background:var(--surface-2); font-weight:600; }
+  .chart-legend .swatch{ border-radius:4px; }
+
+  /* 設定画面: 項目ごとにまとめたカード */
+  .settings-title{ color:var(--muted); font-size:calc(0.75rem * var(--ts-ui)); letter-spacing:0.06em; margin:10px 4px -2px; }
+  .rules-panel-page > #rulesBlock{ display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:4px 14px; }
+  .rules-panel-page > #rulesBlock .rule-row{ padding:10px 0; }
+  .rules-panel-page > #rulesBlock .rule-row + .rule-row{ border-top:1px solid var(--border); }
+  .rules-panel-page > #rulesBlock .rule-note{ border-top:1px solid var(--border); padding:10px 0; }
+  .toggle-group{ background:rgba(0,0,0,0.22); border-radius:10px; }
+  .toggle-btn{ border-radius:8px; padding:6px 10px; font-weight:600; color:var(--muted); }
+  .toggle-btn.active{ color:#123d2f; }
+  .deck-select{ background:rgba(0,0,0,0.22); border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
+  .menu-backup-btn{ padding:11px 6px; }
+  .menu-reset{ color:#ff9a94; opacity:0.9; text-decoration:none; padding:6px 10px; }
+
+  /* フッター: 1行にまとめて控えめに */
+  footer{ background:transparent; backdrop-filter:none; border-top:1px solid var(--border); padding-top:8px; column-gap:14px; }
+  footer a{ text-decoration:none; color:var(--muted); }
+  footer .footer-links, footer .footer-links a, .lang-picker, .lang-picker select{ font-size:calc(0.75rem * var(--ts-foot)); }
+  footer .footer-links a:not(:first-child){ border-left-color:var(--border); padding-left:12px; margin-left:12px; }
+  .lang-picker{ color:var(--muted); }
+  .lang-picker select{ background:var(--surface); border-color:var(--border); border-radius:8px; color:#fff; }
+
+  /* 小さい画面・横向き（上の調整より後に書いて優先させる） */
+  @media (orientation:portrait) and (max-height:720px){
+    .menu-icon{ width:auto; height:34px; border-radius:0; margin:2px 0 10px; }
+  }
+  @media (orientation:portrait) and (max-height:640px){
+    .menu-icon{ width:auto; height:24px; border-radius:0; margin:0 0 8px; }
+    .stat-card{ padding:8px 6px 6px; margin-bottom:10px; }
+    .stat-sub{ margin-top:6px; padding-top:6px; }
+    .menu-btn{ padding:11px 10px; }
+    button.choice{ min-height:46px; }
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    button.choice{ min-height:40px; padding:6px 4px; }
+    .stat-card{ padding:8px 6px 6px; }
+    .stat-sub{ margin-top:6px; padding-top:6px; }
+    #menuView .menu-btn{ padding:10px 6px; }
+  }
+
+  /* 横向きの出題画面: ディーラーと自分の手札をそれぞれ枠で囲んで分け、カードを大きく。
+     回答ボタンは右手の親指が届く右側に、小さめの2列でまとめる */
+  @media (orientation:landscape) and (max-height:520px){
+    #playView .stats{ margin-bottom:4px; }
+    .table-area{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(170px,30%);
+      grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);
+      grid-template-areas:"dealer player ." "dealer player question" "dealer player choices" "dealer player .";
+      align-items:stretch;
+      column-gap:10px;
+      padding:8px;
+      background:transparent;
+      border:none;
+    }
+    .table-area > .hand{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:8px 12px 10px; border-radius:16px; background:var(--surface); border:1px solid var(--border); min-height:0; }
+    .table-area > .hand-dealer{ grid-area:dealer; }
+    .table-area > .hand-player{ grid-area:player; background:transparent; border-color:transparent; }
+    .table-area .row-label{ font-size:calc(0.72rem * var(--ts-ui)); font-weight:600; margin:0; }
+    .table-area > .hand-player .row-label{ color:var(--accent); }
+    .table-area > .question-text{ grid-area:question; margin:0 0 6px; font-size:calc(0.75rem * var(--ts-ui)); }
+    .table-area > .choices{ grid-area:choices; gap:8px; margin:0; }
+    .table-area > .kbd-hint{ display:none; }
+    .cards-row{ flex-wrap:nowrap; gap:8px; }
+    .card{ width:auto; height:min(calc(var(--vh,1vh) * 36),150px,var(--card-h,150px)); aspect-ratio:68/98; padding:5px 7px; }
+    .card .rank-top, .card .rank-bottom{ font-size:min(clamp(1rem,calc(var(--vh,1vh) * 5.4),1.5rem),calc(var(--card-h,150px) * 0.2)); }
+    .card .suit-mid{ font-size:min(clamp(1.4rem,calc(var(--vh,1vh) * 9),2.4rem),calc(var(--card-h,150px) * 0.3)); }
+    button.choice{ min-height:38px; padding:4px; font-size:calc(0.78rem * var(--ts-ui)); border-radius:11px; }
+  }
+
+  /* メニューの歯車の文字（横向きのときだけ表示） */
+  .menu-gear .gear-label{ display:none; }
+  /* 横向きのメニュー: 左にアイコン・成績・「使い方」「設定」、右に縦向きと同じ並びのボタン */
+  @media (orientation:landscape) and (max-height:520px){
+    #menuView.active{
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);
+      grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto;
+      grid-template-areas:
+        ".     .     buttons"
+        "icon  icon  buttons"
+        "stats stats buttons"
+        "link  gear  buttons"
+        ".     .     buttons"
+        "disc  disc  disc";
+      column-gap:10px;
+      align-content:stretch;
+      align-items:center;
+    }
+    #menuView > .menu-icon{ grid-area:icon; justify-self:center; width:auto; height:min(calc(var(--vh,1vh) * 8),36px); border-radius:0; margin:0 0 8px; }
+    #menuView > .stat-card{ grid-area:stats; margin:0 0 6px; }
+    #menuView > .info-link, #menuView > .menu-gear{ align-self:start; display:inline-flex; align-items:center; justify-content:center; gap:5px; height:32px; padding:0 14px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:#fff; font-size:calc(0.78rem * var(--ts-menu)); font-weight:600; text-decoration:none; width:auto; margin:0; }
+    #menuView > .info-link{ grid-area:link; justify-self:end; }
+    #menuView > .info-link::after{ content:""; }
+    #menuView > .menu-gear{ grid-area:gear; justify-self:start; position:static; }
+    #menuView > .menu-gear .gear-label{ display:inline; font-size:calc(0.78rem * var(--ts-menu)); }
+    #menuView > .menu-buttons{ grid-area:buttons; align-self:center; grid-template-columns:1fr 1fr; gap:8px; margin:0; }
+    #menuView > .menu-buttons > #btnGoPlay{ grid-column:1 / -1; }
+    #menuView .menu-btn{ padding:10px 8px; }
+    #menuView > .disclaimer{ grid-area:disc; margin:6px 0 0; font-size:calc(0.6rem * var(--ts-menu)); }
+  }
+
+  /* ===== 実戦練習 ===== */
+  .card.back{ background:repeating-linear-gradient(45deg,#1f6d53 0 6px,#185a43 6px 12px); border:4px solid #f7f4ec; box-sizing:border-box; }
+  :is(#practiceView,#playView,#tutView) .cards-row{ flex-wrap:nowrap; gap:0; }
+  :is(#practiceView,#playView,#tutView) .cards-row .card + .card{ margin-left:-22px; }
+  :is(#practiceView,#playView,#tutView) .cards-row.tight .card + .card{ margin-left:-40px; }
+  /* 重ねたカードは後のカードが必ず手前に来るようにする（下のカードの逆さ文字が透けて見えないように） */
+  :is(#practiceView,#playView,#tutView) .cards-row .card{ position:relative; box-shadow:-2px 4px 12px rgba(0,0,0,0.3); }
+  .p-total{ color:#fff; font-weight:700; margin-left:4px; }
+  .phands{ display:flex; justify-content:center; gap:14px; }
+  .phand{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 6px 6px; border-radius:14px; border:1px solid transparent; transition:opacity .2s; }
+  .phands.split .phand{ opacity:0.6; }
+  .phands.split .phand.active{ opacity:1; border-color:rgba(255,255,255,0.7); background:rgba(255,255,255,0.06); }
+  .phands.split .phand[class*="res-"]{ opacity:1; }
+  .phands.split .card{ width:52px; height:76px; padding:3px 5px; }
+  .phands.split .card .rank-top, .phands.split .card .rank-bottom{ font-size:0.9rem; }
+  .phands.split .card .suit-mid{ font-size:1.3rem; }
+  .phands.split .cards-row .card + .card{ margin-left:-18px; }
+  .p-outcome{ font-size:calc(0.72rem * var(--ts-ui)); font-weight:700; padding:2px 10px; border-radius:999px; background:var(--surface-2); }
+  .phand.res-win .p-outcome, .phand.res-bj .p-outcome{ background:var(--correct); color:#08301c; }
+  .phand.res-lose .p-outcome, .phand.res-bust .p-outcome, .phand.res-surrender .p-outcome{ background:rgba(232,99,95,0.85); color:#fff; }
+  .p-status{ min-height:2.6em; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .p-status .p-head{ font-size:calc(1.05rem * var(--ts-ui)); font-weight:700; color:#fff; }
+  .p-status .p-head.good{ color:var(--correct); }
+  .p-status .p-sub{ font-size:calc(0.72rem * var(--ts-ui)); color:var(--muted); }
+  .p-status .p-miss{ color:#ff9a94; }
+  #pChoices .p-next{ grid-column:1 / -1; }
+  #pChoices button.choice:disabled{ opacity:0.35; }
+  @media (orientation:landscape) and (max-height:520px){
+    :is(#practiceView,#playView,#tutView) .hand-player{ overflow:hidden; }
+    .phands{ gap:8px; }
+    .phands.split .card{ width:auto; height:min(calc(var(--vh,1vh) * 26),96px,var(--card-h,96px)); aspect-ratio:68/98; }
+    .p-status{ min-height:0; }
+    .p-status .p-head{ font-size:calc(0.9rem * var(--ts-ui)); }
+    .p-status .p-sub{ font-size:calc(0.62rem * var(--ts-ui)); }
+    #pChoices .p-next{ min-height:44px; }
+  }
+
+  /* 実戦練習: 小さい画面・横向きの調整 */
+  @media (orientation:portrait) and (max-height:640px){
+    :is(#practiceView,#playView,#tutView) .table-area{ gap:2px; }
+    .p-status{ min-height:1.6em; }
+    :is(#practiceView,#playView,#tutView) .row-label{ margin-bottom:0; }
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    :is(#practiceView,#playView,#tutView) .hand-dealer{ overflow:hidden; }
+    :is(#practiceView,#playView,#tutView) .row-label{ white-space:nowrap; font-size:calc(0.68rem * var(--ts-ui)); }
+    :is(#practiceView,#playView,#tutView) .cards-row.c3 .card + .card{ margin-left:-40px; }
+    :is(#practiceView,#playView,#tutView) .cards-row.tight .card + .card{ margin-left:-52px; }
+  }
+  /* 横向きで幅が狭いとき（小さいスマホ・長い言語）: 小さいボタンの説明文を省いて高さを抑える */
+  @media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+    #menuView .menu-row .menu-btn-sub{ display:none; }
+  }
+
+  /* 横向きの出題画面・実戦練習: 縦向きと同じく全体を1つの枠で囲む（ディーラーと自分の枠分けはしない） */
+  @media (orientation:landscape) and (max-height:520px){
+    .table-area{ background:var(--surface); border:1px solid var(--border); padding:10px; }
+    .table-area > .hand, .table-area > .hand-player{ background:transparent; border:none; padding:4px 6px; }
+    .table-area > .hand-player .row-label{ color:var(--muted); }
+  }
+
+  /* サレンダーありで回答ボタンが5つのとき（縦向き）: 上の段に2つ、下の段に3つ並べて、2段に収める */
+  @media (orientation:portrait){
+    .choices.five{ grid-template-columns:repeat(6,1fr); }
+    .choices.five > button.choice{ grid-column:span 2; font-size:calc(clamp(0.74rem,3.4vw,0.95rem) * var(--ts-ui)); padding:6px 2px; }
+    /* よく使うヒット・スタンドは上の段に大きく、ダブルダウン・スプリット・サレンダーは下の段に3つ */
+    .choices.five > button.choice[data-action="hit"], .choices.five > button.choice[data-action="stand"],
+    .choices.five > button.choice[data-paction="hit"], .choices.five > button.choice[data-paction="stand"]{ grid-column:span 3; font-size:calc(clamp(0.85rem,2.3vw,1rem) * var(--ts-ui)); }
+  }
+
+  /* プルダウンを押したときの青い枠（ブラウザ標準のフォーカス表示）を出さない。
+     キーボードで操作できるパソコンでは、金色の控えめな枠で今の位置を示す */
+  select{ -webkit-tap-highlight-color:transparent; }
+  select:focus{ outline:none; }
+  @media (hover:hover) and (pointer:fine){ select:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; } }
+
+  /* 実戦練習: 間違えたときの短い表示と「理由」ボタン */
+  .p-status .p-miss-banner{ display:inline-flex; align-items:center; gap:8px; font-size:calc(0.9rem * var(--ts-ui)); font-weight:700; color:#ff9a94; }
+  .p-why{ white-space:nowrap; font:inherit; font-size:calc(0.72rem * var(--ts-ui)); font-weight:600; color:#ff9a94; background:transparent; border:1px solid rgba(255,154,148,0.5); border-radius:999px; padding:1px 9px; margin-left:4px; cursor:pointer; }
+  .p-why:active{ background:rgba(255,154,148,0.15); }
+
+  /* ボタンの塗りつぶしを控えめに: 白の塗りつぶしは「選択中」の表示（設定の選択肢・戦略表の見出し）だけに使い、
+     ほかのボタンは半透明の白を重ねたトーンでそろえる（暗い画面で眩しくならないように）。
+     いちばん使うボタン（判断練習・次の問題・次の勝負）は、少しだけ濃くして区別する */
+  .menu-btn:not(.secondary), .next-btn{ background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.26); box-shadow:none; }
+  .menu-btn:not(.secondary) .menu-btn-sub{ opacity:0.75; }
+  button.choice{ background:rgba(255,255,255,0.11); color:#fff; border:1px solid rgba(255,255,255,0.2); box-shadow:none; }
+  button.choice:active, .next-btn:active, .menu-btn:active{ background:rgba(255,255,255,0.22); }
+  /* 小窓の中の「次の問題」は、下の文字が透けないよう同じ見た目の不透明な色にする */
+  .modal-box .next-btn{ background:#30604f; border-color:rgba(255,255,255,0.26); }
+
+  /* 勝負の最後の「間違えた判断」: 1つずつ行を分けて表示 */
+  .p-miss-list{ list-style:none; margin:2px 0 0; padding:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .p-miss-list li{ font-size:calc(0.74rem * var(--ts-ui)); color:#ff9a94; line-height:1.4; }
+  .p-miss-list .p-miss-cards{ color:#fff; font-weight:600; }
+  @media (orientation:landscape) and (max-height:520px){ .p-miss-list li{ font-size:calc(0.64rem * var(--ts-ui)); } }
+
+  /* 小さい画面で一覧が長いときは、結果の欄の中だけスクロールさせ、ほかの部品に重ならないようにする */
+  .practice-table > *{ flex-shrink:0; }
+  .practice-table > .p-status{ flex-shrink:1; min-height:0; overflow-y:auto; justify-content:flex-start; }
+  .practice-table > .p-status > :first-child{ margin-top:auto; }
+  .practice-table > .p-status > :last-child{ margin-bottom:auto; }
+
+  .p-miss-item + .p-miss-item{ margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+  .p-miss-item-head{ font-weight:700; color:#ff9a94; margin-bottom:4px; }
+  .p-miss-item-head .p-miss-cards{ color:#fff; }
+  .p-why-all{ margin-left:8px; }
+
+  /* 勝負の最後の判断一覧: 正解は白、不正解は赤 */
+  .p-miss-list li.ok{ color:var(--muted); }
+  .p-miss-list li.ok .p-why{ color:#fff; border-color:rgba(255,255,255,0.35); }
+  .p-mark{ font-weight:700; margin-right:4px; }
+  .p-miss-list li.ok .p-mark, .p-miss-item.ok .p-mark{ color:var(--correct); }
+  .p-miss-item.ok .p-miss-item-head{ color:#fff; }
+
+  /* iPhone の Safari は、タップした部品自体の指定でダブルタップの拡大を判断するため、すべての部品に指定する */
+  *{ touch-action:manipulation; }
+
+  /* スクロールの端まで行ったとき、その動きを後ろの画面に伝えない（伸びる動きはその場所の中だけで起き、
+     後ろの画面のスクロールバーが一緒に出て2本にならないように） */
+  .view, .modal-overlay, .modal-box, .chart-result, .p-status, #chartContent, .chart-wrap{ overscroll-behavior:contain; }
+
+  /* スクロールした中身が上の行（メニュー・画面名）に重ならないようにする:
+     上の行の後ろは背景色で塗り、そのすぐ下で中身がだんだん消えていくようにする（戦略表の上部と同じ見え方） */
+  .play-header{ background:var(--bg); }
+  .play-header::after{ content:""; position:absolute; left:0; right:0; top:100%; height:14px; pointer-events:none;
+                       background:linear-gradient(180deg,var(--bg),rgba(10,61,46,0)); }
+  .chart-top .play-header::after{ display:none; }
+  .chart-top{ background:var(--bg); }
+  .chart-top::after{ content:""; position:absolute; left:0; right:0; top:100%; height:14px; pointer-events:none;
+                     background:linear-gradient(180deg,var(--bg),rgba(10,61,46,0)); }
+  /* 下のフッターの手前でも、中身がだんだん消えていくようにする */
+  .view{ -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent); padding-bottom:14px; }
+  @media (orientation:landscape) and (max-height:520px){
+    #chartView .play-header::after, #chartView .chart-top::after{ display:none; }
+    #menuView{ padding-bottom:0; -webkit-mask-image:none; mask-image:none; }   /* 横向きのメニューはスクロールしないので、下の余白と消える効果は付けない */
+  }
+
+  /* メニューのアイコンは背景を透明にした画像（icon-menu.png）を使い、画面の背景にそのままなじませる */
+  .menu-icon{ border-radius:0 !important; background:transparent; }
+
+  /* 小窓は「スクロールする説明の部分」と「動かないボタンの部分」に分ける。
+     一番下で引っ張ったときに伸びるのは説明の部分だけで、ボタンとスクロールバーは下に残る */
+  .modal-box, .rules-modal-box{ display:flex; flex-direction:column; overflow:hidden; }
+  .modal-box > *{ flex-shrink:0; }
+  .modal-box > .modal-explain, .modal-box > #rulesSheetBody{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .modal-box .next-btn, .modal-box .modal-close-btn{ position:static; box-shadow:none; margin-top:2px; }
+
+  /* 文字の大きさ: 文章の部分だけに --ts を掛ける（ボタン・カード・戦略表のマスは変えない）。
+     1画面に収める画面の部品（メニューの注意書き、実戦練習の結果の欄）は、はみ出さないよう対象外。詳しい振り返りは小窓で大きく表示される */
+  /* 場所ごとの上限: 設定の大きさ（--ts）に合わせて大きくし、それぞれの上限で止める（1画面に収めるため） */
+  :root{ --ts:1; --ts-ui:min(var(--ts),1.25); --ts-menu:min(var(--ts),1.2); --ts-head:min(var(--ts),1.15); --ts-tight:min(var(--ts),1.15); --ts-foot:min(var(--ts),1.1); }
+  /* 高さに余裕のない画面では上限を下げる */
+  @media (orientation:portrait) and (max-height:700px){ :root{ --ts-ui:min(var(--ts),1.15); --ts-menu:min(var(--ts),1.06); --ts-head:min(var(--ts),1.1); --ts-foot:min(var(--ts),1); } }
+  @media (orientation:portrait) and (max-height:640px){ :root{ --ts-menu:1; } }
+  @media (orientation:landscape) and (max-height:520px){ :root{ --ts-ui:min(var(--ts),1.05); --ts-menu:1; --ts-head:min(var(--ts),1.05); --ts-foot:1; } }
+  .modal-result{ font-size:calc(clamp(1rem,2.8vw,1.25rem) * var(--ts)); }
+  .modal-hand{ font-size:calc(clamp(0.78rem,2vw,0.88rem) * var(--ts)); }
+  .modal-explain{ font-size:calc(clamp(0.82rem,2.2vw,0.95rem) * var(--ts)); }
+  .modal-explain .rule-context{ font-size:calc(clamp(0.7rem,1.9vw,0.8rem) * var(--ts)); }
+  .rule-note, .rules-panel-page p.rule-note{ font-size:calc(clamp(0.6rem,1.5vw,0.7rem) * var(--ts)); }
+  .rule-label{ font-size:calc(clamp(0.7rem,1.8vw,0.82rem) * var(--ts)); }
+  .review-empty p{ font-size:calc(clamp(0.85rem,2.2vw,1rem) * var(--ts)); }
+  .chart-result{ font-size:calc(clamp(0.66rem,1.8vw,0.78rem) * var(--ts)); }
+  /* 設定画面の「表示」のカードと、文字の大きさの切り替え */
+  .settings-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:4px 14px; }
+  .settings-card .rule-row{ padding:10px 0; }
+  .settings-card .rule-note{ border-top:1px solid var(--border); padding:10px 0; margin:0; }
+  .ts-control{ display:inline-flex; align-items:center; gap:2px; background:rgba(0,0,0,0.22); border-radius:10px; padding:3px; }
+  .ts-step{ font:inherit; font-weight:700; font-size:calc(0.8rem * var(--ts-ui)); color:#fff; background:transparent; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; }
+  .ts-step span{ font-size:0.75em; margin-left:1px; }
+  .ts-step:active{ background:var(--surface-2); }
+  .ts-step:disabled{ opacity:0.35; cursor:default; }
+  .ts-value{ min-width:3.2em; text-align:center; font-size:calc(0.78rem * var(--ts-ui)); font-weight:600; font-variant-numeric:tabular-nums; }
+
+  /* 小さい画面（iPhone SE など）のメニューは、下の余白と消える効果を付けず、1画面に収める */
+  @media (orientation:portrait) and (max-height:640px){ #menuView{ padding-bottom:0; -webkit-mask-image:none; mask-image:none; } }
+
+  /* 横向きの回答ボタンは幅が狭く、文字を大きくすると2行に折り返して収まらなくなるため、大きさを変えない */
+  @media (orientation:landscape) and (max-height:520px){ .table-area > .choices > button.choice{ font-size:0.78rem; } }
+
+  /* 横向きは高さに余裕がないため、いちばん上のサイト名は大きさを変えない */
+  @media (orientation:landscape) and (max-height:520px){ h1{ font-size:0.78rem; } }
+
+  /* いちばん上のサイト名は、長い言語（スペイン語など）で2行にならないよう大きさを変えない */
+  h1{ font-size:clamp(0.85rem,2.2vw,1.15rem); }
+  @media (orientation:landscape) and (max-height:520px){ h1{ font-size:0.78rem; } }
+
+  /* メニューの注意書き（長い文）を1画面に収めるため、高さに余裕のない画面では余白を詰める */
+  @media (orientation:portrait) and (max-height:820px){
+    #menuView > .disclaimer{ margin:4px 0 0; line-height:1.45; }
+    #menuView > .info-link{ padding:2px 10px; }
+    .menu-buttons{ margin-bottom:6px; }
+  }
+  @media (orientation:portrait) and (max-height:640px){
+    .menu-icon{ width:auto; height:30px; margin:0 0 6px; }
+    .stat-card{ margin-bottom:8px; }
+    .menu-buttons{ margin-bottom:6px; }
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #menuView > .menu-icon{ width:auto; height:min(calc(var(--vh,1vh) * 7),26px); margin:0 0 6px; }
+    #menuView > .disclaimer{ margin:4px 0 0; line-height:1.4; }
+  }
+  .p-miss-item-hand{ font-size:0.85em; color:var(--muted); margin:-2px 0 6px; }
+
+  /* カウンティング練習 */
+  .cnt-btn{ padding:5px 12px; font-size:calc(clamp(0.65rem,1.7vw,0.78rem) * var(--ts-ui)); border:none; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; font-weight:600; font-family:inherit; }
+  .cnt-btn.active{ background:var(--accent); color:#123d2f; }
+  .cnt-q{ margin:0 0 12px; font-size:0.9em; color:var(--muted); }
+  .cnt-stepper{ display:flex; align-items:center; justify-content:center; gap:18px; margin:4px 0 6px; }
+  .cnt-step{ width:56px; height:56px; border-radius:50%; border:1px solid rgba(255,255,255,0.26); background:rgba(255,255,255,0.12); color:#fff; font-size:1.6rem; font-weight:700; cursor:pointer; font-family:inherit; }
+  .cnt-step:active{ background:rgba(255,255,255,0.22); }
+  .cnt-val{ min-width:3.2em; text-align:center; font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .modal-title.cnt-ok{ color:var(--correct); }
+  .modal-title.cnt-ng{ color:var(--wrong); }
+  #cntBody small{ opacity:0.7; margin-left:1px; }
+
+  /* ---------- 入門（はじめての方へ） ---------- */
+  .is-hidden{ display:none !important; }
+  #tutLink .tl-short{ display:none; }
+  #tutView{ align-items:stretch; }
+  .tut-prog{ display:flex; gap:5px; }
+  /* 入門の進み具合のバーは、画面の中央に置く（左右を同じ幅にして真ん中の列に置く。狭い画面では「メニュー」に重ならないよう右へずれる） */
+  #tutView > .play-header{ display:grid; grid-template-columns:1fr auto 1fr; }
+  #tutView > .play-header > .back-btn{ justify-self:start; }
+  .tut-prog i{ width:18px; height:5px; border-radius:3px; background:rgba(255,255,255,0.18); }
+  .tut-prog i.d{ background:var(--link); }
+  #tutView{ overflow:hidden; }
+  .tut-body{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:560px; margin:0 auto; padding:4px 2px 12px; box-sizing:border-box; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  /* 進むボタンは説明の長さに関係なく、いつも画面の下の同じ場所 */
+  .tut-foot{ flex-shrink:0; width:100%; max-width:560px; margin:0 auto; padding:8px 2px 2px; box-sizing:border-box; }
+  .tut-foot .next-btn{ width:100%; margin:0; }
+  .tut-guide{ display:block; color:var(--link); font-weight:600; font-size:calc(0.9rem * var(--ts)); text-decoration:none; padding:10px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--border); }
+  .guide-read{ display:inline-block; margin-top:8px; color:var(--link); font-weight:600; font-size:calc(0.85rem * var(--ts)); text-decoration:none; }
+  .tut-pop-never{ display:block; margin:8px auto 0; border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:calc(0.78rem * var(--ts-ui)); text-decoration:underline; cursor:pointer; padding:4px 8px; }
+  .tut-h{ font-size:calc(1.12rem * var(--ts-head)); margin:6px 0 0; line-height:1.4; }
+  .tut-lead{ color:var(--muted); font-size:calc(0.86rem * var(--ts)); line-height:1.6; margin:0; }
+  .tut-lesson{ display:flex; gap:12px; align-items:center; width:100%; text-align:left; padding:12px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--border); color:#fff; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .tut-lesson .n{ flex-shrink:0; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.26); }
+  .tut-lesson.done .n{ background:var(--correct); color:#0a3d2e; border-color:var(--correct); }
+  .tut-lesson.now{ border-color:rgba(143,214,180,0.7); background:rgba(143,214,180,0.12); }
+  .tut-lesson .tl-text{ min-width:0; }
+  .tut-lesson b{ display:block; font-size:calc(0.95rem * var(--ts-ui)); line-height:1.4; }
+  .tut-lesson small{ display:block; color:var(--muted); font-size:calc(0.76rem * var(--ts-ui)); line-height:1.4; }
+  .tut-lesson .st{ margin-left:auto; padding-left:6px; font-size:calc(0.72rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; }
+  .tut-card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; }
+  .tut-card p, .tut-card li, .tut-card dd{ font-size:calc(0.92rem * var(--ts)); line-height:1.7; }
+  .tut-card p{ margin:0 0 8px; }
+  .tut-card p:last-child{ margin-bottom:0; }
+  .tut-ol, .tut-ul{ margin:0 0 6px; padding-left:1.3em; }
+  .tut-ol li, .tut-ul li{ margin-bottom:6px; }
+  .tut-dl{ margin:0 0 8px; }
+  .tut-dl dt{ font-weight:700; margin-top:8px; font-size:calc(0.95rem * var(--ts)); }
+  .tut-dl dt:first-child{ margin-top:0; }
+  .tut-dl dd{ margin:2px 0 0; color:rgba(255,255,255,0.88); }
+  .tut-note{ color:var(--muted); }
+  .tut-vrow{ display:flex; align-items:center; gap:10px; margin:6px 0 12px; flex-wrap:wrap; }
+  .tut-eq{ font-weight:700; font-size:calc(0.98rem * var(--ts)); }
+  /* 説明ページの中の例のカードは小さく、重ねずに並べる（数字が隠れないように） */
+  #tutView .tut-card .cards-row{ display:flex; flex-wrap:nowrap; gap:5px; margin:0; }
+  #tutView .tut-card .cards-row .card{ width:48px; height:68px; padding:3px 5px; margin:0; aspect-ratio:auto; }
+  #tutView .tut-card .cards-row .card + .card{ margin-left:0; }
+  #tutView .tut-card .card .rank-top, #tutView .tut-card .card .rank-bottom{ font-size:0.88rem; }
+  #tutView .tut-card .card .suit-mid{ font-size:1.25rem; }
+  .tut-fb{ border-radius:14px; padding:12px 14px; }
+  .tut-fb.ok{ background:rgba(79,212,135,0.12); border:1px solid rgba(79,212,135,0.5); }
+  .tut-fb.ng{ background:rgba(232,99,95,0.1); border:1px solid rgba(232,99,95,0.5); }
+  .tut-fb b{ font-size:calc(1rem * var(--ts-ui)); }
+  .tut-fb.ok b{ color:var(--correct); }
+  .tut-fb.ng b{ color:#f08a86; }
+  .tut-fb p{ margin:6px 0 0; line-height:1.7; font-size:calc(0.9rem * var(--ts)); }
+  /* 手札の合計（設定でオンにしたとき） */
+  #playerTotal:not(:empty){ display:block; width:fit-content; margin:6px auto 0; padding:2px 12px; border-radius:999px; background:rgba(0,0,0,0.28); color:#fff; }
+  .p-sum{ font-weight:600; opacity:0.92; }
+  /* 高さの小さい縦画面: 入門の案内があるときはアイコンを出さず、メニューを1画面に収める */
+  /* 横向きのメニュー: 入門のリンクはアイコンの左に短い名前で置く */
+  @media (orientation:landscape) and (max-height:520px){
+    #menuView > #tutLink{ grid-area:icon; justify-self:start; align-self:start; }
+    #tutLink .tl-long{ display:none; }
+    #tutLink .tl-short{ display:inline; }
+    .tut-body, .tut-foot{ max-width:640px; }
+    .tut-foot{ padding-top:6px; }
+    .tut-foot .next-btn{ min-height:40px; padding-top:6px; padding-bottom:6px; }
+  }
+  /* 実戦練習: 結果の欄の場所取り（横向きだけ使う） */
+  .p-outcome.p-outcome-ph{ display:none; }
+  @media (orientation:landscape) and (max-height:520px){ .p-outcome.p-outcome-ph{ display:block; visibility:hidden; } }
+  /* 入門の問題: 判断練習と同じカードの枠・回答ボタン。回答ボタンはいつも画面の下の同じ場所 */
+  .tut-body.quiz{ max-width:none; flex:1; min-height:0; padding:0; gap:4px; }
+  .tut-qstats{ justify-content:center; }
+  /* 入門の問題（縦向き）: 問題文とボタンは下に固定し（問題ごとにボタンの位置を変えない）、残りの場所に手札を置く。
+     手札が2つなら上下に均等に（判断練習と同じような間隔）、1つなら真ん中に */
+  #tutView .table-area.tut-quiz{ justify-content:flex-start; }
+  #tutView .table-area.tut-quiz > .hand{ flex:1 1 auto; min-height:auto; display:flex; flex-direction:column; justify-content:center; }
+  #tutView .table-area.tut-quiz > .question-text{ flex:var(--tq-grow,0.5) 1 0; }
+  #tutView .table-area.tut-quiz > .hand:empty{ display:none; }
+  .tut-bigq{ font-weight:700; text-align:center; font-size:calc(1.05rem * var(--ts-ui)); line-height:1.6; padding:24px 8px; }
+  /* 答えの文字が1行でも2行でも、ボタンの高さ（=位置）を変えない */
+  #tutView .tut-quiz .choice{ min-height:calc(2 * 1.3em + 18px); line-height:1.3; padding-top:6px; padding-bottom:6px; }
+  @media (orientation:portrait) and (max-height:640px){
+    #tutView .table-area.tut-quiz{ padding:6px; gap:2px; }
+    #tutView .table-area.tut-quiz > .question-text{ margin-bottom:2px; }
+    #tutView .tut-quiz .choice{ min-height:calc(2 * 1.3em + 10px); padding-top:4px; padding-bottom:4px; }
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #tutView .table-area.tut-quiz{
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(230px,42%);
+      grid-template-rows:auto minmax(0,1fr) auto;
+      grid-template-areas:"dealer player question" "dealer player ." "dealer player choices";
+    }
+    #tutView .table-area.tut-quiz > .question-text{ margin:0; align-self:start; }
+    #tutView .table-area.tut-quiz > .hand:empty{ display:block; }
+    #tutView .tut-quiz .choice{ min-height:calc(2 * 1.3em + 10px); padding-top:4px; padding-bottom:4px; }
+    .tut-bigq{ padding:8px; }
+  }
+  /* はじめて開いた人への案内: メニューの下側に重ねる小さめのカード（画面全体は暗くしない） */
+  /* ポップアップの外のタップは、画面全体に敷いた受け皿が受け止めて閉じるだけ（下のボタンは反応しない） */
+  /* 下端はフッターのすぐ上（--foot-h は表示するときに JS で測る）。案内が出ていても「規約・プライバシー」などが見えて押せるように */
+  .tut-pop{ position:fixed; top:0; left:0; right:0; bottom:var(--foot-h,0px); z-index:60; display:none; align-items:flex-end; justify-content:center; padding:0 12px calc(env(safe-area-inset-bottom) + 12px); background:transparent; -webkit-tap-highlight-color:transparent; }
+  /* 自分で開いた復習のポップアップは、背景を少し暗くする（自動で出る入門の案内は暗くしない） */
+  #revPop.show{ background:rgba(0,0,0,0.45); }
+  .tut-pop.show{ display:flex; }
+  .tut-pop-box{ pointer-events:auto; width:100%; max-width:440px; max-height:100%; overflow-y:auto; box-sizing:border-box; background:#0f4535; border:1px solid rgba(143,214,180,0.55); border-radius:20px; padding:14px 16px; box-shadow:0 0 20px rgba(0,0,0,0.35); animation:sheet-up .22s ease-out; }
+  /* 影はカードの周りに均等に付ける（下にずらすと、フッターのあたりに暗い帯ができるため） */
+  .tut-pop-badge{ display:inline-block; font-size:calc(0.7rem * var(--ts-ui)); font-weight:700; background:var(--link); color:#0a3d2e; border-radius:999px; padding:2px 9px; }
+  .tut-pop-title{ font-weight:700; font-size:calc(1.05rem * var(--ts-ui)); margin:8px 0 4px; }
+  .tut-pop-text{ margin:0 0 12px; color:rgba(255,255,255,0.86); font-size:calc(0.86rem * var(--ts)); line-height:1.6; }
+  .tut-pop-btns{ display:flex; gap:10px; }
+  .tut-pop-close{ flex:0 0 auto; min-height:48px; padding:0 18px; border-radius:14px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:inherit; font-weight:600; font-size:calc(0.9rem * var(--ts-ui)); cursor:pointer; }
+  .tut-pop-start{ flex:1; margin:0; }
+  @media (orientation:landscape) and (max-height:520px){
+    .tut-pop{ justify-content:flex-end; padding:0 16px calc(env(safe-area-inset-bottom) + 10px); }
+    .tut-pop-box{ max-width:360px; padding:10px 14px; }
+    .tut-pop-text{ margin-bottom:8px; }
+    .tut-pop-close, .tut-pop-start{ min-height:40px; }
+  }
+  @media (prefers-reduced-motion:reduce){ .tut-pop-box{ animation:none; } }
+  /* 横画面: 「次へ」「閉じる」などのボタンは横に長くしすぎない（「メニュー」ボタンと同じ最大280px・中央） */
+  @media (orientation:landscape) and (max-height:520px){
+    /* 文字が長い言語では折り返さずに少しだけ広げる（高さと位置は変えない） */
+    .modal-box .next-btn, .modal-box .modal-close-btn, .tut-foot .next-btn{ display:block; width:fit-content; min-width:min(280px,100%); max-width:100%; white-space:nowrap; padding-left:20px; padding-right:20px; margin-left:auto; margin-right:auto; min-height:42px; padding-top:8px; padding-bottom:8px; }
+  }
+  /* 「解説を読む →」は解説の枠の外、ボタンのすぐ上（横画面で枠の中がスクロールしても隠れない） */
+  .modal-guide{ text-align:center; margin:2px 0 8px; }
+  .modal-guide:empty{ display:none; }
+  .modal-guide .guide-read{ margin-top:0; padding:4px 8px; }
+  /* ヘッダーの下で中身がだんだん消える帯は、中身を下にスクロールしたときだけ出す
+     （スクロールしていない画面で、すぐ下の成績の行などが薄く見えないように） */
+  .play-header::after, .chart-top::after{ opacity:0; transition:opacity .18s ease; }
+  .view.is-scrolled .play-header::after, .view.is-scrolled .chart-top::after{ opacity:1; }
+  @media (prefers-reduced-motion:reduce){ .play-header::after, .chart-top::after{ transition:none; } }
+  /* 復習を1周終えたあとの画面: 説明は真ん中、ボタンはほかの「次へ」と同じく下に（縦は幅いっぱい、横は最大280px） */
+  .review-empty{ justify-content:flex-start; padding:12px 2px 2px; gap:0; }
+  .review-empty-msg{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 12px; }
+  .review-empty-btns{ width:100%; flex-shrink:0; }
+  .review-empty-btns .next-btn{ width:100%; margin:0; }
+  .review-empty-menu{ display:block; width:100%; min-height:44px; margin:8px 0 0; border-radius:14px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:inherit; font-weight:600; font-size:calc(0.9rem * var(--ts-ui)); cursor:pointer; }
+  @media (orientation:landscape) and (max-height:520px){
+    .review-empty-btns .next-btn, .review-empty-menu{ width:fit-content; min-width:min(280px,100%); max-width:100%; white-space:nowrap; padding-left:20px; padding-right:20px; margin-left:auto; margin-right:auto; }
+    .review-empty-btns .next-btn{ min-height:42px; padding-top:8px; padding-bottom:8px; }
+    .review-empty-menu{ min-height:36px; margin-top:6px; }
+  }
+  /* 歯車: 白い線の絵（絵文字は端末によって色付きになるため） */
+  .gear-ico{ width:1.15em; height:1.15em; display:block; flex-shrink:0; }
+  .rules-chip .gear{ display:inline-flex; font-size:1em; }
+  .menu-gear .gear-ico{ width:1.2em; height:1.2em; }
+  /* カードが多くて枠に入りきらないときは、表示のたびに重なりを深くして収める（左端も切れないように） */
+  .cards-row.fit .card + .card{ margin-left:var(--ov) !important; }
+  /* とても低い横画面（Safari のアドレスバーが出ているときなど）: 一番上のサイト名を省いてカードの場所を広げる */
+  @media (orientation:landscape) and (max-height:300px){
+    h1{ display:none; }
+    .stats{ margin-bottom:2px; }
+    footer{ padding-top:4px; padding-bottom:calc(env(safe-area-inset-bottom) + 4px); }
+  }
+  /* 下のボタンの行: 左に小さい［メニュー］、右に大きい「次へ」系のボタン（入門のポップアップと同じ並び） */
+  .btn-row{ display:flex; gap:10px; width:100%; align-items:stretch; }
+  .btn-row > .next-btn{ flex:1 1 auto; width:auto; min-width:0; margin:0; }
+  .btn-menu{ flex:0 0 auto; min-height:48px; padding:0 16px; border-radius:14px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:inherit; font-weight:600; font-size:calc(0.9rem * var(--ts-ui)); cursor:pointer; white-space:nowrap; }
+  .btn-menu:active{ background:var(--surface-2); }
+  #pChoices .p-next-row{ grid-column:1 / -1; }
+  @media (orientation:landscape) and (max-height:520px){
+    .btn-row{ max-width:380px; margin-left:auto; margin-right:auto; }
+    .modal-box .btn-row > .next-btn, .tut-foot .btn-row > .next-btn, .review-empty-btns.btn-row > .next-btn{ width:auto; min-width:0; max-width:none; flex:1 1 auto; margin:0; min-height:42px; padding:8px 14px; white-space:nowrap; }
+    .btn-menu{ min-height:42px; padding:0 14px; }
+    #pChoices .p-next-row{ max-width:none; }
+    #pChoices .p-next-row > .next-btn{ white-space:normal; min-height:44px; }
+    #pChoices .p-next-row > .btn-menu{ padding:0 10px; min-height:44px; }
+  }
+  /* 問題画面の設定の小窓 */
+  .sheet-sec{ font-weight:700; color:var(--muted); font-size:calc(0.78rem * var(--ts-ui)); letter-spacing:0.04em; margin:10px 2px 4px; text-align:left; }
+  .sheet-sec:first-child{ margin-top:2px; }
+  #sheetDisp .settings-card, #sheetCnt .settings-card{ margin:0 0 6px; }
+  #sheetDisp .rule-note, #sheetCnt .rule-note{ display:none; }
+  .btn-row > .next-btn{ white-space:nowrap; overflow:hidden; }
+  #pChoices .p-next-row > .next-btn{ white-space:normal; }
+  /* 問題画面の設定の小窓でも、ハウスルールを設定画面と同じ枠・背景・区切り線で表示する（表示・カウンティングとそろえる） */
+  #sheetRules > #rulesBlock{ display:flex; flex-direction:column; gap:0; margin:0 0 6px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:4px 14px; text-align:left; }
+  #sheetRules > #rulesBlock .rule-row{ padding:10px 0; }
+  #sheetRules > #rulesBlock .rule-row + .rule-row{ border-top:1px solid var(--border); }
+  #sheetRules > #rulesBlock .rule-note{ border-top:1px solid var(--border); padding:10px 0; margin:0; }
+  /* ===== 文字のリンク・ボタンの見た目のルール =====
+     枠あり＝ボタン（矢印なし。左上の戻るボタンだけ「‹」）／緑＝押すと画面が移る／灰色＝画面は移らない
+     「›」＝先へ進む／「‹」＝戻る／下線＝文章の途中のリンク／画面の一番下の案内は灰色・矢印なし（例外） */
+  #menuView > .info-link{ color:var(--link); font-weight:600; }
+  .chart-guide-link{ color:var(--link); opacity:1; }
+  .tut-pop-never{ text-decoration:none; }
+  .menu-reset{ text-decoration:none; color:var(--muted); opacity:1; }
+  /* 横画面のメニューでも「使い方 ›」「入門 ›」は縦画面と同じ文字のリンク（枠付きの丸いボタンにしない） */
+  @media (orientation:landscape) and (max-height:520px){
+    #menuView > .info-link{ background:transparent !important; border:none !important; padding:0 4px !important; height:32px; color:var(--link) !important; font-weight:600; }
+    #menuView > .info-link::after{ content:" ›" !important; white-space:pre; }
+  }
+  /* ===== 押せる文字は緑・普通の太さ（太字にしない）。先へ進むものは後ろに ›、戻るものは前に ‹ ===== */
+  #menuView > .info-link{ font-weight:400 !important; font-size:calc(0.82rem * var(--ts-menu)); }
+  .chart-guide-link, .guide-read, .tut-guide{ font-weight:400 !important; }
+  .tut-pop-never, .menu-reset{ color:var(--link) !important; }
+  /* 入門のレッスン一覧: 1つの枠＋区切り線の行（攻略ガイドの目次と同じ行の形）。終えたレッスンは ✓ */
+  .tut-list{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:0 14px; }
+  .tut-list .tut-lesson{ background:transparent !important; border:none !important; border-radius:0 !important; border-bottom:1px solid var(--border) !important; padding:13px 0 !important; }
+  .tut-list .tut-lesson:last-child{ border-bottom:none !important; }
+  .tut-list .tut-lesson .n{ background:transparent !important; border:1px solid var(--border) !important; color:var(--muted) !important; width:calc(26px * var(--ts-ui)); height:calc(26px * var(--ts-ui)); font-size:calc(0.85rem * var(--ts-ui)); }
+  .tut-list .tut-lesson.done .n{ color:var(--correct) !important; border-color:var(--correct) !important; }
+  .tut-list .tut-lesson b{ color:var(--link); font-weight:600; }
+  .tut-list .tut-lesson .st{ color:var(--muted); }
+  .tut-list .tut-lesson .st::after{ content:"›"; color:var(--link); font-size:1.3em; line-height:1; margin-left:6px; vertical-align:-1px; }
+  /* 完了画面の「もっと詳しく」「攻略ガイドで学ぶ」: 枠をやめて文字のリンク（›） */
+  .tut-guide{ background:transparent !important; border:none !important; padding:4px 0 !important; color:var(--link) !important; }
+  .tut-guide::after{ content:" ›"; white-space:pre; }
+  /* ===== 判断練習・入門の問題画面: 同じ並べ方・同じ問題文 =====
+     縦: 手札の場所（上下に均等、1組なら真ん中）→ 問題文（2行分で固定）→ ボタン → 下の余白（背の高い画面ほど広い）
+     問題文は大きめの白・普通の太さ。文字サイズの設定を大きくしても 1.3rem（横は 1.05rem）まで */
+  :is(#playView, #tutView) .table-area > .question-text{ font-weight:400; color:#fff; opacity:1; font-size:min(calc(clamp(0.85rem,2.3vw,1rem) * var(--ts-ui)), 1.15rem); line-height:1.45; min-height:calc(2 * 1.45em); margin:4px 0 6px; flex:0 0 auto; display:flex; align-items:flex-end; justify-content:center; text-align:center; }
+  @media (orientation:landscape) and (max-height:520px){
+    :is(#playView, #tutView) .table-area > .question-text{ font-size:min(calc(0.78rem * var(--ts-ui)), 0.95rem); margin:0 0 6px; }
+    /* 入門も判断練習と同じく、問題文とボタンを上下の真ん中に（答えの文字が長いので右の列だけ少し広い） */
+    #tutView .table-area.tut-quiz{ grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr) !important; grid-template-areas:"dealer player ." "dealer player question" "dealer player choices" "dealer player ." !important; }
+    #tutView .table-area.tut-quiz > .question-text{ align-self:end; }
+  }
+  /* 太字は見出し・カード・戦略表のマス・成績の大きな数字・結果の1行・強調語だけ。ほかは普通の太さ */
+  h1, .back-btn, .rules-chip-text, .mode-badge, .stats b, .menu-btn, .menu-btn span, button.choice, .next-btn, .btn-menu, .modal-close-btn,
+  .toggle-btn, .cnt-btn, .ts-step, .ts-step span, .ts-value, .settings-title, .chart-table th, .tut-list .tut-lesson b, .tut-eq, .p-outcome,
+  .stat-sub b, .tut-pop-close, .tut-pop-start, .p-why, .p-miss-item-head, .p-miss-item-head *{ font-weight:400 !important; }
+  /* ボタンの文字はすべて同じ大きさ、結果の1行も同じ大きさ */
+  button.choice, .next-btn, .btn-menu, .modal-close-btn, .menu-btn > span:first-child, a.menu-btn > span:first-child{ font-size:calc(0.9rem * var(--ts-ui)) !important; }
+  .p-head{ font-size:calc(1rem * var(--ts-ui)) !important; }
+  /* 文字サイズの設定で大きくなるのは読む文章（解説・説明・問題文）だけ。ボタン・画面の上の行・見出しは固定の大きさ */
+  :root, :root *{ --ts-ui:1 !important; --ts-menu:1 !important; --ts-head:1 !important; --ts-tight:1 !important; --ts-foot:1 !important; --ts-chrome:1 !important; }
+  :is(#playView, #tutView) .table-area > .question-text{ font-size:min(calc(clamp(0.85rem,2.3vw,1rem) * var(--ts)), 1.2rem) !important; }
+  #playView .table-area > .question-text{ min-height:0; }   /* 判断練習の問題文はいつも1行 */
+  @media (orientation:portrait) and (max-height:700px){ :is(#playView, #tutView) .table-area > .question-text{ font-size:min(calc(clamp(0.85rem,2.3vw,1rem) * var(--ts)), 1rem) !important; } }
+  @media (orientation:landscape) and (max-height:520px){ :is(#playView, #tutView) .table-area > .question-text{ font-size:min(calc(0.78rem * var(--ts)), 0.9rem) !important; } }
+  /* 縦向きで枠に入りきらないときだけ、カードを小さくする（--card-h は表示のたびに計算） */
+  @media not ((orientation:landscape) and (max-height:520px)){
+    .table-area .hand[style*="--card-h"] .card{ height:var(--card-h) !important; width:auto !important; aspect-ratio:68/98; }
+  }
+  /* 設定を初期値に戻す（枠の外・中央）と、学習記録の枠（上に保存・移す、区切り線の下に削除） */
+  .settings-defaults{ text-align:center; margin:14px 0 4px; }
+  .settings-defaults .menu-reset{ font-size:calc(0.82rem * var(--ts-ui)); margin:0; }
+  .data-card .menu-backup-row{ margin:2px 0 12px; }
+  .data-card .data-del-row{ border-top:1px solid var(--border); }
+  .rule-label.danger{ color:#f08a86; cursor:pointer; }
+  /* ===== 文字の大きさ・色のルール =====
+     本文 0.85rem（白）／補足 0.75rem（灰色）／ボタン 0.9rem／見出し 1rem（白）／押せる文字は緑 */
+  /* B: 設定画面をほかの画面と同じ大きさに */
+  .rule-label, .data-card .rule-label{ font-size:0.85rem !important; }
+  .toggle-btn, .cnt-btn, .deck-select{ font-size:0.8rem !important; }
+  .rule-note, .rules-panel-page p.rule-note{ font-size:calc(0.75rem * var(--ts)) !important; }
+  /* C: 色 */
+  .chart-title{ color:#fff; }
+  .p-why{ color:var(--link) !important; border-color:var(--link) !important; }
+  .tut-lead{ color:#fff; }
+  .menu-btn-sub{ color:var(--muted) !important; opacity:1 !important; }
+  /* D: 文字のリンクは同じ大きさ、入門の見出しは記事の見出しと同じ大きさ */
+  #menuView > .info-link, .guide-read, .chart-guide-link, .tut-guide{ font-size:calc(0.85rem * var(--ts)) !important; }
+  .tut-h{ font-size:1rem !important; }
+  /* 設定の行: 項目名とスイッチが1行に入らず2行になっても、スイッチは右端にそろえる */
+  .rule-row > .toggle-group, .rule-row > .ts-control, .rule-row > .deck-select{ margin-left:auto; }
+  #rulesSheetBody .settings-defaults{ margin:12px 0 2px; }
+  .danger-btn{ color:#f08a86 !important; border-color:rgba(240,138,134,0.6) !important; width:calc(50% - 5px); display:block; margin:2px 0 12px; }
+  /* 戦略表の「解説を読む ›」は独立したリンクなので下線なし */
+  .chart-guide-link{ text-decoration:none !important; }
+  /* 実戦練習: 結果の1行は、判断練習の問題文と同じくボタンのすぐ上に */
+  .practice-table > .p-status > :last-child{ margin-bottom:0 !important; }
+  /* メニュー画面: 補足の小さい文字は 0.75rem（12px）にそろえる */
+  #menuView .stat > span, #menuView .stat-sub, #menuView .stat-sub b,
+  #menuView .menu-btn-sub, footer a{ font-size:0.75rem !important; }
+  @media not all and (orientation:portrait) and (max-height:700px){ #menuView > .disclaimer{ font-size:0.75rem !important; } }
+  /* 高さの低い縦画面（iPhone SE など）では、ボタンの説明は 11px、注意書きは元の大きさのままにして1画面に収める */
+  @media (orientation:portrait) and (max-height:700px){ #menuView .menu-btn-sub{ font-size:11px !important; } }
+  /* 画面上部（メニューへ戻る・ルール表示・画面名・統計の行）は 0.75rem（12px）にそろえる。
+     統計の行は区切り線をやめて間隔で区切る（折り返したときに行頭へ線が残らないように） */
+  .back-btn, .rules-chip-text, .mode-badge, .stats{ font-size:0.75rem !important; }
+  .stats{ column-gap:14px !important; row-gap:2px !important; }
+  .stats > span{ border:none !important; padding:0 !important; }
+  /* 基本戦略表: マス・見出し・色の説明・案内文は 0.75rem（12px）にそろえる。
+     幅340px以下（初代iPhone SE など）は見出しが折り返すため、表のマスだけ元の大きさのままにする */
+  .chart-legend span, .chart-legend .swatch, .chart-result .cr-hint{ font-size:0.75rem !important; }
+  .chart-result a{ text-decoration:none !important; }
+  /* 入門: 補足 0.75rem / 本文 0.85rem / ボタン・項目名 0.9rem / 見出し 1rem の4段階にそろえる（読む文章は文字サイズ設定に合わせて拡大） */
+  .tut-lesson small, .tut-lesson .st{ font-size:0.75rem !important; }
+  .tut-lesson b{ font-size:0.9rem !important; }
+  .tut-lead, .tut-card p, .tut-card li, .tut-card dd{ font-size:calc(0.85rem * var(--ts)) !important; }
+  .tut-dl dt, .tut-eq{ font-size:calc(0.9rem * var(--ts)) !important; }
+  /* 答えたあとの解説（判断練習・実戦練習と共通） */
+  .modal-hand{ font-size:calc(0.75rem * var(--ts)) !important; }
+  .modal-explain{ font-size:calc(0.85rem * var(--ts)) !important; }
+  /* 設定画面と練習中の設定シート: 項目名と同じ 0.85rem にそろえる（シートには設定画面の部品を移して表示する） */
+  :is(#rulesView, #rulesSheetBody) :is(.toggle-btn, .cnt-btn, .ts-step, .ts-value, .menu-reset){ font-size:0.85rem !important; }
+  :is(#rulesView, #rulesSheetBody) .ts-step span{ font-size:0.75rem !important; }
+  /* 学習記録のボタン（エクスポート・インポート・削除する）は、ほかの設定と同じく右に寄せ、文字は 0.85rem */
+  #rulesView .menu-backup-row{ justify-content:flex-end; }
+  #rulesView .menu-backup-row > .menu-backup-btn{ flex:0 0 auto; min-width:7.5em; padding:9px 16px; font-size:0.85rem !important; }
+  #rulesView #resetStatsBtn{ display:block; width:auto !important; min-width:7.5em; padding:9px 16px; margin-left:auto; font-size:0.85rem !important; }
+  /* 幅340px以下の設定シートは横幅が狭く、スペイン語の選択ボタンが折り返すため 12px にする */
+  @media (max-width:340px){ #rulesSheetBody .toggle-btn{ font-size:0.75rem !important; } }
+  .sheet-sec{ font-size:0.75rem !important; font-weight:400 !important; }
+  .modal-title{ font-size:1rem !important; }
+  /* 補足の小さい文字は 0.75rem（判定ルールの注記、実戦練習の結果の行） */
+  .modal-explain .rule-context{ font-size:calc(0.75rem * var(--ts)) !important; }
+  .p-sub, .p-why{ font-size:0.75rem !important; }
+  /* ポップアップ（入門の案内・復習なし）: 本文 0.85rem、タイトル 1rem */
+  .tut-pop-text{ font-size:calc(0.85rem * var(--ts)) !important; }
+  .tut-pop-title{ font-size:1rem !important; }
+  @media (min-width:341px){ #chartView table.chart-table th, #chartView table.chart-table td{ font-size:0.75rem !important; }
+    #chartView table.chart-table td.cross{ font-size:calc(0.75rem * 1.15) !important; } }
+  /* 縦画面: 余った高さは手札の上と間に回し、結果の行はボタンのすぐ上に置く */
+  @media (orientation:portrait){
+    .practice-table > .hand{ margin-top:auto; }
+    .practice-table > .p-status{ margin-top:auto; }
+  }
+  /* 設定の枠の中の線の決まり（バカラ版と同じ）: 説明文はすぐ上の項目の続きとして線を引かず、
+     説明文のあとに続く項目の上に線を引く。設定画面・練習中の小窓のハウスルールも同じ */
+  .settings-card .rule-note, .rules-panel-page > #rulesBlock .rule-note, #sheetRules > #rulesBlock .rule-note{ border-top:none !important; padding:0 0 10px !important; margin:0 !important; }
+  .settings-card .rule-note + .rule-row, #rulesBlock .rule-note + .rule-row{ border-top:1px solid var(--border); }
+  /* ハウスルール: 項目名とボタンを1行に並べ、意味は下の小さい説明で補う */
+  #rulesBlock .rule-row{ flex-wrap:nowrap !important; }
+  #rulesBlock .rule-row > .rule-label{ flex:1 1 auto; min-width:0; }
+  /* 設定の説明文の行の高さ（バカラ版と同じ 1.55。2行以上の日本語が詰まって見えないように） */
+  .rule-note, .rules-panel-page p.rule-note{ line-height:1.55 !important; }
+  /* フッター: 幅375px（iPhone SE）でも1行に収まるよう、項目の間隔を詰める（日本語だけ2行になっていた） */
+  footer{ column-gap:10px !important; }
+  footer .footer-links a:not(:first-child){ margin-left:8px !important; padding-left:8px !important; }
+  /* とても低い縦画面（高さ500px以下）では、一番上のサイト名を出さない（バカラ版と同じ） */
+  @media (orientation:portrait) and (max-height:500px){ body > h1{ display:none; } }
+  /* ヘッダー「ゲーム学習トレーナー / ブラックジャック」: 親ページ（全アプリ共通の入口）へのリンクは、ほかの文字のリンクと同じ普通の太さの緑・下線なし */
+  body > h1 .site-parent{ color:var(--link); font-weight:400; text-decoration:none; }
+  /* ヘッダーのサイト名: 左ぞろえで「ゲーム学習トレーナー / ブラックジャック / 今の画面」を1行に並べる（記事ページと同じ）。
+     どの画面でも「ゲーム学習トレーナー」が同じ場所に止まる。幅が足りないときは、先頭だけを「…」で縮める。
+     メニュー以外では「ブラックジャック」がメニューへ戻るリンク（緑）。今の画面の名前は上の行の右には出さない */
+  body > h1{ align-self:stretch; display:flex; white-space:nowrap; min-width:0; text-align:left; }
+  body > h1 > *{ flex-shrink:0; }
+  body > h1 > .site-parent{ flex-shrink:1; min-width:3em; overflow:hidden; text-overflow:ellipsis; }
+  body > h1 .sep{ white-space:pre; }
+  body > h1 .crumb-app{ color:var(--link); text-decoration:none; }
+  body > h1 .crumb-app[aria-current]{ color:inherit; pointer-events:none; }
+  .view > .play-header > .mode-badge, .chart-top .play-header > .mode-badge{ display:none !important; }
+  /* 伏せ札を表に返すとき：横に縮めて、表の絵に替えて広げる（バカラ版と同じ。0.15秒＋0.16秒） */
+  .card.turning{ transform:scaleX(0); transition:transform .14s ease-in; }
+  .card.turned{ animation:turnOpen .16s ease-out; }
+  @keyframes turnOpen{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+  /* 実戦練習で新しく配られたカード（ヒット・ダブルダウン・スプリット・ディーラーが引くカード。配り始めの4枚は下の dealt-fast）が、右上から薄く現れて0.4秒で定位置に止まる
+     （ディーラーが引く間隔 0.45秒の中で、なるべくゆっくり。次のカードが来る前に止まる） */
+  .card.dealt{ animation:dealIn .4s ease-out both; }
+  /* 配り始めの4枚は、あなた→ディーラー（表）→あなた→ディーラー（伏せ札）の順に 0.22秒おき、1枚 0.2秒で置く（バカラ版と同じ） */
+  .card.dealt.dealt-fast{ animation-duration:.2s; }
+  /* 設定「カードの動き」をオフにしたとき: 配る・めくる動きを止めて、すぐその場に出す（勝負の進む速さは変えない） */
+  .no-motion .card.dealt, .no-motion .card.turned{ animation:none; }
+  @keyframes dealIn{ from{ transform:translate(28px,-18px); opacity:0; } to{ transform:none; opacity:1; } }
+  /* 準備中の画面の文 */
+  .soon-text{ color:var(--muted); text-align:center; margin:32px 16px; font-size:calc(1rem * var(--ts)); line-height:1.7; }
+</style>
+</head>
+<body>
+
+<h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">ゲーム学習トレーナー</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">ポーカー</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
+
+<div class="storage-warning" id="storageWarning" data-i18n="storageWarning">この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。</div>
+
+<div class="view active" id="menuView">
+  <button class="menu-gear" id="btnGoRules" type="button" data-i18n-label="mRules" aria-label="設定" title="設定"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="gear-label" aria-hidden="true" data-i18n="mRules">設定</span></button>
+  <img class="menu-icon" src="./icon-menu.png?v=1" alt="アプリアイコン" data-i18n-alt="iconAlt">
+
+  <div class="stat-card">
+    <div class="stat-main">
+      <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
+      <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sRate">正答率</span></div>
+      <div class="stat"><b id="menuStatBest">0</b><span data-i18n="sBest">最高連続</span></div>
+    </div>
+    <div class="stat-sub">
+      <span><span data-i18n="sEarly">前の席</span> <b id="menuEarlyRate">-</b></span>
+      <span><span data-i18n="sLate">後ろの席</span> <b id="menuLateRate">-</b></span>
+      <span><span data-i18n="sBlind">ブラインド</span> <b id="menuBlindRate">-</b></span>
+    </div>
+  </div>
+
+  <div class="menu-buttons">
+    <button class="menu-btn" id="btnGoPlay" data-soon="mPlay">
+      <span data-i18n="mPlay">判断練習</span>
+      <span class="menu-btn-sub" data-i18n="mPlaySub">配られた2枚で、参加するかを答える</span>
+    </button>
+    <div class="menu-row">
+      <button class="menu-btn secondary" id="btnGoLive" data-soon="mLive">
+        <span data-i18n="mLive">実戦</span>
+        <span class="menu-btn-sub" data-i18n="mLiveSub">コンピューターと対戦</span>
+      </button>
+      <button class="menu-btn secondary" id="btnGoTut" data-soon="mTut">
+        <span data-i18n="mTut">入門</span>
+        <span class="menu-btn-sub" data-i18n="mTutSub">ルールと役を学ぶ</span>
+      </button>
+    </div>
+    <div class="menu-row">
+      <button class="menu-btn secondary" id="btnGoChart" data-soon="mChart">
+        <span data-i18n="mChart">ハンド表</span>
+        <span class="menu-btn-sub" data-i18n="mChartSub">席ごとに参加する手</span>
+      </button>
+      <button class="menu-btn secondary" id="btnGoGuide" data-soon="mGuide">
+        <span data-i18n="mGuide">攻略ガイド</span>
+        <span class="menu-btn-sub" data-i18n="mGuideSub">判断の理由を解説</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="disclaimer" data-i18n="disclaimer">当サイトは学習・娯楽目的の情報サイトです。実際の金銭を賭けるギャンブルを推奨するものではありません。紹介する戦略は勝利を保証するものではなく、当サイトの情報を利用した結果について一切の責任を負いません。</p>
+
+</div>
+
+<!-- まだ作っていない画面（順番に作る。できたら、その画面に置きかえる） -->
+<div class="view" id="soonView">
+  <div class="play-header">
+    <button class="back-btn" id="backFromSoon" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" id="soonBadge"></span>
+  </div>
+  <p class="soon-text" data-i18n="soon">この画面は準備中です。順番に作っています。</p>
+</div>
+
+<div class="view" id="rulesView">
+  <div class="play-header">
+    <button class="back-btn" id="backFromRules" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" data-i18n="mRules">設定</span>
+  </div>
+  <div class="rules-panel-page">
+    <div class="settings-title" data-i18n="dispTitle">表示</div>
+    <div class="settings-card" id="dispCard">
+      <div class="rule-row">
+        <span class="rule-label" data-i18n="tsLabel">文字の大きさ</span>
+        <div class="ts-control" role="group" data-i18n-label="tsLabel" aria-label="文字の大きさ">
+          <button type="button" class="ts-step" data-ts="-1" data-i18n-label="tsSmall" aria-label="文字を小さく">A<span aria-hidden="true">−</span></button>
+          <span class="ts-value" id="tsValue">100%</span>
+          <button type="button" class="ts-step" data-ts="1" data-i18n-label="tsLarge" aria-label="文字を大きく">A<span aria-hidden="true">+</span></button>
+        </div>
+      </div>
+      <p class="rule-note" data-i18n="tsNote">解説・説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。攻略ガイドなどの解説ページにも同じ大きさが使われます。</p>
+    </div>
+
+    <div class="settings-defaults" id="defaultsRow"><span class="menu-reset" id="resetSettingsBtn" role="button" tabindex="0">設定を初期値に戻す</span></div>
+
+    <div class="settings-title" data-i18n="dataTitle">学習記録</div>
+    <div class="settings-card data-card">
+      <div class="rule-row"><span class="rule-label" id="dataMoveLabel">別の端末に移す</span></div>
+      <p class="rule-note" data-i18n="dataNote">成績は、この端末のブラウザに保存されています。機種変更などで別の端末に移すときは、エクスポートしたファイルを新しい端末でインポートしてください。</p>
+      <div class="menu-backup-row">
+        <button class="menu-btn secondary menu-backup-btn" id="exportProgressBtn" data-i18n="export">エクスポート</button>
+        <button class="menu-btn secondary menu-backup-btn" id="importProgressBtn" data-i18n="import">インポート</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;">
+      </div>
+      <div class="rule-row data-del-row"><span class="rule-label" data-i18n="reset">学習記録を削除</span></div>
+      <p class="rule-note" id="resetNote"></p>
+      <button type="button" class="menu-btn secondary menu-backup-btn danger-btn" id="resetStatsBtn">削除する</button>
+    </div>
+  </div>
+</div>
+
+  <footer>
+    <p class="footer-links">
+      <a href="https://happytaro0103.github.io/terms.html" data-i18n="fPrivacy" data-site-page="terms.html">規約・プライバシー</a>
+      <a href="https://happytaro0103.github.io/contact.html" data-i18n="fContact" data-site-page="contact.html">お問い合わせ</a>
+    </p>
+    <label class="lang-picker" title="Language">
+      <svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <select id="langSelect" aria-label="Language / 言語">
+        <option value="ja" lang="ja">日本語</option>
+        <option value="en" lang="en">English</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+        <option value="ko" lang="ko">한국어</option>
+        <option value="es" lang="es">Español</option>
+      </select>
+    </label>
+  </footer>
+
+<script>
+// ---------- 言語（6言語。ブラックジャック版・バカラ版と同じ仕組み。言語と文字の大きさの設定は全アプリ共通） ----------
+const LANG_KEY = 'bjLang';
+const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es'];
+const LANG_DIR = { 'ja': './', 'en': './en/', 'zh-Hans': './zh-hans/', 'zh-Hant': './zh-hant/', 'ko': './ko/', 'es': './es/' };
+function langFromNavigator(){
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'ja').toLowerCase();
+  if(nav.indexOf('ja') === 0) return 'ja';
+  if(nav.indexOf('es') === 0) return 'es';
+  if(nav.indexOf('zh') === 0) return /hant|tw|hk|mo/.test(nav) ? 'zh-Hant' : 'zh-Hans';
+  if(nav.indexOf('ko') === 0) return 'ko';
+  return 'en';
+}
+function detectLang(){
+  const param = new URLSearchParams(location.search).get('lang');
+  if(LANGS.includes(param)){
+    try{ localStorage.setItem(LANG_KEY, param); }catch(e){}
+    return param;
+  }
+  try{ const saved = localStorage.getItem(LANG_KEY); if(LANGS.includes(saved)) return saved; }catch(e){}
+  // 検索ロボットには元の日本語ページを見せる（他の言語は ?lang=… で提供）
+  if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent)) return 'ja';
+  return langFromNavigator();
+}
+let LANG = detectLang();
+// L(日本語, English, Español, 繁體中文, 한국어)。簡体字中国語は繁體中文を変換して使う（tools/t2s.py と同じ対応表）
+const T2S_PAIRS = '丟丢並并來来個个們们側侧備备傳传僅仅價价優优儲储內内兩两刪删則则動动務务勝胜勢势勵励區区參参啟启單单嗎吗國国圍围圖图報报場场塗涂增增夠够夥伙娛娱學学實实寫写將将對对屆届帳帐帶带幾几廠厂廣广張张強强後后從从復复徵征惱恼態态憑凭憶忆應应戰战戲戏擁拥擇择據据擬拟擴扩換换損损撲扑掛挂敗败數数斷断於于時时書书會会極极樂乐標标樣样機机檔档檢检欄栏權权歐欧歡欢決决沒没況况準准濟济瀏浏為为無无營营狀状獲获現现產产畫画異异當当發发盡尽盤盘確确碼码種种稱称積积竅窍範范簡简籌筹紀纪約约純纯細细終终組组結结絕绝絡络給给統统經经網网緒绪線线編编練练縮缩績绩繫系繼继續续聯联聽听腦脑與与處处號号補补裝装裡里複复見见規规視视親亲覺觉覽览計计訊讯訓训記记訝讶訣诀訪访設设許许詢询話话該该詳详認认語语誤误說说調调請请論论謹谨證证識识議议護护讀读變变讓让負负責责買买費费資资賓宾賠赔賭赌贏赢車车軟软較较載载輪轮輸输這这連连進进遊游運运過过違违適适選选遺遗還还郵邮錄录錢钱錯错鍵键長长門门閉闭開开間间閱阅關关際际隨随險险隱隐雖虽離离難难電电響响頁页項项順顺領领題题類类顧顾顯显風风驚惊體体麼么點点鈕钮莊庄歷历殘残覆覆嚴严屬属醫医齊齐億亿氣气飛飞減减習习針针階阶佈布別别匯汇問问暫暂棄弃煩烦猶犹維维靜静餘余頭头總总傑杰卻却東东滲渗爾尔礎础虧亏蹤踪觀观遠远銷销額额馬马剛刚義义佔占試试課课邁迈鐘钟雙双觸触銜衔紹绍預预條条製制';
+const T2S = {}; for(let i = 0; i < T2S_PAIRS.length; i += 2) T2S[T2S_PAIRS[i]] = T2S_PAIRS[i + 1];
+const T2S_PHRASES = [["隐私权政策", "隐私政策"], ["档案", "文件"], ["资料", "数据"], ["软体", "软件"], ["照著", "照着"], ["看著", "看着"], ["支援", "支持"], ["设定", "设置"], ["连结", "链接"], ["储存", "保存"], ["汇出", "导出"], ["汇入", "导入"], ["讯息", "信息"], ["资讯", "信息"], ["使用者", "用户"], ["藉此", "借此"]];
+function toHans(t){
+  if(typeof t !== 'string') return t;
+  let r = ''; for(const ch of t) r += T2S[ch] || ch;
+  T2S_PHRASES.forEach(([a, b]) => { r = r.split(a).join(b); });
+  return r;
+}
+function L(ja, en, es, zh, ko){
+  if(LANG === 'ja') return ja;
+  if(LANG === 'es') return es !== undefined ? es : en;
+  if(LANG === 'zh-Hant') return zh !== undefined ? zh : en;
+  if(LANG === 'zh-Hans') return zh !== undefined ? toHans(zh) : en;
+  if(LANG === 'ko') return ko !== undefined ? ko : en;
+  return en;
+}
+const I18N = {
+ "en": {
+  "siteParent": "Game Learning Trainer",
+  "storageWarning": "Saving is disabled on this device (private browsing, etc.). Your progress will not be recorded.",
+  "iconAlt": "App icon",
+  "sTotal": "Played",
+  "sRate": "Accuracy",
+  "sBest": "Best streak",
+  "sStreak": "Streak",
+  "menu": "Menu",
+  "mRules": "Settings",
+  "dispTitle": "Display",
+  "tsLabel": "Text size",
+  "tsNote": "Explanations, descriptions and questions use the size you choose (buttons and headings stay the same). The guide pages use the same size.",
+  "tsSmall": "Smaller text",
+  "tsLarge": "Larger text",
+  "dataTitle": "Learning records",
+  "dataNote": "Your stats are saved in this device's browser. To move them to another device, export a file here and import it on the new device.",
+  "export": "Export",
+  "import": "Import",
+  "reset": "Delete learning records",
+  "fPrivacy": "Terms & Privacy",
+  "fContact": "Contact",
+  "close": "Close",
+  "mGuide": "Strategy guide",
+  "disclaimer": "This site is for learning and entertainment only. It does not encourage gambling with real money. The strategies here do not guarantee winning, and we accept no responsibility for any results of using the information on this site.",
+  "h1": "Poker",
+  "sEarly": "Early",
+  "sLate": "Late",
+  "sBlind": "Blinds",
+  "mPlay": "Decision drill",
+  "mPlaySub": "Decide whether to play your two cards",
+  "mLive": "Live play",
+  "mLiveSub": "Play against the computer",
+  "mTut": "Basics",
+  "mTutSub": "Learn the rules and hands",
+  "mChart": "Hand chart",
+  "mChartSub": "Hands to play by seat",
+  "mGuideSub": "Why each play is right",
+  "soon": "This screen is coming soon. We are building it step by step."
+ },
+ "es": {
+  "siteParent": "Game Learning Trainer",
+  "storageWarning": "El guardado está desactivado en este dispositivo (navegación privada, etc.). Tu progreso no se registrará.",
+  "iconAlt": "Icono de la app",
+  "sTotal": "Jugadas",
+  "sRate": "Aciertos",
+  "sBest": "Mejor racha",
+  "sStreak": "Racha",
+  "menu": "Menú",
+  "mRules": "Ajustes",
+  "dispTitle": "Pantalla",
+  "tsLabel": "Tamaño del texto",
+  "tsNote": "Las explicaciones, descripciones y preguntas usan el tamaño que elijas (los botones y títulos no cambian). Las páginas de la guía usan el mismo tamaño.",
+  "tsSmall": "Texto más pequeño",
+  "tsLarge": "Texto más grande",
+  "dataTitle": "Registro de aprendizaje",
+  "dataNote": "Tus estadísticas se guardan en el navegador de este dispositivo. Para pasarlas a otro dispositivo, exporta un archivo aquí e impórtalo en el nuevo.",
+  "export": "Exportar",
+  "import": "Importar",
+  "reset": "Borrar el registro de aprendizaje",
+  "fPrivacy": "Términos y privacidad",
+  "fContact": "Contacto",
+  "close": "Cerrar",
+  "mGuide": "Guía de estrategia",
+  "disclaimer": "Este sitio es solo para aprendizaje y entretenimiento. No fomenta las apuestas con dinero real. Las estrategias de este sitio no garantizan ganar y no nos hacemos responsables de ningún resultado derivado del uso de la información de este sitio.",
+  "h1": "Póker",
+  "sEarly": "Primeras",
+  "sLate": "Últimas",
+  "sBlind": "Ciegas",
+  "mPlay": "Práctica de jugadas",
+  "mPlaySub": "Decide si juegas tus dos cartas",
+  "mLive": "Partida",
+  "mLiveSub": "Juega contra la computadora",
+  "mTut": "Inicio",
+  "mTutSub": "Aprende las reglas y las manos",
+  "mChart": "Tabla de manos",
+  "mChartSub": "Manos para jugar según el asiento",
+  "mGuideSub": "Por qué es la jugada correcta",
+  "soon": "Esta pantalla estará disponible pronto. La estamos creando paso a paso."
+ },
+ "zh-Hant": {
+  "siteParent": "Game Learning Trainer",
+  "storageWarning": "此裝置無法儲存資料（例如正在使用私密瀏覽）。你的進度不會被記錄。",
+  "iconAlt": "應用程式圖示",
+  "sTotal": "題數",
+  "sRate": "正確率",
+  "sBest": "最高連續",
+  "sStreak": "連續答對",
+  "menu": "選單",
+  "mRules": "設定",
+  "dispTitle": "顯示",
+  "tsLabel": "文字大小",
+  "tsNote": "說明、解說與題目等文字會使用所選大小（按鈕與標題大小不變）。策略指南等頁面也會使用相同大小。",
+  "tsSmall": "縮小文字",
+  "tsLarge": "放大文字",
+  "dataTitle": "學習紀錄",
+  "dataNote": "成績儲存在此裝置的瀏覽器中。要搬到其他裝置時，請在這裡匯出檔案，再到新裝置匯入。",
+  "export": "匯出",
+  "import": "匯入",
+  "reset": "刪除學習紀錄",
+  "fPrivacy": "條款與隱私",
+  "fContact": "聯絡我們",
+  "close": "關閉",
+  "mGuide": "策略指南",
+  "disclaimer": "本網站僅供學習與娛樂之用，並不鼓勵以真錢賭博。本網站介紹的策略並不保證獲勝，對於使用本網站資訊所產生的任何結果，本網站概不負責。",
+  "h1": "撲克",
+  "sEarly": "前位",
+  "sLate": "後位",
+  "sBlind": "盲注",
+  "mPlay": "判斷練習",
+  "mPlaySub": "用發到的兩張牌決定是否參與",
+  "mLive": "實戰",
+  "mLiveSub": "與電腦對戰",
+  "mTut": "入門",
+  "mTutSub": "學習規則與牌型",
+  "mChart": "起手牌表",
+  "mChartSub": "各位置可參與的手牌",
+  "mGuideSub": "解說判斷的理由",
+  "soon": "這個畫面正在準備中，我們正依序製作。"
+ },
+ "ko": {
+  "siteParent": "Game Learning Trainer",
+  "storageWarning": "이 기기에서는 저장이 꺼져 있습니다(시크릿 모드 등). 진행 상황이 기록되지 않습니다.",
+  "iconAlt": "앱 아이콘",
+  "sTotal": "출제 수",
+  "sRate": "정답률",
+  "sBest": "최고 연속",
+  "sStreak": "연속 정답",
+  "menu": "메뉴",
+  "mRules": "설정",
+  "dispTitle": "표시",
+  "tsLabel": "글자 크기",
+  "tsNote": "해설·설명·문제 등의 문장이 선택한 크기로 표시됩니다(버튼과 제목의 크기는 바뀌지 않습니다). 공략 가이드 등의 해설 페이지에도 같은 크기가 적용됩니다.",
+  "tsSmall": "글자 작게",
+  "tsLarge": "글자 크게",
+  "dataTitle": "학습 기록",
+  "dataNote": "성적은 이 기기의 브라우저에 저장됩니다. 다른 기기로 옮길 때는 여기서 파일을 내보낸 뒤 새 기기에서 가져오세요.",
+  "export": "내보내기",
+  "import": "가져오기",
+  "reset": "학습 기록 삭제",
+  "fPrivacy": "약관·개인정보",
+  "fContact": "문의",
+  "close": "닫기",
+  "mGuide": "공략 가이드",
+  "disclaimer": "이 사이트는 학습·오락 목적의 정보 사이트입니다. 실제 돈을 거는 도박을 권장하지 않습니다. 이 사이트의 전략은 승리를 보장하지 않으며, 이 사이트의 정보를 이용한 결과에 대해 일절 책임지지 않습니다.",
+  "h1": "포커",
+  "sEarly": "앞자리",
+  "sLate": "뒷자리",
+  "sBlind": "블라인드",
+  "mPlay": "판단 연습",
+  "mPlaySub": "받은 두 장으로 참여할지 판단",
+  "mLive": "실전",
+  "mLiveSub": "컴퓨터와 대전",
+  "mTut": "입문",
+  "mTutSub": "규칙과 족보 배우기",
+  "mChart": "핸드 표",
+  "mChartSub": "자리별로 참여할 핸드",
+  "mGuideSub": "판단의 이유를 해설",
+  "soon": "이 화면은 준비 중입니다. 순서대로 만들고 있습니다."
+ }
+};
+I18N['zh-Hans'] = {}; Object.keys(I18N['zh-Hant']).forEach(k => { I18N['zh-Hans'][k] = toHans(I18N['zh-Hant'][k]); });
+const META_JA = { title: document.title, desc: (document.querySelector('meta[name="description"]')||{}).content };
+const META = {
+ "en": {
+  "title": "Poker (Texas Hold'em) Practice: Free Decision Drill & Hand Chart",
+  "desc": "A free trainer for practicing Texas Hold'em poker decisions: a drill on whether to play your two cards, a hand chart by seat, and live play against the computer."
+ },
+ "es": {
+  "title": "Práctica de póker (Texas Hold'em): gratis, jugadas y tabla de manos",
+  "desc": "Un entrenador gratuito para practicar las decisiones del póker Texas Hold'em: práctica de si jugar tus dos cartas, tabla de manos por asiento y partidas contra la computadora."
+ },
+ "zh-Hant": {
+  "title": "撲克（德州撲克）練習｜免費・判斷練習・起手牌表",
+  "desc": "免費練習德州撲克判斷的訓練器：用發到的兩張牌決定是否參與的判斷練習、各位置的起手牌表，以及與電腦對戰的實戰。"
+ },
+ "ko": {
+  "title": "포커(텍사스 홀덤) 연습 | 무료·판단 연습·핸드 표",
+  "desc": "텍사스 홀덤 포커의 판단을 무료로 연습하는 트레이너. 받은 두 장으로 참여할지 판단하는 연습, 자리별 핸드 표, 컴퓨터와의 실전을 제공합니다."
+ }
+};
+META['zh-Hans'] = { title: toHans(META['zh-Hant'].title), desc: toHans(META['zh-Hant'].desc) };
+function applyStaticI18n(){
+  document.documentElement.lang = LANG;
+  const dict = I18N[LANG];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    if(el.dataset.ja === undefined) el.dataset.ja = el.innerHTML;
+    const t = dict && dict[el.dataset.i18n];
+    el.innerHTML = t !== undefined ? t : el.dataset.ja;
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+    if(el.dataset.jaAlt === undefined) el.dataset.jaAlt = el.alt;
+    el.alt = (dict && dict[el.dataset.i18nAlt]) || el.dataset.jaAlt;
+  });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => {
+    if(el.dataset.jaLabel === undefined) el.dataset.jaLabel = el.getAttribute('aria-label');
+    const t = (dict && dict[el.dataset.i18nLabel]) || el.dataset.jaLabel;
+    el.setAttribute('aria-label', t); el.title = t;
+  });
+  document.querySelectorAll('[data-page]').forEach(el => {
+    el.setAttribute('href', LANG_DIR[LANG] + el.dataset.page);
+  });
+  // 規約・お問い合わせは、親ページ（ゲーム学習トレーナー）の全アプリ共通のページ
+  document.querySelectorAll('[data-site-page]').forEach(el => {
+    el.setAttribute('href', 'https://happytaro0103.github.io/' + LANG_DIR[LANG].replace('./', '') + el.dataset.sitePage);
+  });
+  const m = META[LANG] || META_JA;
+  document.title = m.title;
+  const d = document.querySelector('meta[name="description"]'); if(d) d.content = m.desc;
+  const canon = document.querySelector('link[rel="canonical"]');
+  const byParam = new URLSearchParams(location.search).get('lang') === LANG;
+  if(canon) canon.href = 'https://happytaro0103.github.io/poker/' + (LANG !== 'ja' && byParam ? '?lang=' + LANG : '');
+  const sel = document.getElementById('langSelect');
+  if(sel) sel.value = LANG;
+}
+applyStaticI18n();
+function setText(id, v){ const el = document.getElementById(id); if(el) el.textContent = v; }
+
+// ---------- 保存（この端末のブラウザ） ----------
+function isLocalStorageAvailable(){
+  try{ localStorage.setItem('__pk_test__', '1'); localStorage.removeItem('__pk_test__'); return true; }catch(e){ return false; }
+}
+const storageOK = isLocalStorageAvailable();
+if(!storageOK) document.getElementById('storageWarning').classList.add('show');
+const STORAGE_KEY = 'pkTrainerState_v1';
+function loadState(){
+  if(!storageOK) return null;
+  try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+const savedState = loadState() || {};
+const num = (v) => typeof v === 'number' && isFinite(v) ? v : 0;
+let statTotal = num(savedState.statTotal), statCorrect = num(savedState.statCorrect);
+let currentStreak = num(savedState.currentStreak), bestStreak = num(savedState.bestStreak);
+// 席の分け方: 前の席（UTG・HJ）、後ろの席（CO・BTN）、ブラインド（SB）
+let groupStats = { early:{total:0,correct:0}, late:{total:0,correct:0}, blind:{total:0,correct:0} };
+if(savedState.groupStats) Object.keys(groupStats).forEach(k => { const g = savedState.groupStats[k]; if(g) groupStats[k] = { total:num(g.total), correct:num(g.correct) }; });
+function buildStateObject(){
+  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats };
+}
+function saveState(){
+  if(!storageOK) return;
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(buildStateObject())); }catch(e){}
+}
+
+// ---------- 学習記録の書き出し・読み込み ----------
+function exportProgress(){
+  try{
+    // app：どのアプリのファイルかの印（ブラックジャック版・バカラ版のファイルを取り違えて読み込まないため）
+    const data = JSON.stringify(Object.assign({ app:'poker', v:1 }, buildStateObject()), null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'poker-progress-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }catch(e){
+    alert(L('エクスポートに失敗しました: ', 'Export failed: ', 'Error al exportar: ', '匯出失敗：', '내보내기에 실패했습니다: ') + e.message);
+  }
+}
+function importProgress(file){
+  const reader = new FileReader();
+  reader.onload = function(e){
+    let data = null;
+    try{ data = JSON.parse(e.target.result); }catch(err){}
+    // 別のアプリのファイルや、学習記録でないファイルは断る。印が 'poker' のファイルだけを読み込む
+    if(!(data && typeof data === 'object' && data.app === 'poker')){
+      alert(L('このファイルは読み込めませんでした。このアプリでエクスポートしたファイルを選んでください。', 'This file could not be imported. Please choose a file exported from this app.', 'No se pudo importar este archivo. Elige un archivo exportado desde esta aplicación.', '無法匯入這個檔案。請選擇從本應用程式匯出的檔案。', '이 파일은 가져올 수 없습니다. 이 앱에서 내보낸 파일을 선택하세요.'));
+      return;
+    }
+    if(!confirm(L('ファイルの学習記録を読み込みますか？\nこの端末の今の学習記録と設定は、ファイルの内容に置き換わります。', 'Import the learning records from this file?\nThe learning records and settings on this device will be replaced with the file\'s contents.', '¿Importar el registro de aprendizaje de este archivo?\nEl registro de aprendizaje y los ajustes de este dispositivo se reemplazarán por el contenido del archivo.', '要匯入檔案中的學習紀錄嗎？\n這個裝置目前的學習紀錄與設定，會被檔案的內容取代。', '파일의 학습 기록을 가져올까요?\n이 기기의 현재 학습 기록과 설정이 파일 내용으로 바뀝니다.'))) return;
+    const st = Object.assign({}, data); delete st.app; delete st.v;
+    if(storageOK){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(err){} }
+    location.reload();
+  };
+  reader.readAsText(file);
+}
+document.getElementById('exportProgressBtn').addEventListener('click', exportProgress);
+document.getElementById('importProgressBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
+document.getElementById('importFileInput').addEventListener('change', (e) => { const f = e.target.files[0]; if(f) importProgress(f); e.target.value = ''; });
+
+// 学習記録を削除: 成績を消す（設定は残す）
+document.getElementById('resetStatsBtn').addEventListener('click', () => {
+  if(!confirm(L('学習記録を削除しますか？\n出題数・正答率・席ごとの成績が消えます。元に戻せません。', 'Delete your learning records?\nYour played count, accuracy and stats by seat will be deleted. This cannot be undone.', '¿Borrar tu registro de aprendizaje?\nSe borrarán las preguntas respondidas, la precisión y las estadísticas por asiento. No se puede deshacer.', '要刪除學習紀錄嗎？\n出題數、正確率與各位置的成績將被刪除，且無法復原。', '학습 기록을 삭제할까요?\n출제 수·정답률·자리별 성적이 삭제됩니다. 되돌릴 수 없습니다.'))) return;
+  if(storageOK){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+  location.reload();
+});
+// 設定を初期値に戻す: 文字の大きさ（学習記録と言語は残す）
+document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+  if(!confirm(L('設定を初期値に戻しますか？\n文字の大きさが初期値に戻ります（学習記録と言語は変わりません）。', 'Restore the default settings?\nText size will return to its default (your learning records and language stay the same).', '¿Restablecer los ajustes?\nEl tamaño del texto volverá al valor inicial (tu registro de aprendizaje y el idioma no cambian).', '要恢復預設設定嗎？\n文字大小將恢復為預設值（學習紀錄與語言不會改變）。', '설정을 초기값으로 되돌릴까요?\n글자 크기가 초기값으로 돌아갑니다(학습 기록과 언어는 바뀌지 않습니다).'))) return;
+  document.documentElement.style.setProperty('--ts', 1);
+  try{ localStorage.setItem('bjTextScale', 1); }catch(e){}
+  tsUpdateUI();
+});
+document.getElementById('resetSettingsBtn').addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.currentTarget.click(); } });
+function resetTexts(){
+  setText('dataMoveLabel', L('別の端末に移す', 'Move to another device', 'Pasar a otro dispositivo', '移到其他裝置', '다른 기기로 옮기기'));
+  setText('resetSettingsBtn', L('設定を初期値に戻す', 'Restore default settings', 'Restablecer ajustes', '恢復預設設定', '설정을 초기값으로'));
+  setText('resetStatsBtn', L('削除する', 'Delete', 'Borrar', '刪除', '삭제'));
+  setText('resetNote', L('出題数・正答率・席ごとの成績を消します。元に戻せません。', 'Deletes your played count, accuracy and stats by seat. This cannot be undone.', 'Borra las preguntas respondidas, la precisión y las estadísticas por asiento. No se puede deshacer.', '刪除出題數、正確率與各位置的成績，且無法復原。', '출제 수·정답률·자리별 성적을 삭제합니다. 되돌릴 수 없습니다.'));
+}
+resetTexts();
+
+// ---------- メニューの成績 ----------
+function rateText(c, t){ return t > 0 ? Math.round(c / t * 100) + '%' : '-'; }
+function updateMenuStats(){
+  setText('menuStatTotal', statTotal);
+  setText('menuStatRate', rateText(statCorrect, statTotal));
+  setText('menuStatBest', bestStreak);
+  setText('menuEarlyRate', rateText(groupStats.early.correct, groupStats.early.total));
+  setText('menuLateRate', rateText(groupStats.late.correct, groupStats.late.total));
+  setText('menuBlindRate', rateText(groupStats.blind.correct, groupStats.blind.total));
+}
+updateMenuStats();
+
+// ---------- 画面の切りかえ ----------
+let currentView = 'menu';
+function showView(view){
+  const nv = document.getElementById(view + 'View'); if(nv) nv.classList.toggle('is-scrolled', nv.scrollTop > 0);
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(view + 'View').classList.add('active');
+  currentView = view;
+  updateCrumb();
+}
+/* ヘッダーのサイト名の3つめ（今の画面の名前）。各画面の上の行の .mode-badge（表示はしない）の文字を写す */
+function updateCrumb(){
+  const v = document.querySelector('.view.active');
+  const b = v && v.id !== 'menuView' ? v.querySelector('.play-header .mode-badge') : null;
+  const tail = document.getElementById('crumbTail'), app = document.getElementById('crumbApp');
+  if(!tail || !app) return;
+  if(b){ document.getElementById('crumbCur').textContent = b.textContent; tail.hidden = false; app.removeAttribute('aria-current'); }
+  else { tail.hidden = true; app.setAttribute('aria-current', 'page'); }
+}
+(function(){
+  const mo = new MutationObserver(updateCrumb);
+  document.querySelectorAll('.play-header .mode-badge').forEach(b => mo.observe(b, { childList:true, characterData:true, subtree:true }));
+  /* 「ポーカー」を押すと、今の画面の「メニュー」ボタンと同じ動きでメニューに戻る */
+  document.getElementById('crumbApp').addEventListener('click', e => {
+    e.preventDefault();
+    const v = document.querySelector('.view.active');
+    const bb = v && v.querySelector('.play-header .back-btn');
+    if(bb && v.id !== 'menuView') bb.click();
+  });
+})();
+document.getElementById('btnGoRules').addEventListener('click', () => showView('rules'));
+document.getElementById('backFromRules').addEventListener('click', () => showView('menu'));
+// まだ作っていない画面は「準備中」の画面を出す（画面名は押したボタンの名前）
+let soonKey = null;
+function soonRender(){ if(soonKey) setText('soonBadge', (I18N[LANG] && I18N[LANG][soonKey]) || document.querySelector('[data-i18n="' + soonKey + '"]').dataset.ja || ''); }
+document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () => { soonKey = b.dataset.soon; soonRender(); showView('soon'); }));
+document.getElementById('backFromSoon').addEventListener('click', () => showView('menu'));
+
+function setLang(lang){
+  LANG = lang;
+  try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+  const url = new URL(location.href);
+  if(url.searchParams.has('lang')){ url.searchParams.set('lang', lang); history.replaceState(null, '', url); }
+  applyStaticI18n();
+  resetTexts();
+  tsUpdateUI();
+  soonRender();
+  updateMenuStats();
+}
+document.getElementById('langSelect').addEventListener('change', (e) => setLang(e.target.value));
+
+// ---------- 文字の大きさ（設定画面。全アプリ・解説ページと共通の設定 bjTextScale） ----------
+const TS_STEPS = [0.9, 1, 1.15, 1.3, 1.5, 1.7];
+function tsIndex(){
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ts')) || 1;
+  let i = 0; TS_STEPS.forEach((x, k) => { if(Math.abs(x - v) < Math.abs(TS_STEPS[i] - v)) i = k; });
+  return i;
+}
+function tsUpdateUI(){
+  const i = tsIndex();
+  setText('tsValue', Math.round(TS_STEPS[i] * 100) + '%');
+  document.querySelectorAll('.ts-step').forEach(b => { b.disabled = (b.dataset.ts < 0 && i === 0) || (b.dataset.ts > 0 && i === TS_STEPS.length - 1); });
+}
+document.querySelectorAll('.ts-step').forEach(b => b.addEventListener('click', () => {
+  const i = Math.max(0, Math.min(TS_STEPS.length - 1, tsIndex() + Number(b.dataset.ts)));
+  document.documentElement.style.setProperty('--ts', TS_STEPS[i]);
+  try{ localStorage.setItem('bjTextScale', TS_STEPS[i]); }catch(e){}
+  tsUpdateUI();
+}));
+tsUpdateUI();
+
+// ヘッダーの下の帯: 画面が縦にスクロールしたら、その画面に印を付ける
+document.addEventListener('scroll', (e) => {
+  const el = e.target === document ? null : e.target;
+  if(!el || !el.closest) return;
+  const view = el.closest('.view');
+  if(!view || el.scrollHeight <= el.clientHeight + 1) return;
+  view.classList.toggle('is-scrolled', el.scrollTop > 0);
+}, true);
+
+// iPhone の Safari では vh がアドレスバーなどを除かない高さで計算されるため、実際に見えている高さを --vh に入れる
+function setVh(){
+  const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  document.documentElement.style.setProperty('--vh', (h / 100) + 'px');
+}
+setVh();
+window.addEventListener('resize', setVh);
+if(window.visualViewport) window.visualViewport.addEventListener('resize', setVh);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(err){
+      console.log('ServiceWorker registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>

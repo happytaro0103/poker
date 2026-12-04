@@ -1,0 +1,4 @@
+# GitHub Pages（Jekyll）の設定: 作業メモと仕様書は公開しない
+exclude:
+  - CLAUDE.md
+  - docs
