@@ -1783,6 +1783,17 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   </div>
 </div>
 
+<!-- はじめて開いた人への入門の案内（メニューを覆い隠さない小さめのカード。ブラックジャック版と同じ） -->
+<div class="tut-pop" id="tutPop" role="dialog" aria-modal="false" aria-labelledby="tutPopTitle">
+  <div class="tut-pop-box">
+    <div class="tut-pop-badge" id="tutPopBadge"></div>
+    <div class="tut-pop-title" id="tutPopTitle"></div>
+    <p class="tut-pop-text" id="tutPopText"></p>
+    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="tutPopClose"></button><button type="button" class="next-btn tut-pop-start" id="tutPopStart"></button></div>
+    <button type="button" class="tut-pop-never" id="tutPopNever"></button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="tutModal">
   <div class="modal-box">
     <div class="modal-result" id="tutModalResult"></div>
@@ -2210,7 +2221,7 @@ function scheduleCorrect(it){
     '下次確認：' + days + '天後（第' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '階段）。', '다음 확인은 ' + days + '일 후입니다(' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '단계).');
 }
 function buildStateObject(){
-  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, tutorial: { done: tutState.done }, live: lvSession };
+  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff }, live: lvSession };
 }
 function saveState(){
   if(!storageOK) return;
@@ -2257,14 +2268,19 @@ document.getElementById('importFileInput').addEventListener('change', (e) => { c
 // 学習記録を削除: 成績を消す（設定は残す）
 document.getElementById('resetStatsBtn').addEventListener('click', () => {
   if(!confirm(L('学習記録を削除しますか？\n出題数・正答率・席ごとの成績・復習リスト・入門の進み具合・実戦の成績が消えます。元に戻せません。', 'Delete your learning records?\nYour played count, accuracy, stats by seat, review list, progress in the basics and Live play results will be deleted. This cannot be undone.', '¿Borrar tu registro de aprendizaje?\nSe borrarán las preguntas respondidas, la precisión, las estadísticas por asiento, la lista de repaso, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '要刪除學習紀錄嗎？\n出題數、正確率、各位置的成績、複習清單、入門進度與實戰成績將被刪除，且無法復原。', '학습 기록을 삭제할까요?\n출제 수·정답률·자리별 성적·복습 목록·입문 진행 상황·실전 성적이 삭제됩니다. 되돌릴 수 없습니다.'))) return;
-  if(storageOK){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+  // 入門の案内の「今後は表示しない」は設定なので残す
+  if(storageOK){ try{
+    const t = (JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').tutorial) || {};
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ tutorial: { done: [], resumeOff: !!t.resumeOff } }));
+  }catch(e){ localStorage.removeItem(STORAGE_KEY); } }
   location.reload();
 });
-// 設定を初期値に戻す: 文字の大きさ（学習記録と言語は残す）
+// 設定を初期値に戻す: 文字の大きさ・入門の案内（学習記録と言語は残す）
 document.getElementById('resetSettingsBtn').addEventListener('click', () => {
-  if(!confirm(L('設定を初期値に戻しますか？\n文字の大きさが初期値に戻ります（学習記録と言語は変わりません）。', 'Restore the default settings?\nText size will return to its default (your learning records and language stay the same).', '¿Restablecer los ajustes?\nEl tamaño del texto volverá al valor inicial (tu registro de aprendizaje y el idioma no cambian).', '要恢復預設設定嗎？\n文字大小將恢復為預設值（學習紀錄與語言不會改變）。', '설정을 초기값으로 되돌릴까요?\n글자 크기가 초기값으로 돌아갑니다(학습 기록과 언어는 바뀌지 않습니다).'))) return;
+  if(!confirm(L('設定を初期値に戻しますか？\n文字の大きさと入門の案内が初期値に戻ります（学習記録と言語は変わりません）。', 'Restore the default settings?\nText size will return to its default (your learning records and language stay the same).', '¿Restablecer los ajustes?\nEl tamaño del texto volverá al valor inicial (tu registro de aprendizaje y el idioma no cambian).', '要恢復預設設定嗎？\n文字大小將恢復為預設值（學習紀錄與語言不會改變）。', '설정을 초기값으로 되돌릴까요?\n글자 크기가 초기값으로 돌아갑니다(학습 기록과 언어는 바뀌지 않습니다).'))) return;
   document.documentElement.style.setProperty('--ts', 1);
   try{ localStorage.setItem('bjTextScale', 1); }catch(e){}
+  tutState.resumeOff = false; saveState();
   tsUpdateUI();
 });
 document.getElementById('resetSettingsBtn').addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.currentTarget.click(); } });
@@ -2296,6 +2312,7 @@ updateMenuStats();
 let currentView = 'menu';
 function showView(view){
   const nv = document.getElementById(view + 'View'); if(nv) nv.classList.toggle('is-scrolled', nv.scrollTop > 0);
+  const tp = document.getElementById('tutPop'); if(tp && view !== 'menu') tp.classList.remove('show');
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(view + 'View').classList.add('active');
   currentView = view;
@@ -2653,8 +2670,13 @@ document.getElementById('backFromChart').addEventListener('click', () => showVie
 
 // ---------- 入門（ブラックジャック版の入門と同じ作り：一覧 → 説明 → 練習問題 → 完了） ----------
 const TUT_COUNT = 5;
-let tutState = { done: [] };
-if(savedState.tutorial && Array.isArray(savedState.tutorial.done)) tutState.done = savedState.tutorial.done.filter(n => Number.isInteger(n) && n >= 0 && n < TUT_COUNT);
+// started：レッスンを1つでも開いた。resumeOff：入門の案内で「今後は表示しない」を押した
+let tutState = { done: [], started: false, resumeOff: false };
+if(savedState.tutorial && typeof savedState.tutorial === 'object'){
+  if(Array.isArray(savedState.tutorial.done)) tutState.done = savedState.tutorial.done.filter(n => Number.isInteger(n) && n >= 0 && n < TUT_COUNT);
+  tutState.started = !!savedState.tutorial.started || tutState.done.length > 0;
+  tutState.resumeOff = !!savedState.tutorial.resumeOff;
+}
 function tutSave(){ saveState(); }
 function tutDoneCount(){ return tutState.done.length; }
 let tutPos = null;   // null: レッスン一覧 / { li, page, qi, picked, correct }: レッスンの中
@@ -2943,8 +2965,49 @@ function updateTutMenu(){
   document.querySelector('#tutLink .tl-short').textContent = L('入門', 'Basics', 'Inicio', '入門', '입문');
 }
 
+// 入門の案内のポップアップ（ブラックジャック版と同じ）：はじめての人には「入門を始める」、途中の人には「続きから」
+const tutPop = document.getElementById('tutPop');
+// 案内を出す前に、画面の下に見えているフッターの高さを測る（案内はその上に出し、フッターを隠さない）
+function setFootH(){
+  const f = document.querySelector('body > footer');
+  const h = f ? Math.max(0, Math.round(window.innerHeight - f.getBoundingClientRect().top)) : 0;
+  document.documentElement.style.setProperty('--foot-h', h + 'px');
+}
+window.addEventListener('resize', () => { if(document.querySelector('.tut-pop.show')) setFootH(); });
+let tutPopMode = null;   // 'first' / 'resume'
+function updateTutPop(){
+  const resume = tutPopMode === 'resume', n = tutDoneCount(), nx = tutNextLesson();
+  document.getElementById('tutPopBadge').textContent = resume ? J('入門の続き') : J('はじめての方へ');
+  document.getElementById('tutPopTitle').textContent = J('ポーカー入門');
+  document.getElementById('tutPopText').textContent = resume && nx >= 0
+    ? J(n + '/' + TUT_COUNT + ' 完了。次は「' + (nx + 1) + '. ' + tutLessons()[nx].title + '」です。')
+    : J('ルールと用語を、' + TUT_COUNT + 'つの短いレッスンで学べます。メニューの「ポーカー入門」からも、いつでも開けます。');
+  document.getElementById('tutPopStart').textContent = resume ? J('続きから') : J('入門を始める');
+  document.getElementById('tutPopClose').textContent = J('あとで');
+  document.getElementById('tutPopNever').textContent = J('今後は表示しない');
+}
+function tutPopHide(){ tutPop.classList.remove('show'); }
+document.getElementById('tutPopStart').addEventListener('click', () => {
+  const resume = tutPopMode === 'resume';
+  tutPopHide();
+  if(resume && tutNextLesson() >= 0) tutStartLesson(tutNextLesson()); else tutOpen();
+});
+// ［あとで］は今回だけ閉じる（次に開いたときにまた出る）。「今後は表示しない」を押したら、はじめて・続きのどちらも出さない
+document.getElementById('tutPopClose').addEventListener('click', tutPopHide);
+document.getElementById('tutPopNever').addEventListener('click', () => { tutState.resumeOff = true; tutSave(); tutPopHide(); });
+// 外（受け皿）を押したら閉じるだけ（［あとで］と同じ扱い）
+tutPop.addEventListener('click', (e) => { if(e.target.closest('.tut-pop-box')) return; tutPopHide(); });
+// アプリを開いたときだけ出す（ほかの画面からメニューに戻ったときは出さない）。0.4秒待つのは、描き終わる前に出てちらつくのを避けるため
+setTimeout(() => {
+  if(currentView !== 'menu' || tutState.resumeOff) return;
+  if(tutState.started && tutNextLesson() >= 0) tutPopMode = 'resume';
+  else if(!tutState.started && tutDoneCount() === 0) tutPopMode = 'first';
+  else return;
+  updateTutPop(); setFootH(); tutPop.classList.add('show');
+}, 400);
+
 function tutOpen(){ tutPos = null; showView('tut'); tutRender(); }
-function tutStartLesson(li){ tutPos = { li: li, page: 0, qi: -1, picked: null, correct: 0 }; showView('tut'); tutRender(); }
+function tutStartLesson(li){ tutState.started = true; tutSave(); tutPos = { li: li, page: 0, qi: -1, picked: null, correct: 0 }; showView('tut'); tutRender(); }
 document.getElementById('tutLink').addEventListener('click', (e) => { e.preventDefault(); tutOpen(); });
 function tutToMenu(){ tutModal.classList.remove('show'); tutPos = null; showView('menu'); updateMenuStats(); updateTutMenu(); }
 tutBack.addEventListener('click', () => {
