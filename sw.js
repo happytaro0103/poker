@@ -1,7 +1,7 @@
 // オフライン対応用の Service Worker
 // - 自サイトのファイルは「ネットワーク優先」: 常に最新を取得し、オフライン時だけ保存済みのものを使う
 // - 広告など外部サイトへのリクエストには関与しない（古い広告スクリプトを使い回さないため）
-const CACHE_NAME = 'pk-trainer-cache-v4';
+const CACHE_NAME = 'pk-trainer-cache-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

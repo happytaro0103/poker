@@ -1494,7 +1494,61 @@ footer .footer-links a:not(:first-child) {
   .seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; border:1px solid var(--border); background:transparent; }
   .seat b{ font-size:calc(0.8rem * var(--ts-ui)); font-weight:600; color:var(--text); }
   .seat span{ font-size:calc(0.62rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; }
-  button.tut-guide{ width:100%; text-align:left; font-family:inherit; cursor:pointer; }
+  /* 実戦 */
+#liveView .stats{ margin-bottom:6px; }
+.lv-table{ width:100%; max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 8px; box-sizing:border-box; }
+.lv-opps{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; }
+.lv-seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px; border-radius:10px; border:1px solid var(--border); min-width:0; }
+.lv-seat b{ font-size:calc(0.78rem * var(--ts-ui)); }
+.lv-seat .lv-stack{ font-size:calc(0.66rem * var(--ts-ui)); color:var(--muted); }
+.lv-seat .lv-last{ font-size:calc(0.58rem * var(--ts-ui)); color:var(--accent); line-height:1.25; min-height:2.5em; text-align:center; max-width:100%; word-break:keep-all; }
+.lv-hero.folded .lv-hero-cards{ opacity:0.45; }
+.lv-seat.turn, .lv-hero.turn{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.lv-seat.folded{ opacity:0.45; }
+.lv-seat.won, .lv-hero.won{ border-color:var(--correct); }
+.lv-cards{ display:flex; gap:2px; height:34px; }
+#liveView .lv-cards .card{ width:24px; height:34px; padding:1px 2px; border-radius:4px; margin:0; box-shadow:none; aspect-ratio:auto; }
+#liveView .lv-cards .card.back{ border-width:2px; }
+#liveView .lv-cards .card .rank-top{ font-size:0.72rem; }
+#liveView .lv-cards .card .suit-mid{ font-size:0.8rem; line-height:1; }
+#liveView .lv-cards .card .rank-bottom{ display:none; }
+.lv-mid{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.lv-board{ display:flex; gap:4px; justify-content:center; }
+#liveView .lv-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; }
+#liveView .lv-board .card .rank-top, #liveView .lv-board .card .rank-bottom{ font-size:0.9rem; }
+#liveView .lv-board .card .suit-mid{ font-size:1.3rem; }
+#liveView .lv-board .card.lv-empty{ background:transparent; border:1px dashed var(--border); box-shadow:none; }
+.lv-pot{ font-size:calc(0.85rem * var(--ts-ui)); font-weight:700; }
+.lv-hero{ display:flex; align-items:center; justify-content:center; gap:10px; padding:6px; border-radius:12px; border:1px solid transparent; }
+.lv-hero-cards{ display:flex; gap:4px; }
+#liveView .lv-hero-cards .card{ width:56px; height:80px; padding:3px 5px; border-radius:8px; margin:0; aspect-ratio:auto; }
+#liveView .lv-hero-cards .card .rank-top, #liveView .lv-hero-cards .card .rank-bottom{ font-size:1rem; }
+#liveView .lv-hero-cards .card .suit-mid{ font-size:1.5rem; }
+.lv-hero-last{ color:var(--accent); }
+.lv-hero-info{ font-size:calc(0.8rem * var(--ts-ui)); line-height:1.5; min-width:0; }
+.lv-msg{ text-align:center; font-size:calc(0.8rem * var(--ts-ui)); line-height:1.4; margin:6px 0; min-height:2.8em; }
+#liveView .lv-actions button.choice{ min-height:0; padding:9px 4px; }
+@media (max-height:620px){
+  .lv-table{ gap:6px; padding:6px; }
+  .lv-cards{ height:28px; }
+  #liveView .lv-cards .card{ width:20px; height:28px; }
+  #liveView .lv-cards .card .rank-top{ font-size:0.62rem; }
+  #liveView .lv-cards .card .suit-mid{ font-size:0.66rem; }
+  #liveView .lv-board .card{ width:40px; height:56px; padding:2px 3px; }
+  #liveView .lv-board .card .rank-top, #liveView .lv-board .card .rank-bottom{ font-size:0.78rem; }
+  #liveView .lv-board .card .suit-mid{ font-size:1.05rem; }
+  .lv-hero{ padding:3px; }
+  #liveView .lv-hero-cards .card{ width:42px; height:60px; padding:2px 4px; }
+  #liveView .lv-hero-cards .card .rank-top, #liveView .lv-hero-cards .card .rank-bottom{ font-size:0.82rem; }
+  #liveView .lv-hero-cards .card .suit-mid{ font-size:1.15rem; }
+  .lv-msg{ margin:4px 0; }
+  #liveView .lv-actions{ gap:6px; }
+  #liveView .lv-actions button.choice{ padding:7px 4px; }
+  #liveView .stats{ margin-bottom:2px; }
+}
+.lv-actions{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; width:100%; max-width:440px; margin:0 auto; }
+.lv-actions .lv-next{ grid-column:1 / -1; }
+button.tut-guide{ width:100%; text-align:left; font-family:inherit; cursor:pointer; }
 button.seat{ font:inherit; color:inherit; cursor:pointer; }
 .chart-seats{ grid-template-columns:repeat(5, minmax(0, 1fr)); margin:2px auto 8px; }
 table.chart-table.hand-grid td.cross{ font-size:calc(clamp(0.5rem,2.3vw,0.7rem) * var(--ts-tight)); font-weight:700; outline:2px solid #fff; outline-offset:1px; position:relative; z-index:1; }
@@ -1537,7 +1591,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       <span class="menu-btn-sub" data-i18n="mPlaySub">配られた2枚で、参加するかを答える</span>
     </button>
     <div class="menu-row">
-      <button class="menu-btn secondary" id="btnGoLive" data-soon="mLive">
+      <button class="menu-btn secondary" id="btnGoLive">
         <span data-i18n="mLive">実戦</span>
         <span class="menu-btn-sub" data-i18n="mLiveSub">コンピューターと対戦</span>
       </button>
@@ -1608,6 +1662,31 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   </div>
   <div id="chartContent"></div>
   <p class="chart-hint" data-i18n="cHint">右上はスーテッド、左下はオフスーツ、斜めの列はポケットペア。マスを押すと、その手で参加する席が出ます。</p>
+</div>
+
+<!-- 実戦（まだ日本語だけ。公開の前にまとめて翻訳する） -->
+<div class="view" id="liveView">
+  <div class="play-header">
+    <button class="back-btn" id="backFromLive" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" data-i18n="mLive">実戦</span>
+  </div>
+  <div class="stats">
+    <span>ハンド: <b id="lvHands">0</b></span>
+    <span>収支: <b id="lvNet">±0BB</b></span>
+  </div>
+  <div class="lv-table">
+    <div class="lv-opps" id="lvOpps"></div>
+    <div class="lv-mid">
+      <div class="lv-board" id="lvBoard"></div>
+      <div class="lv-pot" id="lvPot"></div>
+    </div>
+    <div class="lv-hero" id="lvHeroBox">
+      <div class="lv-hero-cards" id="lvHero"></div>
+      <div class="lv-hero-info" id="lvHeroInfo"></div>
+    </div>
+  </div>
+  <div class="lv-msg" id="lvMsg" aria-live="polite"></div>
+  <div class="lv-actions" id="lvActions"></div>
 </div>
 
 <div class="view" id="tutView">
@@ -2523,6 +2602,14 @@ function tutLessons(){
         + '<dt>SB</dt><dd>' + L('スモールブラインド。BTN の左。BB の半分を、カードを見る前に賭けます。', 'Small blind, left of the button. Puts in half the big blind before seeing any cards.', 'Ciega pequeña, a la izquierda del botón. Pone la mitad de la ciega grande antes de ver las cartas.', '小盲注，在 BTN 左邊。看牌前先下大盲注的一半。', '스몰 블라인드. BTN 왼쪽. 카드를 보기 전에 BB의 절반을 냅니다.') + '</dd>'
         + '<dt>BB</dt><dd>' + L('ビッグブラインド。SB の左。決まった額を、カードを見る前に賭けます。', 'Big blind, left of the small blind. Puts in a fixed amount before seeing any cards.', 'Ciega grande, a la izquierda de la ciega pequeña. Pone una cantidad fija antes de ver las cartas.', '大盲注，在 SB 左邊。看牌前先下固定金額。', '빅 블라인드. SB 왼쪽. 카드를 보기 전에 정해진 금액을 냅니다.') + '</dd></dl>'
         + '<p>' + L('ブラインドがあるので、毎回かならず奪い合うチップがあります。', 'Because of the blinds, there are always chips to win.', 'Gracias a las ciegas, siempre hay fichas en juego.', '因為有盲注，每一手牌都一定有籌碼可以爭奪。', '블라인드가 있어서 매번 다툴 칩이 있습니다.') + '</p>',
+        // BB で数える（まだ日本語だけ）
+        '<p><b>' + J('チップは「BB 何回分」で数える') + '</b></p>'
+        + '<p>' + J('ポーカーでは、持ち点や賭け金を「BB の何回分か」で数えるのがふつうです。お店でもネットでも攻略記事でも、この数え方を使います。') + '</p>'
+        + '<ul class="tut-ul">'
+        + '<li>' + J('<b>100BB</b>：BB の100回分。BB が 200円のテーブルなら 20,000円です。') + '</li>'
+        + '<li>' + J('<b>2.5BB にレイズ</b>：BB の2.5倍の額にレイズすること。') + '</li>'
+        + '<li>' + J('SB は BB の半分なので <b>0.5BB</b> です。') + '</li></ul>'
+        + '<p class="tut-note">' + J('テーブルごとに賭け金の単位が違っても、同じものさしで比べられます。このアプリでも、持ち点と賭け金はすべて BB で表します。') + '</p>',
         '<p>' + L('6人のテーブルでは、席をこう呼びます（話す順）。', 'At a six-player table the seats are named like this (in order of play).', 'En una mesa de seis, los asientos se llaman así (en orden de juego).', '6人桌的位置這樣稱呼（依行動順序）。', '6인 테이블에서는 자리를 이렇게 부릅니다(말하는 순서).') + '</p>'
         + '<div class="seat-row">' + POS.map(p => '<div class="seat"><b>' + p + '</b></div>').join('') + '</div>'
         + '<ul class="tut-ul" style="margin-top:10px">'
@@ -2538,6 +2625,8 @@ function tutLessons(){
           why: L('BTN です。毎回最後に話せるので、いちばん有利な席です。', 'The BTN. Acting last on every round makes it the best seat.', 'El BTN. Hablar último en cada ronda lo convierte en el mejor asiento.', '是 BTN。每輪都最後行動，所以是最有利的位置。', 'BTN입니다. 매번 마지막에 말할 수 있어 가장 유리한 자리입니다.') },
         { q: L('カードを見る前に、決まった額を賭ける席は？', 'Which seat puts in a fixed amount before seeing any cards?', '¿Qué asiento pone una cantidad fija antes de ver las cartas?', '看牌前就要下固定金額的位置是？', '카드를 보기 전에 정해진 금액을 내는 자리는?'), choices: ['UTG', 'CO', 'BTN', 'BB'], ans: 3,
           why: L('BB（ビッグブラインド）です。SB はその半分を賭けます。', 'The BB (big blind). The SB puts in half of it.', 'La BB (ciega grande). La SB pone la mitad.', '是 BB（大盲注）。SB 下它的一半。', 'BB(빅 블라인드)입니다. SB는 그 절반을 냅니다.') },
+        { q: J('BB が 200円のテーブルで、持ち点が 100BB。持ち点はいくら？'), choices: [J('2,000円'), J('10,000円'), J('20,000円'), J('200,000円')], ans: 2,
+          why: J('100BB は BB の100回分なので、200円 × 100 ＝ 20,000円です。') },
         { q: L('あとから話す方が有利なのはなぜ？', 'Why is acting later an advantage?', '¿Por qué es una ventaja hablar después?', '為什麼越晚行動越有利？', '나중에 말하는 쪽이 유리한 이유는?'),
           choices: [L('相手の行動を見てから決められる', 'You see what others do first', 'Ves antes lo que hacen los demás', '可以先看對手的動作再決定', '상대의 행동을 보고 결정할 수 있다'), L('いいカードが配られやすい', 'You get better cards', 'Te tocan mejores cartas', '比較容易拿到好牌', '좋은 카드가 잘 나온다'), L('賭け金が安くなる', 'Betting costs less', 'Apostar cuesta menos', '下注比較便宜', '베팅 금액이 싸진다')], ans: 0,
           why: L('配られるカードはどの席でも同じです。有利なのは、相手の行動という情報を先に持てるからです。', 'Every seat gets the same cards on average. The edge comes from knowing what others did first.', 'Todos los asientos reciben las mismas cartas en promedio. La ventaja es saber antes lo que hicieron los demás.', '每個位置拿到的牌都一樣。有利是因為能先掌握對手動作的資訊。', '어느 자리든 받는 카드는 같습니다. 상대의 행동이라는 정보를 먼저 알 수 있어서 유리합니다.') }
@@ -2697,6 +2786,344 @@ tutBody.addEventListener('click', tutClick);
 document.getElementById('tutFoot').addEventListener('click', tutClick);
 updateTutMenu();
 
+// ---------- 実戦（6人のテーブルで、コンピューター5人と1ハンドずつ遊ぶ） ----------
+// まだ日本語だけ（公開の前にまとめて翻訳する）。J() は翻訳がまだの文
+function J(ja){ return ja; }
+// 額は内部では「0.5BB＝1」の整数で持つ（SB 0.5BB を割り切れるように）。持ち点は毎回全員 100BB（＝200）から
+const LV_STACK = 200, LV_SB = 1, LV_BB = 2;
+function bbText(u){ const v = u / 2; return (Number.isInteger(v) ? v : v.toFixed(1)) + 'BB'; }
+function bbSigned(v){ const s = (Math.round(v * 10) / 10); return (s > 0 ? '+' : s < 0 ? '−' : '±') + Math.abs(s) + 'BB'; }
+
+// --- 役の判定（7枚から一番強い5枚） ---
+const RVAL = (r) => 14 - rIdx(r);   // A=14 … 2=2
+function eval5(cs){
+  const v = cs.map(c => RVAL(c.rank)).sort((a, b) => b - a);
+  const flush = cs.every(c => c.suit === cs[0].suit);
+  const uniq = [...new Set(v)];
+  let straightHi = 0;
+  if(uniq.length === 5){
+    if(v[0] - v[4] === 4) straightHi = v[0];
+    else if(v[0] === 14 && v[1] === 5) straightHi = 5;   // A-2-3-4-5
+  }
+  const cnt = {}; v.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const groups = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+  const shape = groups.map(g => cnt[g]).join('');
+  if(straightHi && flush) return [8, straightHi];
+  if(shape === '41') return [7, ...groups];
+  if(shape === '32') return [6, ...groups];
+  if(flush) return [5, ...v];
+  if(straightHi) return [4, straightHi];
+  if(shape === '311') return [3, ...groups];
+  if(shape === '221') return [2, ...groups];
+  if(shape === '2111') return [1, ...groups];
+  return [0, ...v];
+}
+function cmpScore(a, b){ for(let i = 0; i < Math.max(a.length, b.length); i++){ const d = (a[i] || 0) - (b[i] || 0); if(d) return d; } return 0; }
+function bestOf(cards){
+  let best = null;
+  const n = cards.length;
+  for(let a = 0; a < n; a++) for(let b = a + 1; b < n; b++){
+    const five = cards.filter((_, i) => i !== a && i !== b);
+    if(n === 7){ const s = eval5(five); if(!best || cmpScore(s, best) > 0) best = s; }
+  }
+  if(n === 5) return eval5(cards);
+  if(n === 6){ for(let a = 0; a < 6; a++){ const s = eval5(cards.filter((_, i) => i !== a)); if(!best || cmpScore(s, best) > 0) best = s; } }
+  return best;
+}
+function scoreName(s){
+  if(s[0] === 8 && s[1] === 14) return J('ロイヤルフラッシュ');
+  return [J('ハイカード'), J('ワンペア'), J('ツーペア'), J('スリーカード'), J('ストレート'), J('フラッシュ'), J('フルハウス'), J('フォーカード'), J('ストレートフラッシュ')][s[0]];
+}
+
+// --- テーブル ---
+// 席 0 があなた。BTN は1ハンドごとに1つ左（番号が1つ大きい方）へ動く
+const LV_ORDER = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];   // BTN から左回り
+let LV = null;          // 今のハンド
+let lvBtn = Math.floor(Math.random() * 6);
+let lvSession = { hands: 0, net: 0 };
+let lvTimer = null;
+
+function lvPosOf(seat, btn){ return LV_ORDER[(seat - btn + 6) % 6]; }
+function lvNewDeck(){
+  const d = [];
+  for(const r of RANKS) for(const s of ALL_SUITS) d.push({ rank:r, suit:s });
+  for(let i = d.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function lvStartHand(){
+  clearTimeout(lvTimer);
+  lvBtn = (lvBtn + 1) % 6;
+  const deck = lvNewDeck();
+  const players = [];
+  for(let s = 0; s < 6; s++) players.push({ seat:s, pos:lvPosOf(s, lvBtn), stack:LV_STACK, cards:[deck.pop(), deck.pop()], bet:0, total:0, folded:false, allin:false, acted:false, last:'', hero:s === 0 });
+  LV = { players, deck, board:[], street:0, curBet:0, minRaise:LV_BB, toAct:-1, over:false, result:null, log:'', heroOpenSpot:null };
+  const sb = players.find(p => p.pos === 'SB'), bb = players.find(p => p.pos === 'BB');
+  lvPut(sb, LV_SB); sb.last = J('SB ') + bbText(LV_SB);
+  lvPut(bb, LV_BB); bb.last = J('BB ') + bbText(LV_BB);
+  LV.curBet = LV_BB; LV.minRaise = LV_BB;
+  LV.toAct = players.find(p => p.pos === 'UTG').seat;
+  LV.log = J('新しいハンドです。あなたは ') + players[0].pos + J(' の席です。');
+  lvRender();
+  lvNext();
+}
+function lvPut(p, amt){
+  amt = Math.min(amt, p.stack);
+  p.stack -= amt; p.bet += amt; p.total += amt;
+  if(p.stack === 0) p.allin = true;
+}
+function lvPot(){ return LV.players.reduce((a, p) => a + p.total, 0); }
+function lvLive(){ return LV.players.filter(p => !p.folded); }
+function lvCanAct(p){ return !p.folded && !p.allin; }
+
+// 今の人が選べること
+function lvOptions(p){
+  const toCall = LV.curBet - p.bet;
+  const o = { fold: toCall > 0, check: toCall === 0, call: toCall > 0 ? Math.min(toCall, p.stack) : 0, raises: [] };
+  const maxTo = p.bet + p.stack;   // オールインしたときの額
+  const canRaise = p.stack > toCall && lvLive().some(q => q !== p && lvCanAct(q));
+  if(canRaise){
+    const sizes = [];
+    const pot = lvPot();
+    if(LV.street === 0){
+      sizes.push(LV.curBet === LV_BB ? 5 : LV.curBet * 3);   // 最初は 2.5BB、レイズされていたら3倍
+    } else if(LV.curBet === 0){
+      sizes.push(Math.max(LV_BB, Math.round(pot / 2)), Math.max(LV_BB, pot));   // ポットの半分・ポットと同じ
+    } else {
+      sizes.push(LV.curBet * 3);
+    }
+    const minTo = LV.curBet + LV.minRaise;
+    sizes.forEach(to => { to = Math.max(to, minTo); if(to < maxTo && !o.raises.some(r => r.to === to)) o.raises.push({ to, allin:false }); });
+    o.raises.push({ to:maxTo, allin:true });
+  }
+  return o;
+}
+function lvAct(p, a, to){
+  const toCall = LV.curBet - p.bet;
+  if(a === 'fold'){ p.folded = true; p.last = J('フォールド'); }
+  else if(a === 'check'){ p.last = J('チェック'); }
+  else if(a === 'call'){ lvPut(p, toCall); p.last = (p.allin ? J('オールイン ') : J('コール ')) + bbText(p.bet); }
+  else if(a === 'raise'){
+    const add = to - p.bet;
+    const wasBet = LV.curBet === 0;
+    lvPut(p, add);
+    if(p.bet > LV.curBet){
+      if(p.bet - LV.curBet >= LV.minRaise) LV.minRaise = p.bet - LV.curBet;
+      LV.curBet = p.bet;
+      LV.players.forEach(q => { if(q !== p) q.acted = false; });
+    }
+    p.last = (p.allin ? J('オールイン ') : wasBet ? J('ベット ') : J('レイズ ')) + bbText(p.bet);
+  }
+  p.acted = true;
+}
+// 次に話す人へ。賭けがそろったら次の段階へ
+function lvNext(){
+  if(LV.over) return;
+  const live = lvLive();
+  if(live.length === 1){ lvFinish(); return; }
+  const pending = LV.players.filter(p => lvCanAct(p) && (!p.acted || p.bet < LV.curBet));
+  if(pending.length === 0){ lvNextStreet(); return; }
+  let s = LV.toAct;
+  for(let i = 0; i < 6; i++){ const p = LV.players[(s + i) % 6]; if(pending.includes(p)){ s = p.seat; break; } }
+  LV.toAct = s;
+  lvRender();
+  if(s !== 0){
+    lvTimer = setTimeout(() => {
+      const p = LV.players[s];
+      const d = lvCpuDecide(p);
+      lvAct(p, d.a, d.to);
+      LV.toAct = (s + 1) % 6;
+      lvNext();
+    }, 650);
+  }
+}
+function lvNextStreet(){
+  LV.players.forEach(p => { p.bet = 0; p.acted = false; if(!p.folded && !p.allin) p.last = ''; });
+  LV.curBet = 0; LV.minRaise = LV_BB;
+  if(LV.street === 3){ lvFinish(); return; }
+  LV.street++;
+  LV.deck.pop();   // バーン（1枚捨てる）
+  if(LV.street === 1) LV.board.push(LV.deck.pop(), LV.deck.pop(), LV.deck.pop());
+  else LV.board.push(LV.deck.pop());
+  LV.log = [J(''), J('フロップ'), J('ターン'), J('リバー')][LV.street] + J('が開きました。');
+  // 話せる人が1人以下なら、残りの場のカードを開いていく
+  const canAct = LV.players.filter(lvCanAct);
+  if(canAct.length <= 1){ lvRender(); lvTimer = setTimeout(lvNextStreet, 900); return; }
+  // BTN の左（SB 側）から話す
+  LV.toAct = (lvBtn + 1) % 6;
+  lvNext();
+}
+function lvFinish(){
+  LV.over = true; LV.toAct = -1;
+  const pot = lvPot();
+  const live = lvLive();
+  let winners, show = false;
+  if(live.length === 1){ winners = live; }
+  else {
+    while(LV.board.length < 5){ LV.deck.pop(); LV.board.push(LV.deck.pop()); }
+    show = true;
+    live.forEach(p => { p.score = bestOf(p.cards.concat(LV.board)); });
+    const top = live.reduce((b, p) => !b || cmpScore(p.score, b.score) > 0 ? p : b, null);
+    winners = live.filter(p => cmpScore(p.score, top.score) === 0);
+  }
+  const share = pot / winners.length;
+  winners.forEach(p => { p.won = share; });
+  const hero = LV.players[0];
+  const net = ((hero.won || 0) - hero.total) / 2;
+  lvSession.hands++; lvSession.net += net;
+  const names = winners.map(p => p.hero ? J('あなた') : p.pos).join('・');
+  LV.result = { show, net, text: names + J(' の勝ち') + (show ? J('（') + scoreName(winners[0].score) + J('）') : '') + J('：ポット ') + bbText(pot) };
+  lvRender();
+}
+
+// --- コンピューターの考え方 ---
+const LV_PREMIUM = expandRange('QQ+, AKs, AKo');
+const LV_STRONG = expandRange('TT+, AQs+, AQo+, AJs, KQs');
+function lvHc(p){ return handClass(p.cards[0].rank, p.cards[1].rank, p.cards[0].suit === p.cards[1].suit); }
+function lvChance(x){ return Math.random() < x; }
+function lvCpuDecide(p){
+  const o = lvOptions(p);
+  const raise = (i) => o.raises.length ? (o.raises[Math.min(i, o.raises.length - 1)]) : null;
+  const passive = () => o.check ? { a:'check' } : { a:'fold' };
+  if(LV.street === 0) return lvCpuPre(p, o, raise, passive);
+  return lvCpuPost(p, o, raise, passive);
+}
+function lvCpuPre(p, o, raise, passive){
+  const hc = lvHc(p), toCall = LV.curBet - p.bet;
+  const raised = LV.curBet > LV_BB;
+  if(!raised){
+    // 誰もレイズしていない：表どおりに参加。BB はチェックできる
+    const range = OPEN_RANGE[p.pos] || OPEN_RANGE.CO;
+    const r = raise(0);
+    if(r && (range.has(hc) || lvChance(0.04)) && !(p.pos === 'BB' && !LV_STRONG.has(hc))) return { a:'raise', to:r.to };
+    if(o.check) return { a:'check' };
+    // 誰かがコールだけで入っていたら（あなたのリンプ）、広めに付いていく
+    if(range.has(hc)) return { a:'call' };
+    return { a:'fold' };
+  }
+  // レイズされている
+  const big = LV.curBet >= 20;   // 10BB 以上
+  if(LV_PREMIUM.has(hc)){
+    const r = raise(big ? 9 : 0);
+    if(r && lvChance(0.8)) return { a:'raise', to:r.to };
+    return { a:'call' };
+  }
+  if(LV_STRONG.has(hc) && !big) return lvChance(0.2) && raise(0) ? { a:'raise', to:raise(0).to } : { a:'call' };
+  const defend = p.pos === 'BB' ? OPEN_RANGE.CO : OPEN_RANGE.UTG;
+  if(defend.has(hc) && toCall <= 6 && !big) return { a:'call' };
+  if(lvChance(0.03) && toCall <= 6) return { a:'call' };
+  return passive();
+}
+// フロップから先：役の強さと、フラッシュ・ストレートになりそうかで決める
+function lvStrength(p){
+  const all = p.cards.concat(LV.board);
+  const s = bestOf(all);
+  const boardS = LV.board.length >= 5 ? eval5(LV.board) : null;
+  const hv = p.cards.map(c => RVAL(c.rank));
+  const bv = LV.board.map(c => RVAL(c.rank));
+  const topBoard = Math.max(...bv);
+  let level = 0;   // 0 なし、1 弱いペア、2 トップペア以上、3 ツーペア以上
+  if(s[0] >= 2) level = 3;
+  else if(s[0] === 1){
+    const pairV = s[1];
+    const usesHole = hv.includes(pairV) || (hv[0] === hv[1]);
+    if(!usesHole) level = 0;
+    else level = (pairV >= topBoard || (hv[0] === hv[1] && hv[0] > topBoard)) ? 2 : 1;
+  }
+  if(boardS && cmpScore(s, boardS) === 0) level = 0;   // 場だけの役
+  // あと1枚でフラッシュ・ストレート
+  let draw = false;
+  if(LV.board.length < 5){
+    const suits = {}; all.forEach(c => suits[c.suit] = (suits[c.suit] || 0) + 1);
+    if(p.cards.some(c => suits[c.suit] === 4)) draw = true;
+    const vs = new Set(all.map(c => RVAL(c.rank))); if(vs.has(14)) vs.add(1);
+    for(let lo = 1; lo <= 10; lo++){ let n = 0; for(let k = 0; k < 5; k++) if(vs.has(lo + k)) n++; if(n === 4 && hv.some(h => h >= lo && h <= lo + 4)) draw = true; }
+  }
+  return { level, draw };
+}
+function lvCpuPost(p, o, raise, passive){
+  const { level, draw } = lvStrength(p);
+  const toCall = LV.curBet - p.bet, pot = lvPot();
+  if(o.check){
+    // 誰も賭けていない
+    if(level === 3) return raise(lvChance(0.5) ? 1 : 0) ? { a:'raise', to:raise(lvChance(0.5) ? 1 : 0).to } : { a:'check' };
+    if(level === 2 && lvChance(0.6) && raise(0)) return { a:'raise', to:raise(0).to };
+    if(draw && lvChance(0.35) && raise(0)) return { a:'raise', to:raise(0).to };
+    if(level === 0 && lvChance(0.12) && raise(0)) return { a:'raise', to:raise(0).to };
+    return { a:'check' };
+  }
+  const price = toCall / (pot + toCall);
+  if(level === 3){ if(lvChance(0.3) && raise(0)) return { a:'raise', to:raise(0).to }; return { a:'call' }; }
+  if(level === 2){ if(price <= 0.4 || lvChance(0.3)) return { a:'call' }; return { a:'fold' }; }
+  if(draw && price <= 0.3) return { a:'call' };
+  if(level === 1 && price <= 0.25) return { a:'call' };
+  if(lvChance(0.04)) return { a:'call' };
+  return { a:'fold' };
+}
+
+// --- 画面 ---
+function lvSmallCard(c, hidden){ return hidden ? '<div class="card back"></div>' : cardHTML(c); }
+function lvRender(){
+  if(!LV) return;
+  const hero = LV.players[0];
+  setText('lvHands', lvSession.hands);
+  setText('lvNet', bbSigned(lvSession.net));
+  // 相手5人（あなたの左隣から順に）
+  document.getElementById('lvOpps').innerHTML = [1, 2, 3, 4, 5].map(s => {
+    const p = LV.players[s];
+    const reveal = LV.over && LV.result && LV.result.show && !p.folded;
+    return '<div class="lv-seat' + (p.folded ? ' folded' : '') + (LV.toAct === s ? ' turn' : '') + (p.won ? ' won' : '') + '">'
+      + '<b>' + p.pos + '</b>'
+      + '<div class="lv-cards">' + (p.folded ? '' : lvSmallCard(p.cards[0], !reveal) + lvSmallCard(p.cards[1], !reveal)) + '</div>'
+      + '<span class="lv-stack">' + bbText(p.stack) + '</span>'
+      + '<span class="lv-last">' + (p.last ? p.last.replace(' ', '<br>') : '&nbsp;') + '</span></div>';
+  }).join('');
+  document.getElementById('lvBoard').innerHTML = [0, 1, 2, 3, 4].map(i => LV.board[i] ? cardHTML(LV.board[i]) : '<div class="card lv-empty"></div>').join('');
+  setText('lvPot', J('ポット ') + bbText(lvPot()));
+  document.getElementById('lvHero').innerHTML = cardHTML(hero.cards[0]) + cardHTML(hero.cards[1]);
+  document.getElementById('lvHeroInfo').innerHTML = J('あなた（') + hero.pos + J('）<br>持ち点 ') + bbText(hero.stack) + (hero.last ? '<br><span class="lv-hero-last">' + hero.last + '</span>' : '');
+  const hb = document.getElementById('lvHeroBox');
+  hb.classList.toggle('turn', LV.toAct === 0);
+  hb.classList.toggle('folded', hero.folded);
+  hb.classList.toggle('won', !!hero.won);
+  // お知らせの行
+  let msg = LV.log;
+  if(LV.result){
+    msg = LV.result.text + J('。あなたは ') + bbSigned(LV.result.net) + J('。');
+  } else if(LV.toAct === 0){
+    const toCall = LV.curBet - hero.bet;
+    msg = toCall > 0 ? J('あなたの番です。コールは ') + bbText(Math.min(toCall, hero.stack)) + J('。') : J('あなたの番です。');
+  } else if(LV.toAct > 0){
+    msg = LV.players[LV.toAct].pos + J(' が考えています…');
+  }
+  setText('lvMsg', msg);
+  // ボタン
+  const box = document.getElementById('lvActions');
+  if(LV.over){
+    box.innerHTML = '<button type="button" class="choice lv-next" data-lv="next">' + J('次のハンド') + '</button>';
+  } else if(LV.toAct === 0){
+    const o = lvOptions(hero);
+    const b = [];
+    if(o.fold) b.push('<button type="button" class="choice" data-lv="fold">' + J('フォールド') + '</button>');
+    if(o.check) b.push('<button type="button" class="choice" data-lv="check">' + J('チェック') + '</button>');
+    if(o.call) b.push('<button type="button" class="choice" data-lv="call">' + (o.call >= hero.stack ? J('オールイン ') : J('コール ')) + bbText(o.call) + '</button>');
+    const word = LV.curBet === 0 ? J('ベット ') : J('レイズ ');
+    o.raises.forEach(r => b.push('<button type="button" class="choice" data-lv="raise" data-to="' + r.to + '">' + (r.allin ? J('オールイン ') : word) + bbText(r.to) + '</button>'));
+    box.innerHTML = b.join('');
+  } else {
+    box.innerHTML = '';
+  }
+}
+document.getElementById('lvActions').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lv]'); if(!b || !LV) return;
+  if(b.dataset.lv === 'next'){ lvStartHand(); return; }
+  if(LV.toAct !== 0 || LV.over) return;
+  lvAct(LV.players[0], b.dataset.lv, +b.dataset.to || 0);
+  LV.toAct = 1;
+  lvNext();
+});
+document.getElementById('btnGoLive').addEventListener('click', () => { showView('live'); if(!LV || LV.over) lvStartHand(); else lvRender(); });
+document.getElementById('backFromLive').addEventListener('click', () => { clearTimeout(lvTimer); if(LV && !LV.over){ LV = null; } showView('menu'); });
+
 function setLang(lang){
   LANG = lang;
   try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
@@ -2709,6 +3136,7 @@ function setLang(lang){
   updateMenuStats();
   renderSeats();
   if(currentView === 'chart') renderChart();
+  if(currentView === 'live') lvRender();
   updateTutMenu();
   if(currentView === 'tut') tutRender();
   if(tutModal.classList.contains('show')) tutModalRender();
