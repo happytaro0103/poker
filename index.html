@@ -1564,6 +1564,21 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   .seat.me{ border-color:var(--accent); background:var(--surface); }
   .seat.me b, .seat.me span{ color:var(--accent); }
   .seat.pick{ border-color:#fff; background:var(--surface); }
+/* 入門：丸いテーブルを上から見た図 */
+.tt{ width:100%; max-width:330px; margin:4px auto 0; }
+.tt-box{ position:relative; width:100%; aspect-ratio:1.55; }
+.tt-felt{ position:absolute; left:17%; right:17%; top:20%; bottom:20%; border-radius:50%; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.22); display:flex; align-items:center; justify-content:center; }
+.tt-felt span{ font-size:calc(0.66rem * var(--ts-ui)); color:var(--muted); text-align:center; line-height:1.3; }
+.tt-seat{ position:absolute; transform:translate(-50%, -50%); width:64px; display:flex; flex-direction:column; align-items:center; padding:3px 4px; border-radius:10px; border:1px solid var(--border); background:var(--bg); box-sizing:border-box; }
+.tt-seat b{ font-size:calc(0.76rem * var(--ts-ui)); font-weight:600; line-height:1.2; }
+.tt-seat span{ font-size:calc(0.6rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; line-height:1.2; }
+.tt-seat.pick{ border-color:#fff; }   /* 練習問題の席（.seat.pick）と同じ白い枠 */
+.tt-seat.pick span{ color:var(--text); }
+.tt-now{ display:flex; align-items:center; justify-content:center; gap:14px; margin:6px 0 0; }
+.tt-spin{ padding:8px 16px; width:auto; flex:none; }
+.tt-d, .tt-chip{ position:absolute; transform:translate(-50%, -50%); border-radius:999px; font-weight:700; line-height:1; white-space:nowrap; }
+.tt-d{ width:20px; height:20px; display:flex; align-items:center; justify-content:center; background:#fff; color:#111; font-size:0.7rem; }
+.tt-chip{ padding:3px 6px; background:rgba(255,255,255,0.16); color:var(--text); font-size:calc(0.58rem * var(--ts-ui)); }
 </style>
 </head>
 <body>
@@ -2606,6 +2621,7 @@ if(savedState.tutorial && Array.isArray(savedState.tutorial.done)) tutState.done
 function tutSave(){ saveState(); }
 function tutDoneCount(){ return tutState.done.length; }
 let tutPos = null;   // null: レッスン一覧 / { li, page, qi, picked, correct }: レッスンの中
+let tutSpin = 0;   // 入門「席とブラインド」の、ボタンが動く図で進めた回数
 const tutBody = document.getElementById('tutBody'), tutBack = document.getElementById('backFromTut');
 
 // 'As' のように「数字＋マーク（s h d c）」で書いたカードを絵にする
@@ -2618,6 +2634,19 @@ function tutSeats(sd){
     const sub = (sd.sub && sd.sub[p]) || (p === sd.me ? L('あなた', 'You', 'Tú', '你', '나') : (sd.folded || []).includes(p) ? L('降りた', 'Folded', 'Retirado', '棄牌', '폴드') : '');
     return '<div class="seat ' + cls + '"><b>' + p + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
   }).join('') + '</div>';
+}
+// 丸いテーブルを上から見た図。seats は下の席から時計回り（＝左どなりへ回る順）に6つ。
+// 各席 { role, sub, cls（'pick' 目立たせる／'dim' うすく）, btn（D の札を置く）, chip（ブラインドの額） }
+function tutTable(t){
+  const n = t.seats.length;
+  return (t.label ? '<div class="row-label"><span>' + t.label + '</span></div>' : '') + '<div class="tt"><div class="tt-box"><div class="tt-felt"><span>' + (t.center || '') + '</span></div>'
+    + t.seats.map((st, i) => {
+      const a = (90 + 360 * i / n) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+      const at = (rx, ry) => 'left:' + (50 + rx * c).toFixed(1) + '%;top:' + (50 + ry * sn).toFixed(1) + '%';
+      return '<div class="tt-seat ' + (st.cls || '') + '" style="' + at(40, 39) + '"><b>' + st.role + '</b><span>' + (st.sub || '&nbsp;') + '</span></div>'
+        + (st.btn ? '<div class="tt-d" style="' + at(24, 17) + '">D</div>' : '')
+        + (st.chip ? '<div class="tt-chip" style="' + at(24, 17) + '">' + st.chip + '</div>' : '');
+    }).join('') + '</div></div>';
 }
 function tutRow(cards, eq){ return '<div class="tut-vrow"><div class="cards-row">' + cards.map(tutCard).join('') + '</div>' + (eq ? '<span class="tut-eq">' + eq + '</span>' : '') + '</div>'; }
 
@@ -2666,6 +2695,14 @@ function tutLessons(){
   const which = L('どちらの手が強い？', 'Which hand is stronger?', '¿Qué mano es más fuerte?', '哪一手比較強？', '어느 핸드가 더 강할까요?');
   const ACTS = ['check', 'call', 'raise', 'fold'].map(actName);
   const RF = [playLabel('raise'), playLabel('fold')];
+  // 席とブラインドの図。k 回目（0 から）のテーブル。席の A〜F さんは下から時計回りに固定し、役目がボタンといっしょに左へ動く
+  // o.pick：目立たせる人、o.chips：ブラインドの札を出すか、o.order：話す順の数字を出す順番（このときは名前の代わりに数字）
+  const ROLE6 = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];
+  const seatTable = (k, o) => tutTable({ center: o.center, seats: [0, 1, 2, 3, 4, 5].map(i => {
+    const role = ROLE6[(i - k + 6) % 6], n = o.order ? o.order.indexOf(role) + 1 : 0;
+    return { role, sub: o.order ? J(n + '番目') : J('ABCDEF'[i] + 'さん'), cls: o.pick === i || n === 1 || n === 6 ? 'pick' : '',
+      btn: role === 'BTN', chip: role === 'SB' ? '0.5BB' : role === 'BB' ? '1BB' : '' };
+  }) });
   return [
     // 1. ゲームの流れ
     { title: L('ゲームの流れ', 'How a hand works', 'Cómo se juega una mano', '一手牌的流程', '한 판의 흐름'),
@@ -2752,26 +2789,33 @@ function tutLessons(){
     { title: L('席とブラインド', 'Seats and blinds', 'Asientos y ciegas', '位置與盲注', '자리와 블라인드'),
       sub: L('BTN・SB・BB と話す順番', 'BTN, SB, BB and the order of play', 'BTN, SB, BB y el orden de juego', 'BTN、SB、BB 與行動順序', 'BTN·SB·BB와 말하는 순서'),
       pages: [
-        '<dl class="tut-dl">'
-        + '<dt>BTN</dt><dd>' + L('ボタン。ディーラー役の目印で、1回ごとに左へ1つずつ動きます。', 'The button marks the dealer position. It moves one seat to the left every hand.', 'El botón marca la posición del repartidor. Se mueve un asiento a la izquierda en cada mano.', '按鈕位，莊家位置的標記，每手牌往左移一個位置。', '버튼. 딜러 자리의 표시로, 한 판마다 왼쪽으로 한 칸씩 옮겨 갑니다.') + '</dd>'
-        + '<dt>SB</dt><dd>' + L('スモールブラインド。BTN の左。BB の半分を、カードを見る前に賭けます。', 'Small blind, left of the button. Puts in half the big blind before seeing any cards.', 'Ciega pequeña, a la izquierda del botón. Pone la mitad de la ciega grande antes de ver las cartas.', '小盲注，在 BTN 左邊。看牌前先下大盲注的一半。', '스몰 블라인드. BTN 왼쪽. 카드를 보기 전에 BB의 절반을 냅니다.') + '</dd>'
-        + '<dt>BB</dt><dd>' + L('ビッグブラインド。SB の左。決まった額を、カードを見る前に賭けます。', 'Big blind, left of the small blind. Puts in a fixed amount before seeing any cards.', 'Ciega grande, a la izquierda de la ciega pequeña. Pone una cantidad fija antes de ver las cartas.', '大盲注，在 SB 左邊。看牌前先下固定金額。', '빅 블라인드. SB 왼쪽. 카드를 보기 전에 정해진 금액을 냅니다.') + '</dd></dl>'
-        + '<p>' + L('ブラインドがあるので、毎回かならず奪い合うチップがあります。', 'Because of the blinds, there are always chips to win.', 'Gracias a las ciegas, siempre hay fichas en juego.', '因為有盲注，每一手牌都一定有籌碼可以爭奪。', '블라인드가 있어서 매번 다툴 칩이 있습니다.') + '</p>',
-        // BB で数える（まだ日本語だけ）
-        '<p><b>' + J('チップは「BB 何回分」で数える') + '</b></p>'
-        + '<p>' + J('ポーカーでは、持ち点や賭け金を「BB の何回分か」で数えるのがふつうです。お店でもネットでも攻略記事でも、この数え方を使います。') + '</p>'
+        // どのページも「1文の説明 → 図か箇条書き → 補足（うすい字）」の形にそろえる（まだ日本語だけ）
+        '<p>' + J('テーブルを上から見た図です。3つの席に役目があります。') + '</p>'
+        + seatTable(0, { center: J('↻ 左どなりへ<br>順に回る') })
         + '<ul class="tut-ul">'
-        + '<li>' + J('<b>100BB</b>：BB の100回分。BB が 200円のテーブルなら 20,000円です。') + '</li>'
+        + '<li>' + J('<b>BTN</b>：ボタン（D）の席。') + '</li>'
+        + '<li>' + J('<b>SB</b>：BTN の左。カードを見る前に 0.5BB を出す。') + '</li>'
+        + '<li>' + J('<b>BB</b>：SB の左。カードを見る前に 1BB を出す。') + '</li></ul>',
+        // 「次の回へ」を押すと、図のテーブルが1回分進む
+        '<p>' + J('1回終わるごとに、ボタン（D）が左どなりへ1つ動きます。') + '</p>'
+        + seatTable(tutSpin % 6, { center: J((tutSpin + 1) + '回目'), pick: 0 })
+        + '<div class="tt-now"><span>' + J('A さんは今 <b>' + ROLE6[(6 - tutSpin % 6) % 6] + '</b>') + '</span>'
+        + '<button type="button" class="btn-menu tt-spin" data-go="spin">' + J('次の回へ') + '</button></div>'
+        + '<p class="tut-note">' + J('6回で一周し、全員が同じ回数ずつ BTN・SB・BB になります。') + '</p>',
+        '<p>' + J('チップは「BB の何回分か」で数えます。お店でもネットでも同じです。') + '</p>'
+        + '<ul class="tut-ul">'
+        + '<li>' + J('<b>100BB</b>：BB の100回分。BB が 200円なら 20,000円。') + '</li>'
         + '<li>' + J('<b>2.5BB にレイズ</b>：BB の2.5倍の額にレイズすること。') + '</li>'
-        + '<li>' + J('SB は BB の半分なので <b>0.5BB</b> です。') + '</li></ul>'
-        + '<p class="tut-note">' + J('テーブルごとに賭け金の単位が違っても、同じものさしで比べられます。このアプリでも、持ち点と賭け金はすべて BB で表します。') + '</p>',
-        '<p>' + L('6人のテーブルでは、席をこう呼びます（話す順）。', 'At a six-player table the seats are named like this (in order of play).', 'En una mesa de seis, los asientos se llaman así (en orden de juego).', '6人桌的位置這樣稱呼（依行動順序）。', '6인 테이블에서는 자리를 이렇게 부릅니다(말하는 순서).') + '</p>'
-        + '<div class="seat-row">' + POS.map(p => '<div class="seat"><b>' + p + '</b></div>').join('') + '</div>'
-        + '<ul class="tut-ul" style="margin-top:10px">'
-        + '<li>' + L('プリフロップは UTG から話し、BB が最後です。', 'Preflop, UTG acts first and the BB acts last.', 'En el preflop habla primero UTG y la BB la última.', '翻牌前由 UTG 先行動，BB 最後。', '프리플롭은 UTG부터 말하고 BB가 마지막입니다.') + '</li>'
-        + '<li>' + L('フロップから先は SB から話し、BTN が最後です。', 'From the flop on, the SB acts first and the BTN acts last.', 'Desde el flop habla primero la SB y el BTN el último.', '翻牌之後由 SB 先行動，BTN 最後。', '플롭부터는 SB부터 말하고 BTN이 마지막입니다.') + '</li></ul>',
+        + '<li>' + J('<b>0.5BB</b>：SB の額。BB の半分。') + '</li></ul>'
+        + '<p class="tut-note">' + J('このアプリでも、持ち点と賭け金はすべて BB で表します。') + '</p>',
+        '<p>' + J('プリフロップ（2枚だけのとき）は、UTG が最初、BB が最後に話します。') + '</p>'
+        + seatTable(0, { center: J('プリフロップ'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'] })
+        + '<p class="tut-note">' + J('ブラインドの2人は、先に出しているかわりに最後に話せます。') + '</p>',
+        '<p>' + J('フロップから先は、SB が最初、BTN が最後に話します。') + '</p>'
+        + seatTable(0, { center: J('フロップから先'), order: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'] })
+        + '<p class="tut-note">' + J('BTN は、フロップから先はいつも最後に話せます。') + '</p>',
         '<p>' + L('あとから話す方が有利です。相手が何をしたかを見てから決められるからです。', 'Acting later is an advantage, because you see what others do before you decide.', 'Hablar después es una ventaja: ves lo que hacen los demás antes de decidir.', '越晚行動越有利，因為可以先看對手怎麼做再決定。', '나중에 말하는 쪽이 유리합니다. 상대가 무엇을 했는지 보고 결정할 수 있기 때문입니다.') + '</p>'
-        + '<p>' + L('だから BTN がいちばん有利な席です。前の席ほど不利なので、強い手だけで参加します。', 'That makes the BTN the best seat. Earlier seats are at a disadvantage, so they play only strong hands.', 'Por eso el BTN es el mejor asiento. Los asientos anteriores están en desventaja y juegan solo manos fuertes.', '所以 BTN 是最有利的位置。越前面的位置越不利，只用強牌參與。', '그래서 BTN이 가장 유리한 자리입니다. 앞자리일수록 불리하므로 강한 패로만 참여합니다.') + '</p>'
+        + '<p class="tut-note">' + L('だから BTN がいちばん有利な席です。前の席ほど不利なので、強い手だけで参加します。', 'That makes the BTN the best seat. Earlier seats are at a disadvantage, so they play only strong hands.', 'Por eso el BTN es el mejor asiento. Los asientos anteriores están en desventaja y juegan solo manos fuertes.', '所以 BTN 是最有利的位置。越前面的位置越不利，只用強牌參與。', '그래서 BTN이 가장 유리한 자리입니다. 앞자리일수록 불리하므로 강한 패로만 참여합니다.') + '</p>'
       ],
       quiz: [
         { seats: { label: J('テーブルの席（回る順）'), order: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] }, q: L('プリフロップで最初に話す席は？', 'Who acts first preflop?', '¿Quién habla primero en el preflop?', '翻牌前最先行動的位置是？', '프리플롭에서 가장 먼저 말하는 자리는?'), choices: ['UTG', 'BTN', 'SB', 'BB'], ans: 0,
@@ -2934,11 +2978,14 @@ function tutClick(e){
   if(!go) return;
   const ls = tutPos ? tutLessons()[tutPos.li] : null;
   switch(go.dataset.go){
+    case 'spin': tutSpin++; break;
     case 'prev':
+      tutSpin = 0;
       // 説明のページを1つ戻る。最初のページなら、レッスンの一覧へ
       if(tutPos.page > 0) tutPos.page--; else tutPos = null;
       break;
     case 'page':
+      tutSpin = 0;
       if(tutPos.page < ls.pages.length - 1) tutPos.page++; else { tutPos.qi = 0; tutPos.picked = null; }
       break;
     case 'nextLesson': tutStartLesson(tutPos.li + 1); return;
