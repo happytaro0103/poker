@@ -5,6 +5,8 @@
 このファイルは、このリポジトリで作業する Claude が最初に読むメモです。
 GitHub Pages では公開しません（`_config.yml` の `exclude` で外しています）。
 
+**全アプリ共通の決まり（進め方・新しいゲームを作るときの進め方）は、親ページのリポジトリ（happytaro0103/happytaro0103.github.io）の `CLAUDE.md` にまとめています。あわせて従う。**
+
 ## このアプリ
 - テキサスホールデム（ポーカー）の判断を練習するトレーナー。公開先は https://happytaro0103.github.io/poker/
 - 親ページ（ゲーム学習トレーナー、リポジトリ happytaro0103.github.io）の中の1つのアプリ。兄弟アプリはブラックジャック（happytaro0103/blackjack）とバカラ（happytaro0103/baccarat）。
