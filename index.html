@@ -1534,11 +1534,11 @@ footer .footer-links a:not(:first-child) {
   #liveView .lv-cards .card{ width:20px; height:28px; }
   #liveView .lv-cards .card .rank-top{ font-size:0.62rem; }
   #liveView .lv-cards .card .suit-mid{ font-size:0.66rem; }
-  #liveView .lv-board .card{ width:40px; height:56px; padding:2px 3px; }
+  #liveView .lv-board .card{ width:36px; height:50px; padding:2px 3px; }
   #liveView .lv-board .card .rank-top, #liveView .lv-board .card .rank-bottom{ font-size:0.78rem; }
   #liveView .lv-board .card .suit-mid{ font-size:1.05rem; }
   .lv-hero{ padding:3px; }
-  #liveView .lv-hero-cards .card{ width:42px; height:60px; padding:2px 4px; }
+  #liveView .lv-hero-cards .card{ width:38px; height:54px; padding:2px 4px; }
   #liveView .lv-hero-cards .card .rank-top, #liveView .lv-hero-cards .card .rank-bottom{ font-size:0.82rem; }
   #liveView .lv-hero-cards .card .suit-mid{ font-size:1.15rem; }
   .lv-msg{ margin:4px 0; }
@@ -1546,6 +1546,10 @@ footer .footer-links a:not(:first-child) {
   #liveView .lv-actions button.choice{ padding:7px 4px; }
   #liveView .stats{ margin-bottom:2px; }
 }
+.lv-hint{ display:block; font-weight:700; }
+.lv-hint:empty{ display:none; }
+.lv-hint.ok{ color:var(--correct); }
+.lv-hint.ng{ color:#f08a86; }
 .lv-actions{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; width:100%; max-width:440px; margin:0 auto; }
 .lv-actions .lv-next{ grid-column:1 / -1; }
 button.tut-guide{ width:100%; text-align:left; font-family:inherit; cursor:pointer; }
@@ -1673,6 +1677,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   <div class="stats">
     <span>ハンド: <b id="lvHands">0</b></span>
     <span>収支: <b id="lvNet">±0BB</b></span>
+    <span>表どおり: <b id="lvOpenRate">-</b></span>
   </div>
   <div class="lv-table">
     <div class="lv-opps" id="lvOpps"></div>
@@ -1685,7 +1690,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       <div class="lv-hero-info" id="lvHeroInfo"></div>
     </div>
   </div>
-  <div class="lv-msg" id="lvMsg" aria-live="polite"></div>
+  <div class="lv-msg" aria-live="polite"><span id="lvMsg"></span><span class="lv-hint" id="lvHint"></span></div>
   <div class="lv-actions" id="lvActions"></div>
 </div>
 
@@ -2090,7 +2095,7 @@ let currentStreak = num(savedState.currentStreak), bestStreak = num(savedState.b
 let groupStats = { early:{total:0,correct:0}, late:{total:0,correct:0}, blind:{total:0,correct:0} };
 if(savedState.groupStats) Object.keys(groupStats).forEach(k => { const g = savedState.groupStats[k]; if(g) groupStats[k] = { total:num(g.total), correct:num(g.correct) }; });
 function buildStateObject(){
-  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, tutorial: { done: tutState.done } };
+  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, tutorial: { done: tutState.done }, live: lvSession };
 }
 function saveState(){
   if(!storageOK) return;
@@ -2136,7 +2141,7 @@ document.getElementById('importFileInput').addEventListener('change', (e) => { c
 
 // 学習記録を削除: 成績を消す（設定は残す）
 document.getElementById('resetStatsBtn').addEventListener('click', () => {
-  if(!confirm(L('学習記録を削除しますか？\n出題数・正答率・席ごとの成績・入門の進み具合が消えます。元に戻せません。', 'Delete your learning records?\nYour played count, accuracy, stats by seat and progress in the basics will be deleted. This cannot be undone.', '¿Borrar tu registro de aprendizaje?\nSe borrarán las preguntas respondidas, la precisión, las estadísticas por asiento y el progreso de lo básico. No se puede deshacer.', '要刪除學習紀錄嗎？\n出題數、正確率、各位置的成績與入門進度將被刪除，且無法復原。', '학습 기록을 삭제할까요?\n출제 수·정답률·자리별 성적·입문 진행 상황이 삭제됩니다. 되돌릴 수 없습니다.'))) return;
+  if(!confirm(L('学習記録を削除しますか？\n出題数・正答率・席ごとの成績・入門の進み具合・実戦の成績が消えます。元に戻せません。', 'Delete your learning records?\nYour played count, accuracy, stats by seat, progress in the basics and Live play results will be deleted. This cannot be undone.', '¿Borrar tu registro de aprendizaje?\nSe borrarán las preguntas respondidas, la precisión, las estadísticas por asiento, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '要刪除學習紀錄嗎？\n出題數、正確率、各位置的成績、入門進度與實戰成績將被刪除，且無法復原。', '학습 기록을 삭제할까요?\n출제 수·정답률·자리별 성적·입문 진행 상황·실전 성적이 삭제됩니다. 되돌릴 수 없습니다.'))) return;
   if(storageOK){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
   location.reload();
 });
@@ -2152,7 +2157,7 @@ function resetTexts(){
   setText('dataMoveLabel', L('別の端末に移す', 'Move to another device', 'Pasar a otro dispositivo', '移到其他裝置', '다른 기기로 옮기기'));
   setText('resetSettingsBtn', L('設定を初期値に戻す', 'Restore default settings', 'Restablecer ajustes', '恢復預設設定', '설정을 초기값으로'));
   setText('resetStatsBtn', L('削除する', 'Delete', 'Borrar', '刪除', '삭제'));
-  setText('resetNote', L('出題数・正答率・席ごとの成績・入門の進み具合を消します。元に戻せません。', 'Deletes your played count, accuracy, stats by seat and progress in the basics. This cannot be undone.', 'Borra las preguntas respondidas, la precisión, las estadísticas por asiento y el progreso de lo básico. No se puede deshacer.', '刪除出題數、正確率、各位置的成績與入門進度，且無法復原。', '출제 수·정답률·자리별 성적·입문 진행 상황을 삭제합니다. 되돌릴 수 없습니다.'));
+  setText('resetNote', L('出題数・正答率・席ごとの成績・入門の進み具合・実戦の成績を消します。元に戻せません。', 'Deletes your played count, accuracy, stats by seat, progress in the basics and Live play results. This cannot be undone.', 'Borra las preguntas respondidas, la precisión, las estadísticas por asiento, el progreso de lo básico y los resultados de las partidas. No se puede deshacer.', '刪除出題數、正確率、各位置的成績、入門進度與實戰成績，且無法復原。', '출제 수·정답률·자리별 성적·입문 진행 상황·실전 성적을 삭제합니다. 되돌릴 수 없습니다.'));
 }
 resetTexts();
 
@@ -2840,7 +2845,9 @@ function scoreName(s){
 const LV_ORDER = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];   // BTN から左回り
 let LV = null;          // 今のハンド
 let lvBtn = Math.floor(Math.random() * 6);
-let lvSession = { hands: 0, net: 0 };
+// 実戦の成績（学習記録に保存）：ハンド数・通算収支（BB）・前の全員が降りた場面で表どおりに選んだ数
+const lvSaved = savedState.live || {};
+let lvSession = { hands: num(lvSaved.hands), net: num(lvSaved.net), openTotal: num(lvSaved.openTotal), openCorrect: num(lvSaved.openCorrect) };
 let lvTimer = null;
 
 function lvPosOf(seat, btn){ return LV_ORDER[(seat - btn + 6) % 6]; }
@@ -2856,7 +2863,7 @@ function lvStartHand(){
   const deck = lvNewDeck();
   const players = [];
   for(let s = 0; s < 6; s++) players.push({ seat:s, pos:lvPosOf(s, lvBtn), stack:LV_STACK, cards:[deck.pop(), deck.pop()], bet:0, total:0, folded:false, allin:false, acted:false, last:'', hero:s === 0 });
-  LV = { players, deck, board:[], street:0, curBet:0, minRaise:LV_BB, toAct:-1, over:false, result:null, log:'', heroOpenSpot:null };
+  LV = { players, deck, board:[], street:0, curBet:0, minRaise:LV_BB, toAct:-1, over:false, result:null, log:'', hint:null };
   const sb = players.find(p => p.pos === 'SB'), bb = players.find(p => p.pos === 'BB');
   lvPut(sb, LV_SB); sb.last = J('SB ') + bbText(LV_SB);
   lvPut(bb, LV_BB); bb.last = J('BB ') + bbText(LV_BB);
@@ -2969,9 +2976,10 @@ function lvFinish(){
   winners.forEach(p => { p.won = share; });
   const hero = LV.players[0];
   const net = ((hero.won || 0) - hero.total) / 2;
-  lvSession.hands++; lvSession.net += net;
+  lvSession.hands++; lvSession.net = Math.round((lvSession.net + net) * 10) / 10;
+  saveState();
   const names = winners.map(p => p.hero ? J('あなた') : p.pos).join('・');
-  LV.result = { show, net, text: names + J(' の勝ち') + (show ? J('（') + scoreName(winners[0].score) + J('）') : '') + J('：ポット ') + bbText(pot) };
+  LV.result = { show, net, text: names + (winners.length === 1 && winners[0].hero ? J('の勝ち') : J(' の勝ち')) + (show ? J('（') + scoreName(winners[0].score) + J('）') : '') + J('：ポット ') + bbText(pot) };
   lvRender();
 }
 
@@ -3062,11 +3070,35 @@ function lvCpuPost(p, o, raise, passive){
 
 // --- 画面 ---
 function lvSmallCard(c, hidden){ return hidden ? '<div class="card back"></div>' : cardHTML(c); }
+// 判断の手助け：前の全員が降りた場面（判断練習と同じ場面）で、表どおりに選んだかを出す
+function lvIsOpenSpot(hero){
+  if(LV.street !== 0 || LV.curBet !== LV_BB || hero.pos === 'BB') return false;
+  return LV.players.every(p => p.hero || p.pos === 'SB' || p.pos === 'BB' || p.folded || !p.acted)
+    && LV.players.every(p => p.hero || p.pos === 'SB' || p.pos === 'BB' || p.bet === 0);
+}
+function lvCheckOpen(hero, a){
+  if(!lvIsOpenSpot(hero) || !OPEN_RANGE[hero.pos]) return;
+  const hc = lvHc(hero), want = correctPlay(hero.pos, hc);
+  const did = a === 'raise' ? 'raise' : a === 'fold' ? 'fold' : 'call';
+  const ok = did === want;
+  lvSession.openTotal++; if(ok) lvSession.openCorrect++;
+  saveState();
+  let text;
+  const what = hero.pos + J(' で ') + hc + (want === 'raise' ? J(' は参加する手') : J(' は参加しない手'));
+  if(ok) text = J('✓ 表どおり（') + what + J('）');
+  else if(did === 'call' && want === 'raise') text = J('✗ 表では レイズ（コールより、レイズで入るのが基本）');
+  else text = J('✗ 表では ') + playLabel(want) + J('（') + what + J('）');
+  LV.hint = { ok, text };
+}
 function lvRender(){
   if(!LV) return;
   const hero = LV.players[0];
   setText('lvHands', lvSession.hands);
   setText('lvNet', bbSigned(lvSession.net));
+  setText('lvOpenRate', rateText(lvSession.openCorrect, lvSession.openTotal));
+  const hintEl = document.getElementById('lvHint');
+  hintEl.className = 'lv-hint' + (LV.hint ? (LV.hint.ok ? ' ok' : ' ng') : '');
+  hintEl.textContent = LV.hint ? LV.hint.text : '';
   // 相手5人（あなたの左隣から順に）
   document.getElementById('lvOpps').innerHTML = [1, 2, 3, 4, 5].map(s => {
     const p = LV.players[s];
@@ -3117,6 +3149,7 @@ document.getElementById('lvActions').addEventListener('click', (e) => {
   const b = e.target.closest('[data-lv]'); if(!b || !LV) return;
   if(b.dataset.lv === 'next'){ lvStartHand(); return; }
   if(LV.toAct !== 0 || LV.over) return;
+  lvCheckOpen(LV.players[0], b.dataset.lv);
   lvAct(LV.players[0], b.dataset.lv, +b.dataset.to || 0);
   LV.toAct = 1;
   lvNext();
