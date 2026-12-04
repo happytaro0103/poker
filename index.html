@@ -1750,9 +1750,9 @@ const I18N = {
  "es": {
   "pSeats": "Asientos (orden de juego)",
   "pYou": "Tu mano",
-  "a_raise": "Raise",
-  "a_fold": "Fold",
-  "kbd": "Teclado: R Raise / F Fold / Enter Siguiente",
+  "a_raise": "Subir",
+  "a_fold": "Retirarse",
+  "kbd": "Teclado: R Subir / F Retirarse / Enter Siguiente",
   "next": "Siguiente pregunta",
   "siteParent": "Game Learning Trainer",
   "storageWarning": "El guardado está desactivado en este dispositivo (navegación privada, etc.). Tu progreso no se registrará.",
@@ -1796,9 +1796,9 @@ const I18N = {
  "zh-Hant": {
   "pSeats": "座位（行動順序）",
   "pYou": "你的手牌",
-  "a_raise": "Raise",
-  "a_fold": "Fold",
-  "kbd": "鍵盤：R Raise / F Fold / Enter 下一題",
+  "a_raise": "加注",
+  "a_fold": "棄牌",
+  "kbd": "鍵盤：R 加注 / F 棄牌 / Enter 下一題",
   "next": "下一題",
   "siteParent": "Game Learning Trainer",
   "storageWarning": "此裝置無法儲存資料（例如正在使用私密瀏覽）。你的進度不會被記錄。",
@@ -2156,13 +2156,13 @@ function cardHTML(card){
 }
 
 // ---------- 言葉 ----------
-function playLabel(a){ return a === 'raise' ? L('レイズ', 'Raise', 'Raise', 'Raise', '레이즈') : L('フォールド', 'Fold', 'Fold', 'Fold', '폴드'); }
+function playLabel(a){ return a === 'raise' ? L('レイズ', 'Raise', 'Subir', '加注', '레이즈') : L('フォールド', 'Fold', 'Retirarse', '棄牌', '폴드'); }
 function handName(hc){
   const n = hc[0] + hc[1];
-  if(hc.length === 2) return L(n + '（ポケットペア）', n + ' (pocket pair)', n + ' (pocket pair)', n + '（pocket pair）', n + '(포켓 페어)');
+  if(hc.length === 2) return L(n + '（ポケットペア）', n + ' (pocket pair)', n + ' (pareja de mano)', n + '（口袋對）', n + '(포켓 페어)');
   return hc[2] === 's'
-    ? L(n + ' スーテッド（同じマーク）', n + ' suited (same suit)', n + ' suited (mismo palo)', n + ' suited（同花色）', n + ' 수티드(같은 무늬)')
-    : L(n + ' オフスーツ（違うマーク）', n + ' offsuit (different suits)', n + ' offsuit (distinto palo)', n + ' offsuit（不同花色）', n + ' 오프수트(다른 무늬)');
+    ? L(n + ' スーテッド（同じマーク）', n + ' suited (same suit)', n + ' suited (mismo palo)', n + ' 同花（花色相同）', n + ' 수티드(같은 무늬)')
+    : L(n + ' オフスーツ（違うマーク）', n + ' offsuit (different suits)', n + ' offsuit (distinto palo)', n + ' 不同花（花色不同）', n + ' 오프수트(다른 무늬)');
 }
 function seatText(p){
   const pct = rangePct(p);
@@ -2171,7 +2171,7 @@ function seatText(p){
     HJ: L('HJ は後ろに4人います。UTG より少しだけ広く参加します（全体の約' + pct + '%）。', 'HJ has four players behind. You play slightly more hands than from UTG (about ' + pct + '% of hands).', 'HJ tiene cuatro jugadores detrás. Juegas algunas manos más que desde UTG (alrededor del ' + pct + '%).', 'HJ 後面有4人。比 UTG 稍微多參與一些（約' + pct + '%）。', 'HJ는 뒤에 4명이 있습니다. UTG보다 조금 더 넓게 참여합니다(약 ' + pct + '%).'),
     CO: L('CO は後ろに3人。後ろの席に近く有利なので、参加する手を広げられます（全体の約' + pct + '%）。', 'CO has three players behind. Being close to the last seat is an advantage, so you can open more hands (about ' + pct + '%).', 'CO tiene tres jugadores detrás. Estar cerca del último asiento es una ventaja, así que puedes abrir más manos (alrededor del ' + pct + '%).', 'CO 後面有3人。接近最後的位置較有利，可以擴大參與的手牌（約' + pct + '%）。', 'CO는 뒤에 3명. 마지막 자리에 가까워 유리하므로 참여하는 패를 넓힐 수 있습니다(약 ' + pct + '%).'),
     BTN: L('BTN（ボタン）は、このあと毎回最後に話せる一番有利な席です。後ろはブラインドの2人だけなので、多くの手で参加します（全体の約' + pct + '%）。', 'The button (BTN) acts last on every later round, the best seat. Only the two blinds are behind, so you play many hands (about ' + pct + '%).', 'El botón (BTN) habla último en todas las rondas siguientes: el mejor asiento. Solo quedan las dos ciegas detrás, así que juegas muchas manos (alrededor del ' + pct + '%).', 'BTN（按鈕位）之後每輪都最後行動，是最有利的位置。後面只剩兩個盲注，所以用很多手牌參與（約' + pct + '%）。', 'BTN(버튼)은 이후 매번 마지막에 말할 수 있는 가장 유리한 자리입니다. 뒤에는 블라인드 2명뿐이므로 많은 패로 참여합니다(약 ' + pct + '%).'),
-    SB: L('SB は相手が BB の1人だけですが、このあと毎回先に話す不利な席です。BTN より少し狭く、参加するときはレイズします（全体の約' + pct + '%）。', 'SB faces only the BB, but acts first on every later round, a disadvantage. Play a little tighter than the button, and raise when you play (about ' + pct + '%).', 'La SB solo se enfrenta a la BB, pero habla primero en todas las rondas siguientes, una desventaja. Juega algo más cerrado que el botón y haz raise cuando juegues (alrededor del ' + pct + '%).', 'SB 只面對 BB 一人，但之後每輪都先行動，是不利的位置。比 BTN 稍微緊一點，參與時就 raise（約' + pct + '%）。', 'SB는 상대가 BB 1명뿐이지만 이후 매번 먼저 말하는 불리한 자리입니다. BTN보다 조금 좁게, 참여할 때는 레이즈합니다(약 ' + pct + '%).')
+    SB: L('SB は相手が BB の1人だけですが、このあと毎回先に話す不利な席です。BTN より少し狭く、参加するときはレイズします（全体の約' + pct + '%）。', 'SB faces only the BB, but acts first on every later round, a disadvantage. Play a little tighter than the button, and raise when you play (about ' + pct + '%).', 'La SB solo se enfrenta a la BB, pero habla primero en todas las rondas siguientes, una desventaja. Juega algo más cerrado que el botón y sube cuando juegues (alrededor del ' + pct + '%).', 'SB 只面對 BB 一人，但之後每輪都先行動，是不利的位置。比 BTN 稍微緊一點，參與時就加注（約' + pct + '%）。', 'SB는 상대가 BB 1명뿐이지만 이후 매번 먼저 말하는 불리한 자리입니다. BTN보다 조금 좁게, 참여할 때는 레이즈합니다(약 ' + pct + '%).')
   }[p];
 }
 // 同じ仲間の手（ペア／同じ上のカードのスーテッド／オフスーツ）のうち、この席で参加するもの
@@ -2180,17 +2180,17 @@ function familyText(pos, hc){
   let members, fam;
   if(hc.length === 2){
     members = [...RANKS].map(r => r + r);
-    fam = L('ポケットペア', 'Pocket pairs', 'Las pocket pairs', 'Pocket pair', '포켓 페어');
+    fam = L('ポケットペア', 'Pocket pairs', 'las parejas de mano', '口袋對', '포켓 페어');
   } else {
     const hi = hc[0], s = hc[2];
     members = [...RANKS].slice(rIdx(hi) + 1).map(r => hi + r + s);
     const h = hi;
     fam = s === 's'
-      ? L(h + ' のスーテッド', h + 'x suited', h + 'x suited', h + 'x suited', h + ' 수티드')
-      : L(h + ' のオフスーツ', h + 'x offsuit', h + 'x offsuit', h + 'x offsuit', h + ' 오프수트');
+      ? L(h + ' のスーテッド', h + 'x suited', h + 'x suited', h + 'x 同花', h + ' 수티드')
+      : L(h + ' のオフスーツ', h + 'x offsuit', h + 'x offsuit', h + 'x 不同花', h + ' 오프수트');
   }
   const inc = members.filter(m => R.has(m));
-  if(inc.length === 0) return L('この席では、' + fam + 'は参加しません。', 'From this seat, ' + fam + ' are not played.', 'Desde este asiento, ' + fam.charAt(0).toLowerCase() + fam.slice(1) + ' no se juegan.', '在這個位置，' + fam + '不參與。', '이 자리에서는 ' + fam + '로 참여하지 않습니다.');
+  if(inc.length === 0) return L('この席では、' + fam + 'は参加しません。', 'From this seat, ' + fam + ' are not played.', 'Desde este asiento, ' + fam + ' no se juegan.', '在這個位置，' + fam + '不參與。', '이 자리에서는 ' + fam + '로 참여하지 않습니다.');
   // 続いている所ごとにまとめる（上から続くものは「◯以上」）
   const runs = []; let cur = [];
   members.forEach(m => { if(R.has(m)) cur.push(m); else if(cur.length){ runs.push(cur); cur = []; } });
@@ -2200,7 +2200,7 @@ function familyText(pos, hc){
     if(run[0] === members[0] && run.length > 1) return L(nm(run[run.length - 1]) + ' 以上', nm(run[run.length - 1]) + ' or better', nm(run[run.length - 1]) + ' o mejor', nm(run[run.length - 1]) + ' 以上', nm(run[run.length - 1]) + ' 이상');
     return run.length === 1 ? nm(run[0]) : nm(run[0]) + '〜' + nm(run[run.length - 1]);
   });
-  return L('この席では、' + fam + 'は ' + parts.join('・') + ' で参加します。', 'From this seat, ' + fam + ' are played with ' + parts.join(', ') + '.', 'Desde este asiento, ' + fam.charAt(0).toLowerCase() + fam.slice(1) + ' se juegan con ' + parts.join(', ') + '.', '在這個位置，' + fam + '用 ' + parts.join('、') + ' 參與。', '이 자리에서는 ' + fam + '를 ' + parts.join(', ') + '로 참여합니다.');
+  return L('この席では、' + fam + 'は ' + parts.join('・') + ' で参加します。', 'From this seat, ' + fam + ' are played with ' + parts.join(', ') + '.', 'Desde este asiento, ' + fam + ' se juegan con ' + parts.join(', ') + '.', '在這個位置，' + fam + '用 ' + parts.join('、') + ' 參與。', '이 자리에서는 ' + fam + '를 ' + parts.join(', ') + '로 참여합니다.');
 }
 
 // ---------- 画面 ----------
@@ -2214,12 +2214,12 @@ function renderSeats(){
   const me = POS.indexOf(curQ.pos);
   posRowEl.innerHTML = POS.map((p, i) => {
     const st = i === me ? 'me' : (i < me ? 'folded' : 'wait');
-    const sub = i === me ? L('あなた', 'You', 'Tú', '你', '나') : (i < me ? L('降りた', 'Folded', 'Fold', 'Fold', '폴드') : '');
+    const sub = i === me ? L('あなた', 'You', 'Tú', '你', '나') : (i < me ? L('降りた', 'Folded', 'Retirado', '棄牌', '폴드') : '');
     return '<div class="seat ' + st + '"><b>' + p + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
   }).join('');
   setText('questionText', curQ.pos === 'UTG'
     ? L('あなたは最初に話す席です。参加しますか？', 'You are first to act. Do you play?', 'Hablas primero. ¿Juegas?', '你是第一個行動的人。要參與嗎？', '가장 먼저 말하는 자리입니다. 참여할까요?')
-    : L('前の全員が降りました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores hicieron fold. ¿Juegas?', '前面的人全部 fold 了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?'));
+    : L('前の全員が降りました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores se retiraron. ¿Juegas?', '前面的人全部棄牌了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?'));
 }
 function updateStats(){
   setText('statTotal', statTotal);
@@ -2247,10 +2247,10 @@ playChoices.forEach(btn => btn.addEventListener('click', () => {
     r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
     r.textContent = ok
       ? L('正解！ ' + playLabel(ans) + ' です。', 'Correct! ' + playLabel(ans) + '.', '¡Correcto! ' + playLabel(ans) + '.', '答對了！正確做法是' + playLabel(ans) + '。', '정답! ' + playLabel(ans) + '입니다.')
-      : L('不正解。正解は ' + playLabel(ans) + ' です。', 'Not quite. The right play is ' + playLabel(ans) + '.', 'No exactamente. La jugada correcta es ' + playLabel(ans) + '.', '答錯了。正確做法是' + playLabel(ans) + '。', '오답. 정답은 ' + playLabel(ans) + '입니다.');
+      : L('不正解。正解は ' + playLabel(ans) + ' です。', 'Not quite. The right play is ' + playLabel(ans) + '.', 'No exactamente. La jugada correcta es ' + playLabel(ans).toLowerCase() + '.', '答錯了。正確做法是' + playLabel(ans) + '。', '오답. 정답은 ' + playLabel(ans) + '입니다.');
     setText('modalHand', q.pos + '・' + handName(q.hc));
     document.getElementById('modalExplain').innerHTML = seatText(q.pos) + '<br>' + familyText(q.pos, q.hc)
-      + '<span class="rule-context">' + L('目安：6人のテーブル、持ち点は BB の100倍。参加するときは BB の2〜3倍にレイズします。T は 10 のことです。', 'Guide: 6-player table, stacks of 100 big blinds. When you play, raise to 2–3 big blinds. T means 10.', 'Referencia: mesa de 6, fichas de 100 ciegas grandes. Cuando juegues, haz raise a 2–3 ciegas grandes. T significa 10.', '參考：6人桌，籌碼為大盲的100倍。參與時 raise 到大盲的2〜3倍。T 代表 10。', '기준: 6인 테이블, 칩은 BB의 100배. 참여할 때는 BB의 2~3배로 레이즈합니다. T는 10입니다.') + '</span>';
+      + '<span class="rule-context">' + L('目安：6人のテーブル、持ち点は BB の100倍。参加するときは BB の2〜3倍にレイズします。T は 10 のことです。', 'Guide: 6-player table, stacks of 100 big blinds. When you play, raise to 2–3 big blinds. T means 10.', 'Referencia: mesa de 6, fichas de 100 ciegas grandes. Cuando juegues, sube a 2–3 ciegas grandes. T significa 10.', '參考：6人桌，籌碼為大盲的100倍。參與時加注到大盲的2〜3倍。T 代表 10。', '기준: 6인 테이블, 칩은 BB의 100배. 참여할 때는 BB의 2~3배로 레이즈합니다. T는 10입니다.') + '</span>';
   };
   lastResultRender();
   updateStats();
