@@ -2642,6 +2642,19 @@ function actName(a){
 
 function tutLessons(){
   const RN = rankNames();
+  // 役の説明（RN と同じ順）と、カードの例
+  const RD = [L('A・K・Q・J・10 の同じマーク', 'A-K-Q-J-10 of one suit', 'A-K-Q-J-10 del mismo palo', '同花色的 A、K、Q、J、10', '같은 무늬의 A·K·Q·J·10'),
+           L('同じマークで5つ続いた数字', 'Five in a row of one suit', 'Cinco seguidas del mismo palo', '同花色的5張連續牌', '같은 무늬로 5장 연속'),
+           L('同じ数字が4枚', 'Four cards of one rank', 'Cuatro cartas del mismo valor', '4張相同點數', '같은 숫자 4장'),
+           L('スリーカード＋ワンペア', 'Three of a kind plus a pair', 'Un trío más una pareja', '三條加一對', '트리플 + 원 페어'),
+           L('同じマークが5枚', 'Five cards of one suit', 'Cinco cartas del mismo palo', '5張相同花色', '같은 무늬 5장'),
+           L('5つ続いた数字', 'Five in a row', 'Cinco seguidas', '5張連續點數', '5장 연속 숫자'),
+           L('同じ数字が3枚', 'Three cards of one rank', 'Tres cartas del mismo valor', '3張相同點數', '같은 숫자 3장'),
+           L('ペアが2組', 'Two pairs', 'Dos parejas', '2組對子', '페어 2개'),
+           L('同じ数字が2枚', 'Two cards of one rank', 'Dos cartas del mismo valor', '2張相同點數', '같은 숫자 2장'),
+           L('どの役もない（いちばん大きいカードで比べる）', 'No hand: compare your highest card', 'Nada: se compara la carta más alta', '什麼牌型都沒有（比最大的牌）', '아무 족보도 없음(가장 높은 카드로 비교)')];
+  const RX = [['As', 'Ks', 'Qs', 'Js', 'Ts'], ['9h', '8h', '7h', '6h', '5h'], ['Qs', 'Qh', 'Qd', 'Qc', '7d'], ['8s', '8h', '8d', 'Kc', 'Ks'], ['2h', '6h', '9h', 'Jh', 'Kh'],
+               ['5c', '6d', '7s', '8h', '9c'], ['7s', '7h', '7d', 'Kc', '2d'], ['Kc', 'Kd', '4s', '4h', '9c'], ['Td', 'Tc', 'Ah', '8s', '3c'], ['Ah', 'Qd', '9s', '6c', '3h']];
   const hA = L('手 A', 'Hand A', 'Mano A', '手牌 A', '핸드 A'), hB = L('手 B', 'Hand B', 'Mano B', '手牌 B', '핸드 B');
   const AB = ['A', 'B'];
   const which = L('どちらの手が強い？', 'Which hand is stronger?', '¿Qué mano es más fuerte?', '哪一手比較強？', '어느 핸드가 더 강할까요?');
@@ -2686,21 +2699,9 @@ function tutLessons(){
       sub: L('ハイカードからロイヤルフラッシュまで', 'From high card to royal flush', 'De carta alta a escalera real', '從高牌到皇家同花順', '하이카드부터 로열 플러시까지'),
       pages: [
         '<p>' + L('役は10種類。上ほど強い役です。', 'There are ten kinds of hands. The higher in the list, the stronger.', 'Hay diez tipos de jugadas. Cuanto más arriba, más fuerte.', '牌型共10種，越上面越強。', '족보는 10가지입니다. 위로 갈수록 강합니다.') + '</p><ol class="tut-ol">'
-        + [L('A・K・Q・J・10 の同じマーク', 'A-K-Q-J-10 of one suit', 'A-K-Q-J-10 del mismo palo', '同花色的 A、K、Q、J、10', '같은 무늬의 A·K·Q·J·10'),
-           L('同じマークで5つ続いた数字', 'Five in a row of one suit', 'Cinco seguidas del mismo palo', '同花色的5張連續牌', '같은 무늬로 5장 연속'),
-           L('同じ数字が4枚', 'Four cards of one rank', 'Cuatro cartas del mismo valor', '4張相同點數', '같은 숫자 4장'),
-           L('スリーカード＋ワンペア', 'Three of a kind plus a pair', 'Un trío más una pareja', '三條加一對', '트리플 + 원 페어'),
-           L('同じマークが5枚', 'Five cards of one suit', 'Cinco cartas del mismo palo', '5張相同花色', '같은 무늬 5장'),
-           L('5つ続いた数字', 'Five in a row', 'Cinco seguidas', '5張連續點數', '5장 연속 숫자'),
-           L('同じ数字が3枚', 'Three cards of one rank', 'Tres cartas del mismo valor', '3張相同點數', '같은 숫자 3장'),
-           L('ペアが2組', 'Two pairs', 'Dos parejas', '2組對子', '페어 2개'),
-           L('同じ数字が2枚', 'Two cards of one rank', 'Dos cartas del mismo valor', '2張相同點數', '같은 숫자 2장'),
-           L('どの役もない（いちばん大きいカードで比べる）', 'No hand: compare your highest card', 'Nada: se compara la carta más alta', '什麼牌型都沒有（比最大的牌）', '아무 족보도 없음(가장 높은 카드로 비교)')
-          ].map((d, i) => '<li><b>' + RN[i] + '</b>：' + d + '</li>').join('') + '</ol>',
-        '<p><b>' + RN[3] + '</b></p>' + tutRow(['Qs', 'Qh', 'Qd', '3c', '3s'])
-        + '<p><b>' + RN[4] + '</b></p>' + tutRow(['2h', '6h', '9h', 'Jh', 'Kh']),
-        '<p><b>' + RN[5] + '</b></p>' + tutRow(['5c', '6d', '7s', '8h', '9c'])
-        + '<p><b>' + RN[7] + '</b></p>' + tutRow(['Kc', 'Kd', '4s', '4h', '9c']),
+        + RD.map((d, i) => '<li><b>' + RN[i] + '</b>：' + d + '</li>').join('') + '</ol>',
+        // 10種類すべてを、カードの例で見せる（1ページに2つずつ。強い順）
+        ...[0, 2, 4, 6, 8].map(i => [i, i + 1].map(k => '<p><b>' + (k + 1) + '. ' + RN[k] + '</b>：' + RD[k] + '</p>' + tutRow(RX[k])).join('')),
         '<p>' + L('同じ役どうしなら、数字の大きい方が勝ちです。数字の強さは A がいちばん上で、K・Q・J・10…2 の順です。', 'When two hands are the same kind, the higher cards win. Ace is highest, then K, Q, J, 10 and down to 2.', 'Si dos jugadas son del mismo tipo, gana la de cartas más altas. El As es la más alta; luego K, Q, J, 10 y así hasta el 2.', '同樣的牌型，點數大的贏。A 最大，接著是 K、Q、J、10…2。', '같은 족보끼리는 숫자가 큰 쪽이 이깁니다. A가 가장 높고, K·Q·J·10…2 순입니다.') + '</p>'
         + '<p>' + L('マーク（♠♥♦♣）に強さの違いはありません。役も数字もまったく同じなら引き分けで、賭け金を分けます。', 'Suits (♠♥♦♣) have no ranking. If the hands are exactly equal, it is a tie and the chips are split.', 'Los palos (♠♥♦♣) no tienen orden. Si las jugadas son exactamente iguales, es empate y se reparten las fichas.', '花色（♠♥♦♣）沒有大小之分。牌型和點數完全一樣就是平手，平分籌碼。', '무늬(♠♥♦♣)에는 강약이 없습니다. 족보와 숫자가 완전히 같으면 무승부로 칩을 나눕니다.') + '</p>'
         + '<p class="tut-note">' + L('A は 5・4・3・2 とつなげて、いちばん小さいストレート（A-2-3-4-5）にも使えます。', 'An Ace can also go low to make the smallest straight, A-2-3-4-5.', 'El As también puede ir abajo para la escalera más baja, A-2-3-4-5.', 'A 也可以接 2、3、4、5，組成最小的順子（A-2-3-4-5）。', 'A는 5·4·3·2와 이어서 가장 작은 스트레이트(A-2-3-4-5)에도 쓸 수 있습니다.') + '</p>'
