@@ -2726,7 +2726,7 @@ function tutLessons(){
   const ROLE6 = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];
   const seatTable = (k, o) => tutTable({ center: o.center, seats: [0, 1, 2, 3, 4, 5].map(i => {
     const role = ROLE6[(i - k + 6) % 6], n = o.order ? o.order.indexOf(role) + 1 : 0;
-    return { role, sub: o.order ? J(n + '番目') : NAMES6[i], cls: o.pick === i || n === 1 || n === 6 ? 'pick' : '',
+    return { role, sub: o.order ? J(n + '番目') : (o.folded || []).includes(role) ? J('降りた') : NAMES6[i], cls: o.pick === i || n === 1 || n === 6 ? 'pick' : (o.folded || []).includes(role) ? 'dim' : '',
       btn: role === 'BTN', chip: role === 'SB' ? '0.5BB' : role === 'BB' ? '1BB' : '' };
   }) });
   return [
@@ -2873,9 +2873,19 @@ function tutLessons(){
     { title: L('ハンド表の覚え方', 'Learning the hand chart', 'Cómo aprender la tabla de manos', '起手牌表的記法', '핸드 표 익히는 법'),
       sub: L('丸暗記しなくて大丈夫', 'No need to memorize it all', 'No hace falta memorizarla', '不用死背', '통째로 외우지 않아도 됩니다'),
       pages: [
-        '<p>' + L('「判断練習」と「ハンド表」は、前の全員が降りたときに、' + playLabel('raise') + 'で参加するか' + playLabel('fold') + 'するかを決める場面です。', 'The Decision drill and the Hand chart cover one situation: everyone before you folded, and you decide to raise or fold.', 'La Práctica de jugadas y la Tabla de manos tratan una situación: todos los anteriores se retiraron y decides si subir o retirarte.', '「判斷練習」和「起手牌表」都是在前面的人全部棄牌時，決定要' + playLabel('raise') + '參與還是' + playLabel('fold') + '。', '「판단 연습」과 「핸드 표」는 앞사람이 모두 폴드했을 때 레이즈로 참여할지 폴드할지 정하는 장면입니다.') + '</p>'
-        + '<p>' + L('表は、全部を丸暗記しなくて大丈夫です。プロでも1マスずつ覚えているわけではありません。大まかな形をつかめば十分です。', 'You do not need to memorize every cell. Even pros do not learn it square by square. Getting the overall shape is enough.', 'No hace falta memorizar cada casilla. Ni los profesionales la aprenden casilla por casilla. Basta con captar la forma general.', '表不用全部死背。就算是職業玩家，也不是一格一格記的。掌握大致的形狀就夠了。', '표를 통째로 외우지 않아도 됩니다. 프로도 한 칸씩 외우지는 않습니다. 대략적인 모양만 잡으면 충분합니다.') + '</p>',
-        '<p><b>' + L('覚え方のコツ', 'Tips', 'Consejos', '記憶訣竅', '익히는 요령') + '</b></p><ul class="tut-ul">'
+        // 判断練習の場面を図で（まだ日本語だけ）
+        '<p>' + J('判断練習とハンド表は、自分より前の人が全員降りたときの場面です。') + '</p>'
+        + seatTable(1, { center: J('プリフロップ'), pick: 0, folded: ['UTG', 'HJ'] })
+        + '<p class="tt-now">' + J('あなたは CO。前の UTG・HJ が降りました。') + '</p>'
+        + '<p class="tut-note">' + J('ここで、レイズで参加するか、フォールド（降りる）するかを決めます。') + '</p>',
+        // 手の書き方（まだ日本語だけ）
+        '<p>' + J('表では、自分の2枚をこう書きます。') + '</p>'
+        + tutRow(['8s', '8h'], J('ポケットペア：同じ数字（88）'))
+        + tutRow(['As', 'Ks'], J('スーテッド：同じマーク（AKs）'))
+        + tutRow(['Ah', 'Kd'], J('オフスーツ：違うマーク（AKo）'))
+        + '<p class="tut-note">' + J('s は「同じマーク」、o は「違うマーク」の印。マークの種類（♠♥♦♣）は関係ありません。') + '</p>',
+        '<p>' + L('表は、全部を丸暗記しなくて大丈夫です。プロでも1マスずつ覚えているわけではありません。大まかな形をつかめば十分です。', 'You do not need to memorize every cell. Even pros do not learn it square by square. Getting the overall shape is enough.', 'No hace falta memorizar cada casilla. Ni los profesionales la aprenden casilla por casilla. Basta con captar la forma general.', '表不用全部死背。就算是職業玩家，也不是一格一格記的。掌握大致的形狀就夠了。', '표를 통째로 외우지 않아도 됩니다. 프로도 한 칸씩 외우지는 않습니다. 대략적인 모양만 잡으면 충분합니다.') + '</p>',
+        '<p>' + L('覚え方のコツ', 'Tips', 'Consejos', '記憶訣竅', '익히는 요령') + '</p><ul class="tut-ul">'
         + '<li>' + L('大きいカード同士（AA・KK・AK など）は、どの席でも参加します。表の左上です。', 'Big cards together (AA, KK, AK and so on) are played from every seat. That is the top left of the chart.', 'Las cartas altas juntas (AA, KK, AK…) se juegan desde cualquier asiento. Es la esquina superior izquierda.', '大牌組合（AA、KK、AK 等）在任何位置都參與，就是表的左上角。', '높은 카드끼리(AA·KK·AK 등)는 어느 자리에서나 참여합니다. 표의 왼쪽 위입니다.') + '</li>'
         + '<li>' + L('後ろの席ほど、参加する手が右下へ広がります（UTG 約' + rangePct('UTG') + '% → BTN 約' + rangePct('BTN') + '%）。', 'The later the seat, the further the played hands spread toward the bottom right (UTG about ' + rangePct('UTG') + '% → BTN about ' + rangePct('BTN') + '%).', 'Cuanto más tarde el asiento, más se extienden las manos hacia abajo a la derecha (UTG alrededor del ' + rangePct('UTG') + '% → BTN alrededor del ' + rangePct('BTN') + '%).', '位置越後面，參與的手牌越往右下擴大（UTG 約' + rangePct('UTG') + '% → BTN 約' + rangePct('BTN') + '%）。', '뒷자리일수록 참여하는 핸드가 오른쪽 아래로 넓어집니다(UTG 약 ' + rangePct('UTG') + '% → BTN 약 ' + rangePct('BTN') + '%).') + '</li>'
         + '<li>' + L('ポケットペアは、前の席では 66 以上、BTN と SB では全部参加します。', 'Pocket pairs: 66 or better from early seats, all of them from the BTN and SB.', 'Parejas de mano: 66 o mejor en los primeros asientos, todas desde el BTN y la SB.', '口袋對在前面位置是 66 以上，BTN 和 SB 則全部參與。', '포켓 페어는 앞자리에서는 66 이상, BTN과 SB에서는 전부 참여합니다.') + '</li>'
@@ -2883,11 +2893,11 @@ function tutLessons(){
         + '<p>' + L('迷ったら「前の席は強い手だけ、後ろの席は広く」。境目の手を少し間違えても、大きな損にはなりません。問題を解いていくうちに、よく出る手から自然に身につきます。', 'When in doubt: strong hands only from early seats, wider from late seats. Small mistakes on borderline hands cost little, and you will pick up the common hands as you practice.', 'Ante la duda: solo manos fuertes en los primeros asientos y más amplio en los últimos. Fallar en manos límite cuesta poco, y aprenderás las manos comunes al practicar.', '猶豫時就記住「前面位置只玩強牌，後面位置玩得廣」。邊緣手牌稍微錯一點也不會大虧。多做練習，常見的手牌自然就會記住。', '헷갈리면 「앞자리는 강한 패만, 뒷자리는 넓게」. 경계에 있는 핸드를 조금 틀려도 큰 손해는 아닙니다. 문제를 풀다 보면 자주 나오는 핸드부터 자연스럽게 익혀집니다.') + '</p>'
       ],
       quiz: [
-        { rows: [['UTG', ['Ah', 'As']]], q: L('UTG で前の全員が降りました。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
+        { seats: { label: J('行動する順'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'UTG' }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['Ah', 'As']]], q: L('あなたは UTG（最初に行動する席）です。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
           why: L('AA はいちばん強い手です。どの席でも参加します。', 'AA is the strongest hand. Play it from every seat.', 'AA es la mano más fuerte. Se juega desde cualquier asiento.', 'AA 是最強的手牌，任何位置都參與。', 'AA는 가장 강한 핸드입니다. 어느 자리에서나 참여합니다.') },
-        { rows: [['UTG', ['7d', '2c']]], q: L('UTG で前の全員が降りました。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 1,
+        { seats: { label: J('行動する順'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'UTG' }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['7d', '2c']]], q: L('あなたは UTG（最初に行動する席）です。どうする？', 'You are UTG and everyone before you folded. What do you do?', 'Estás en UTG y todos los anteriores se retiraron. ¿Qué haces?', '你在 UTG，前面的人全部棄牌。要怎麼做？', 'UTG에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 1,
           why: L('72 の違うマークは、表のいちばん右下。どの席でも降ります。', '72 offsuit sits in the far bottom right of the chart. Fold it from every seat.', '72 offsuit está en la esquina inferior derecha. Se tira desde cualquier asiento.', '72 不同花在表的最右下角，任何位置都棄牌。', '72 오프수트는 표의 맨 오른쪽 아래입니다. 어느 자리에서나 폴드합니다.') },
-        { rows: [['BTN', ['2s', '2h']]], q: L('BTN で前の全員が降りました。どうする？', 'You are on the BTN and everyone before you folded. What do you do?', 'Estás en el BTN y todos los anteriores se retiraron. ¿Qué haces?', '你在 BTN，前面的人全部棄牌。要怎麼做？', 'BTN에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
+        { seats: { label: J('行動する順'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], me: 'BTN', folded: ['UTG', 'HJ', 'CO'] }, rows: [[L('あなた', 'You', 'Tú', '你', '나'), ['2s', '2h']]], q: L('あなたは BTN。前の UTG・HJ・CO が降りました。どうする？', 'You are on the BTN and everyone before you folded. What do you do?', 'Estás en el BTN y todos los anteriores se retiraron. ¿Qué haces?', '你在 BTN，前面的人全部棄牌。要怎麼做？', 'BTN에서 앞사람이 모두 폴드했습니다. 어떻게 할까요?'), choices: RF, ans: 0,
           why: L('BTN では、ポケットペアは全部参加します。前の席なら 22 は降ります。', 'From the BTN, play every pocket pair. From early seats, 22 is a fold.', 'Desde el BTN se juegan todas las parejas de mano. En los primeros asientos, 22 se tira.', '在 BTN，口袋對全部參與。前面位置的話 22 要棄牌。', 'BTN에서는 포켓 페어를 전부 참여합니다. 앞자리라면 22는 폴드합니다.') },
         { seats: { label: L('席（行動する順）', 'Seats (in turn order)', 'Asientos (orden de turno)', '位置（行動順）', '자리(말하는 순서)'), order: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], pick: ['UTG', 'BTN'] }, q: L('参加する手が広いのはどちらの席？', 'Which seat plays more hands?', '¿Qué asiento juega más manos?', '哪個位置參與的手牌比較多？', '참여하는 핸드가 더 넓은 자리는?'), choices: ['UTG', 'BTN'], ans: 1,
           why: L('BTN です（約' + rangePct('BTN') + '%）。UTG は約' + rangePct('UTG') + '%の強い手だけです。', 'The BTN (about ' + rangePct('BTN') + '%). UTG plays only about ' + rangePct('UTG') + '%, the strong hands.', 'El BTN (alrededor del ' + rangePct('BTN') + '%). UTG solo juega alrededor del ' + rangePct('UTG') + '%, las manos fuertes.', '是 BTN（約' + rangePct('BTN') + '%）。UTG 只玩約' + rangePct('UTG') + '%的強牌。', 'BTN입니다(약 ' + rangePct('BTN') + '%). UTG는 약 ' + rangePct('UTG') + '%의 강한 패만 참여합니다.') }
