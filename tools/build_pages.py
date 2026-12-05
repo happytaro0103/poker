@@ -11,7 +11,7 @@ import content_ja
 
 BASE = "https://happytaro0103.github.io/poker/"
 SITE = "https://happytaro0103.github.io/"
-CSS_VER = "1"
+CSS_VER = "2"
 ICON_VER = "1"
 TODAY = datetime.date.today().isoformat()
 PUBLISHED = "2026-12-04"
@@ -98,7 +98,7 @@ def page(lang, fn, C):
     if fn in ARTICLES:
         i_ = ARTICLES.index(fn)
         prog = (f'<div class="tut-prog" role="img" aria-label="{i_ + 1}/{len(ARTICLES)}">'
-                + "".join('<i class="d"></i>' if k <= i_ else '<i></i>' for k in range(len(ARTICLES))) + '</div>')
+                + "".join('<i class="d"></i>' if k < i_ else ('<i class="c"></i>' if k == i_ else '<i></i>') for k in range(len(ARTICLES))) + '</div>')
         if i_ + 1 < len(ARTICLES):
             nf = ARTICLES[i_ + 1]
             after += (f'\n<a class="next-card" href="./{nf}"><span class="next-label">{L["next"]}</span>'
@@ -176,6 +176,12 @@ def page(lang, fn, C):
 document.addEventListener('touchmove',function(e){{if(e.touches.length>1)e.preventDefault();}},{{passive:false}});
 var lt=0,st=null;document.addEventListener('touchstart',function(e){{st=e.touches.length===1?{{x:e.touches[0].clientX,y:e.touches[0].clientY}}:null;}},{{passive:true}});
 document.addEventListener('touchend',function(e){{var c=e.changedTouches[0];if(!st||!c||Math.abs(c.clientX-st.x)>=10||Math.abs(c.clientY-st.y)>=10)return;var n=Date.now();if(n-lt<350&&!e.target.closest('select,input,textarea')){{e.preventDefault();var t=e.target.closest('button,a,summary,label');if(t)t.click();}}lt=n;}},{{passive:false}});}})();
+</script>
+<script>
+/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方） */
+(function(){{var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){{var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}}
+s.addEventListener('scroll',u,{{passive:true}});window.addEventListener('resize',u);u();}})();
 </script>
 </body>
 </html>
