@@ -3165,10 +3165,13 @@ function tutSlideIn(dir){
   if(tutReduceMotion.matches || !tutBody.animate) return;
   tutBody.animate([{ transform: 'translateX(' + (dir * 48) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
 }
-// 横スワイプ：左へ＝次へ、右へ＝戻る。説明のページだけ（練習問題は、答えずに進まないようボタンだけ）。
+// 横スワイプ：左へ＝次へ、右へ＝戻る。レッスンの説明のページの中だけ（練習問題は、答えずに進まないようボタンだけ）。
+// 最初のページで右へ・最後のページで左へは、めくらずに元の位置へ戻す（レッスンの一覧へ出る・練習問題へ入るのはボタンだけ。知らないうちに場面が変わらないように）。
 // はっきり横に動かしたときだけ（縦のスクロールを優先）。画面の端から始めた動きは、端末の「戻る」の動きなので受けない
 (function(){
   let sx = 0, sy = 0, st = 0, dx = 0, mode = null;   // mode：null（まだ決めていない）／'h'（横）／'v'（縦。何もしない）
+  // dx の向きにめくると、レッスンの説明のページの外へ出るか（最初のページで右へ・最後のページで左へ）
+  const tutAtEnd = (d) => { if(!tutPos) return true; const n = tutLessons()[tutPos.li].pages.length; return d > 0 ? tutPos.page === 0 : tutPos.page >= n - 1; };
   const canSwipe = () => !!(tutPos && tutPos.qi < 0) && !tutModal.classList.contains('show');
   // 中身が横にスクロールする部品（幅の広い表など）の上では、その部品のスクロールを優先する
   const inHScroll = (el) => { for(; el && el !== tutBody; el = el.parentElement){ if(el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; } return false; };
@@ -3188,6 +3191,8 @@ function tutSlideIn(dir){
       if(mode === 'v') return;
     }
     dx = mx;
+    // 行き止まりの向き（最初のページで右へ・最後のページで左へ）は、少ししか動かさない
+    if(tutAtEnd(dx)) dx = dx * 0.3;
     // 指に合わせてページを横に動かす（さわった瞬間に、横に動かせると分かるように）
     if(!tutReduceMotion.matches){ tutBody.style.transition = 'none'; tutBody.style.transform = 'translateX(' + (dx * 0.85) + 'px)'; tutBody.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 600)); }
   }, { passive: true });
@@ -3195,7 +3200,7 @@ function tutSlideIn(dir){
     if(mode !== 'h'){ mode = null; return; }
     mode = null;
     const v = Math.abs(dx) / Math.max(1, Date.now() - st);   // 速さ（px／ミリ秒）
-    const go = Math.abs(dx) > 60 || (Math.abs(dx) > 25 && v > 0.5);
+    const go = !tutAtEnd(dx) && (Math.abs(dx) > 60 || (Math.abs(dx) > 25 && v > 0.5));
     const reset = () => { tutBody.style.transition = ''; tutBody.style.transform = ''; tutBody.style.opacity = ''; };
     if(!go){
       // 少しだけ動かしたときは、元の位置に戻す
