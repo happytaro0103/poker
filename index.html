@@ -1167,6 +1167,10 @@ footer .footer-links a:not(:first-child) {
   .tut-lesson small{ display:block; color:var(--muted); font-size:calc(0.76rem * var(--ts-ui)); line-height:1.4; }
   .tut-lesson .st{ margin-left:auto; padding-left:6px; font-size:calc(0.72rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; }
   .tut-card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; }
+  /* 説明のページは横スワイプでもめくれる。縦のスクロールはそのまま、横の動きはスクリプトで受ける */
+  .tut-body.swipe{ touch-action:pan-y; }
+  /* はじめてのときだけ出す、スワイプでめくれることの案内 */
+  .tut-swipe-hint{ text-align:center; color:var(--muted); font-size:calc(0.8rem * var(--ts)); margin:0 0 6px; }
   .tut-card p, .tut-card li, .tut-card dd{ font-size:calc(0.92rem * var(--ts)); line-height:1.7; }
   .tut-card p{ margin:0 0 8px; }
   .tut-card p:last-child{ margin-bottom:0; }
@@ -2223,7 +2227,7 @@ function scheduleCorrect(it){
     '下次確認：' + days + '天後（第' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '階段）。', '다음 확인은 ' + days + '일 후입니다(' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '단계).');
 }
 function buildStateObject(){
-  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff }, live: lvSession };
+  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff, swiped: !!tutState.swiped }, live: lvSession };
 }
 function saveState(){
   if(!storageOK) return;
@@ -2678,6 +2682,7 @@ if(savedState.tutorial && typeof savedState.tutorial === 'object'){
   if(Array.isArray(savedState.tutorial.done)) tutState.done = savedState.tutorial.done.filter(n => Number.isInteger(n) && n >= 0 && n < TUT_COUNT);
   tutState.started = !!savedState.tutorial.started || tutState.done.length > 0;
   tutState.resumeOff = !!savedState.tutorial.resumeOff;
+  tutState.swiped = !!savedState.tutorial.swiped;   // スワイプでめくったことがある（スワイプの案内を出さない）
 }
 function tutSave(){ saveState(); }
 function tutDoneCount(){ return tutState.done.length; }
@@ -3058,7 +3063,8 @@ function tutRender(){
     if(tutPos.qi < 0){
       const last = tutPos.page >= ls.pages.length - 1;
       h = '<h2 class="tut-h">' + num + ls.title + '</h2><div class="tut-card">' + ls.pages[tutPos.page] + '</div>';
-      foot = btnBack(last
+      // はじめてのときだけ（最初のレッスンの1ページ目。一度スワイプしたら出さない）、ボタンのすぐ上に、スワイプでもめくれることを知らせる
+      foot = (tutPos.li === 0 && tutPos.page === 0 && !tutState.swiped ? '<p class="tut-swipe-hint">' + J('← 左右にスワイプしてもめくれます →') + '</p>' : '') + btnBack(last
           ? L('練習問題へ（' + ls.quiz.length + '問）', 'Practice questions (' + ls.quiz.length + ')', 'Preguntas de práctica (' + ls.quiz.length + ')', '練習題（' + ls.quiz.length + '題）', '연습 문제(' + ls.quiz.length + '문제)')
           : L('次へ', 'Next', 'Siguiente', '下一頁', '다음'));
     } else if(tutPos.qi >= ls.quiz.length){
@@ -3085,6 +3091,7 @@ function tutRender(){
     }
   }
   tutBody.classList.toggle('quiz', !!(tutPos && tutPos.qi >= 0 && tutPos.qi < lessons[tutPos.li].quiz.length));
+  tutBody.classList.toggle('swipe', !!(tutPos && tutPos.qi < 0));
   tutBody.innerHTML = h;
   tutBody.scrollTop = 0;
   const tf = document.getElementById('tutFoot');
@@ -3132,13 +3139,8 @@ function tutClick(e){
   if(!go) return;
   const ls = tutPos ? tutLessons()[tutPos.li] : null;
   switch(go.dataset.go){
-    case 'prev':
-      // 説明のページを1つ戻る。最初のページなら、レッスンの一覧へ
-      if(tutPos.page > 0) tutPos.page--; else tutPos = null;
-      break;
-    case 'page':
-      if(tutPos.page < ls.pages.length - 1) tutPos.page++; else { tutPos.qi = 0; tutPos.picked = null; }
-      break;
+    case 'prev': tutTurn(-1); return;
+    case 'page': tutTurn(1); return;
     case 'nextLesson': tutStartLesson(tutPos.li + 1); return;
     case 'play': tutPos = null; document.getElementById('btnGoPlay').click(); return;
     case 'chart': tutPos = null; document.getElementById('btnGoChart').click(); return;
@@ -3146,6 +3148,67 @@ function tutClick(e){
   tutRender();
 }
 tutBody.addEventListener('click', tutClick);
+// 説明のページをめくる（dir：1＝次へ、-1＝戻る）。ボタンでもスワイプでも同じ。
+// 戻るは、最初のページならレッスンの一覧へ。次へは、最後のページなら練習問題へ
+function tutTurn(dir){
+  if(!tutPos || tutPos.qi >= 0) return;
+  const ls = tutLessons()[tutPos.li];
+  if(dir < 0){ if(tutPos.page > 0) tutPos.page--; else tutPos = null; }
+  else if(tutPos.page < ls.pages.length - 1) tutPos.page++;
+  else { tutPos.qi = 0; tutPos.picked = null; }
+  tutRender();
+  tutSlideIn(dir);
+}
+// 新しいページを横からすべり込ませる（ページが横に並んでいると分かるように。ボタンで進んだときも同じ）
+const tutReduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+function tutSlideIn(dir){
+  if(tutReduceMotion.matches || !tutBody.animate) return;
+  tutBody.animate([{ transform: 'translateX(' + (dir * 48) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+}
+// 横スワイプ：左へ＝次へ、右へ＝戻る。説明のページだけ（練習問題は、答えずに進まないようボタンだけ）。
+// はっきり横に動かしたときだけ（縦のスクロールを優先）。画面の端から始めた動きは、端末の「戻る」の動きなので受けない
+(function(){
+  let sx = 0, sy = 0, st = 0, dx = 0, mode = null;   // mode：null（まだ決めていない）／'h'（横）／'v'（縦。何もしない）
+  const canSwipe = () => !!(tutPos && tutPos.qi < 0) && !tutModal.classList.contains('show');
+  // 中身が横にスクロールする部品（幅の広い表など）の上では、その部品のスクロールを優先する
+  const inHScroll = (el) => { for(; el && el !== tutBody; el = el.parentElement){ if(el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; } return false; };
+  tutBody.addEventListener('touchstart', (e) => {
+    mode = null; dx = 0;
+    if(e.touches.length !== 1 || !canSwipe()) { mode = 'v'; return; }
+    const t = e.touches[0];
+    if(t.clientX < 24 || t.clientX > window.innerWidth - 24 || inHScroll(e.target)) { mode = 'v'; return; }
+    sx = t.clientX; sy = t.clientY; st = Date.now();
+  }, { passive: true });
+  tutBody.addEventListener('touchmove', (e) => {
+    if(mode === 'v' || e.touches.length !== 1) return;
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if(mode === null){
+      if(Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.2 ? 'h' : 'v';
+      if(mode === 'v') return;
+    }
+    dx = mx;
+    // 指に合わせてページを横に動かす（さわった瞬間に、横に動かせると分かるように）
+    if(!tutReduceMotion.matches){ tutBody.style.transition = 'none'; tutBody.style.transform = 'translateX(' + (dx * 0.85) + 'px)'; tutBody.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 600)); }
+  }, { passive: true });
+  const end = () => {
+    if(mode !== 'h'){ mode = null; return; }
+    mode = null;
+    const v = Math.abs(dx) / Math.max(1, Date.now() - st);   // 速さ（px／ミリ秒）
+    const go = Math.abs(dx) > 60 || (Math.abs(dx) > 25 && v > 0.5);
+    const reset = () => { tutBody.style.transition = ''; tutBody.style.transform = ''; tutBody.style.opacity = ''; };
+    if(!go){
+      // 少しだけ動かしたときは、元の位置に戻す
+      if(!tutReduceMotion.matches){ tutBody.style.transition = 'transform .18s ease-out, opacity .18s ease-out'; tutBody.style.transform = ''; tutBody.style.opacity = ''; setTimeout(reset, 200); }
+      return;
+    }
+    reset();
+    if(!tutState.swiped){ tutState.swiped = true; tutSave(); }
+    tutTurn(dx < 0 ? 1 : -1);
+  };
+  tutBody.addEventListener('touchend', end);
+  tutBody.addEventListener('touchcancel', end);
+})();
 document.getElementById('tutFoot').addEventListener('click', tutClick);
 updateTutMenu();
 
