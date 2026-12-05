@@ -2200,11 +2200,12 @@ function dayStartAfter(n){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDa
 // 問題の覚え方：プリフロップは「席と手」、フロップ以降は「種類と全部のカード」
 function questionKey(q){ return q.k === 'pf' ? 'pf|' + q.t + '|' + q.hero.join('') + '|' + q.board.join('') + '|' + (q.size || 0) + '|' + (q.opp || '') : q.pos + '|' + q.hc; }
 const PF_CARD = /^[AKQJT2-9][shdc]$/;
-function pfCopy(q){ const o = { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.t === 'call' ? q.size : 0 }; if(q.t === 'raise') o.opp = q.opp; return o; }
+const PF_OPP_T = ['raise', 'bluff', 'catch'];   // 相手のタイプが出る問題
+function pfCopy(q){ const o = { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.t === 'call' ? q.size : 0 }; if(PF_OPP_T.includes(q.t)) o.opp = q.opp; return o; }
 // 相手のベットの大きさ（ポットに対して）。① の問題で使う
 const PF_SIZES = [{ n:1, d:5, t:'ポットの5分の1' }, { n:1, d:2, t:'ポットの半分' }, { n:2, d:3, t:'ポットの3分の2' }, { n:1, d:1, t:'ポットと同じ額' }];
 function pfQuestionOK(q){
-  return q && q.k === 'pf' && (q.t === 'call' || q.t === 'bet' || (q.t === 'raise' && (q.opp === 'tight' || q.opp === 'loose'))) && Array.isArray(q.hero) && q.hero.length === 2 && Array.isArray(q.board)
+  return q && q.k === 'pf' && (q.t === 'call' || q.t === 'bet' || (PF_OPP_T.includes(q.t) && (q.opp === 'tight' || q.opp === 'loose'))) && Array.isArray(q.hero) && q.hero.length === 2 && Array.isArray(q.board)
     && q.board.length >= 3 && q.board.length <= 5 && q.hero.concat(q.board).every(c => typeof c === 'string' && PF_CARD.test(c))
     && (q.t !== 'call' || (Number.isInteger(q.size) && q.size >= 0 && q.size < PF_SIZES.length));
 }
@@ -2649,7 +2650,7 @@ function pfMakeBet(){
 //    相手のタイプで答えが変わる：慎重な人のレイズは強い手だけ → フォールド。強気な人はあと1枚の手やブラフでもレイズ → コール
 const PF_OPP = {
   tight: { name:'慎重な人', desc:'強い手のときだけ賭ける' },
-  loose: { name:'強気な人', desc:'よく賭ける。ブラフも多い' }
+  loose: { name:'強気な人', desc:'よく賭け、よく付いてくる' }
 };
 const PF_R_BET = 2.8, PF_R_TO = 8.3;   // あなたのベット（ポットの半分）と、相手のレイズ（3倍）
 function pfOnePair(hero, board){
@@ -2673,7 +2674,33 @@ function pfMakeRaise(){
   }
   return null;
 }
-function pfDeal(){ const r = Math.random(); return (r < 1 / 3 ? pfMakeCall() : r < 2 / 3 ? pfMakeBet() : pfMakeRaise()) || pfMakeBet(); }
+// ④ ブラフを考える（リバー。フロップとターンは2人ともチェック）
+//   'bluff'：BB がチェック。あなたは何もない手。慎重な人はよく降りる → ベット（ブラフ）。強気な人は付いてくる → チェック
+//   'catch'：BB がポットと同じ額をベット。あなたはミドルペアかボトムペア。慎重な人の大きな賭けは強い手 → フォールド。強気な人はブラフも多い → コール
+const PF_BLUFF = 3.7;   // ブラフのときのベット（ポットの3分の2）
+function pfMakeRiver(t){
+  const opp = Math.random() < 0.5 ? 'tight' : 'loose';
+  for(let tries = 0; tries < 5000; tries++){
+    const d = pfDeck(); const hero = [pfDraw(d), pfDraw(d)], board = [pfDraw(d), pfDraw(d), pfDraw(d), pfDraw(d), pfDraw(d)];
+    if(!pfBoardDry(board)) continue;
+    const all = hero.concat(board), hv = hero.map(pfVal), bv = board.map(pfVal);
+    if('shdc'.split('').some(x => pfSuitCount(all, x) >= 5) || pfStraightIn(all.map(pfVal))) continue;
+    if(t === 'bluff'){
+      // 何もない手：ペアなし、手の2枚とも場のいちばん大きいカードより小さい
+      if(hv[0] === hv[1] || hv.some(v => bv.includes(v)) || Math.max(...hv) > Math.max(...bv)) continue;
+    } else {
+      const m = pfMade(hero, board);
+      if(!m || m.cls !== 'mid' || hv[0] === hv[1]) continue;   // ミドルペア・ボトムペア
+    }
+    if(pfVal(hero[1]) > pfVal(hero[0])) hero.reverse();
+    return { k:'pf', t, hero, board, size:0, opp };
+  }
+  return null;
+}
+function pfDeal(){
+  const r = Math.random();
+  return (r < 0.2 ? pfMakeCall() : r < 0.4 ? pfMakeBet() : r < 0.6 ? pfMakeRaise() : r < 0.8 ? pfMakeRiver('bluff') : pfMakeRiver('catch')) || pfMakeBet();
+}
 const pfStreetName = (q) => ({ 3:'フロップ', 4:'ターン', 5:'リバー' })[q.board.length];
 const pfR1 = (x) => Math.round(x * 10) / 10;
 function pfBet(q){ const z = PF_SIZES[q.size]; return pfR1(PF_POT * z.n / z.d); }
@@ -2685,7 +2712,8 @@ function pfDrawInfo(q){
   return { name:'ストレートまであと1枚（間の1つ）', outs:4, what:'ストレート', how:'間の1つの数字が来たときだけストレートです。1種類×4枚＝4枚。' };
 }
 function pfAnswer(q){
-  if(q.t === 'raise') return q.opp === 'tight' ? 'fold' : 'call';
+  if(q.t === 'raise' || q.t === 'catch') return q.opp === 'tight' ? 'fold' : 'call';
+  if(q.t === 'bluff') return q.opp === 'tight' ? 'bet' : 'check';
   if(q.t === 'bet') return pfMade(q.hero, q.board).cls === 'strong' ? 'bet' : 'check';
   const need = pfBet(q) / (PF_POT + 2 * pfBet(q)), win = pfDrawInfo(q).outs / 46;
   return win > need ? 'call' : 'fold';
@@ -2693,6 +2721,23 @@ function pfAnswer(q){
 const PF_LABEL = { call:'コール', fold:'フォールド', bet:'ベット', check:'チェック' };
 const pct = (x) => Math.round(x * 100) + '%';
 function pfExplain(q){
+  if(q.t === 'bluff'){
+    const need = PF_BLUFF / (PF_POT + PF_BLUFF);
+    return '<b>あなたの手：何もない手（ハイカード）</b><br>このままチェックして見せ合っても、ほとんど勝てません。勝つには、賭けて相手を降ろす（ブラフ）しかありません。<br>'
+      + 'ポットの3分の2（' + PF_BLUFF + 'BB）を賭けるなら、相手が ' + PF_BLUFF + '÷' + pfR1(PF_POT + PF_BLUFF) + '＝約' + pct(need) + ' より多く降りてくれれば得になります。<br>'
+      + (q.opp === 'tight'
+        ? '<b>慎重な人</b>は、強い手でなければ付いてきません。ここまでチェックしてきたので、強い手ではないことが多く、賭ければよく降りてくれます → ベット（ブラフ）。'
+        : '<b>強気な人</b>は、小さいペアや大きいカード1枚でも「ブラフかも」と付いてきます。何もない手で賭けても降りてくれないので → チェック（あきらめる）。');
+  }
+  if(q.t === 'catch'){
+    const m = pfMade(q.hero, q.board), need = PF_POT / (PF_POT * 3);
+    return '<b>あなたの手：' + m.name + '</b><br>' + m.why + 'ブラフには勝てますが、相手がまともな手を持っていればたいてい負けます。<br>'
+      + (q.opp === 'tight'
+        ? '<b>慎重な人</b>がリバーで大きく賭けるのは、ほとんど強い手のときです。ブラフはめったにないので、この手で勝てることはあまりありません。'
+        : '<b>強気な人</b>は、フラッシュやストレートになり損ねた手でも、大きく賭けて降ろしにきます。ブラフが多く混ざるので、この手でもよく勝てます。')
+      + '<br>コールに必要な勝率：払う額 ' + PF_POT + 'BB ÷ 払ったあとのポット ' + pfR1(PF_POT * 3) + 'BB＝約' + pct(need) + '。'
+      + (q.opp === 'tight' ? '勝てるのはそれより少ないので → フォールド。' : '勝てるのはそれより多いので → コール。');
+  }
   if(q.t === 'raise'){
     const m = pfOnePair(q.hero, q.board), need = pfR1(PF_R_TO - PF_R_BET), total = pfR1(PF_POT + PF_R_TO * 2);
     return '<b>あなたの手：' + m.name + '</b><br>' + m.why + 'ワンペアとしては強い手ですが、レイズされたら相手の手を考え直します。<br>'
@@ -2715,7 +2760,7 @@ function pfExplain(q){
     + (call ? '約' + pct(win) + ' ＞ 約' + pct(need) + ' なので、払う額のわりに完成しやすい → コール。'
             : '約' + pct(win) + ' ＜ 約' + pct(need) + ' なので、払う額のわりに完成しにくい → フォールド。');
 }
-function pfChoices(q){ return q.t === 'bet' ? ['check', 'bet'] : ['fold', 'call']; }
+function pfChoices(q){ return q.t === 'bet' || q.t === 'bluff' ? ['check', 'bet'] : ['fold', 'call']; }
 
 // ---------- 画面 ----------
 const posRowEl = document.getElementById('posRow');
@@ -2739,10 +2784,10 @@ function renderPf(){
   document.getElementById('pfBoard').innerHTML = q.board.map(c => cardHTML(pfParse(c))).join('');
   document.getElementById('pfPot').innerHTML = q.t === 'raise'
     ? 'ポット ' + pfR1(PF_POT + PF_R_BET + PF_R_TO) + 'BB<br><span class="pf-bet">相手のレイズ ' + PF_R_TO + 'BB（3倍）</span>'
-    : 'ポット ' + PF_POT + 'BB' + (q.t === 'call' ? '<br><span class="pf-bet">相手のベット ' + pfBet(q) + 'BB（' + PF_SIZES[q.size].t + '）</span>' : '');
+    : 'ポット ' + PF_POT + 'BB' + (q.t === 'catch' ? '<br><span class="pf-bet">相手のベット ' + PF_POT + 'BB（ポットと同じ額）</span>' : '') + (q.t === 'call' ? '<br><span class="pf-bet">相手のベット ' + pfBet(q) + 'BB（' + PF_SIZES[q.size].t + '）</span>' : '');
   setText('heroLabel', 'あなたの手（BTN）');
-  setText('questionText', q.t === 'raise' ? 'BB がレイズ。付いていきますか？' : q.t === 'call' ? 'BB が賭けてきました。付いていきますか？' : 'BB はチェック。自分から賭けますか？');
-  setText('kbdHint', q.t !== 'bet' ? 'キーボード: C コール / F フォールド / Enter 次へ' : 'キーボード: B ベット / K チェック / Enter 次へ');
+  setText('questionText', q.t === 'raise' ? 'BB がレイズ。付いていきますか？' : q.t === 'call' || q.t === 'catch' ? 'BB が賭けてきました。付いていきますか？' : q.t === 'bluff' ? 'BB はチェック。賭けて降ろしにいきますか？' : 'BB はチェック。自分から賭けますか？');
+  setText('kbdHint', q.t !== 'bet' && q.t !== 'bluff' ? 'キーボード: C コール / F フォールド / Enter 次へ' : 'キーボード: B ベット / K チェック / Enter 次へ');
 }
 function renderSeats(){
   if(!curQ) return;
@@ -2845,9 +2890,13 @@ choicesArea.addEventListener('click', (e) => {
     const r = document.getElementById('modalResult');
     r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
     r.textContent = ok ? '正解！ ' + PF_LABEL[ans] + ' です。' : '不正解。正解は ' + PF_LABEL[ans] + ' です。';
-    setText('modalHand', pfStreetName(q) + '・' + (q.t === 'raise' ? PF_OPP[q.opp].name + 'がレイズ' : q.t === 'call' ? '相手が ' + PF_SIZES[q.size].t + ' をベット' : '相手はチェック'));
+    setText('modalHand', pfStreetName(q) + '・' + (q.t === 'raise' ? PF_OPP[q.opp].name + 'がレイズ' : q.t === 'bluff' ? PF_OPP[q.opp].name + 'がチェック' : q.t === 'catch' ? PF_OPP[q.opp].name + 'が大きくベット' : q.t === 'call' ? '相手が ' + PF_SIZES[q.size].t + ' をベット' : '相手はチェック'));
     document.getElementById('modalExplain').innerHTML = pfExplain(q)
-      + '<span class="rule-context">' + (q.t === 'raise'
+      + '<span class="rule-context">' + (q.t === 'bluff'
+        ? '目安：ブラフは、よく降りる相手（慎重な人）にだけ仕掛けます。付いてくる相手（強気な人）には、強い手ができたときに賭けて、払ってもらいましょう。'
+        : q.t === 'catch'
+        ? '目安：相手の大きな賭けがブラフかどうかは、相手がふだんどう賭けるかで考えます。めったに賭けない人の大きな賭けは、たいてい本物です。'
+        : q.t === 'raise'
         ? '目安：同じレイズでも、相手によって意味が変わります。慎重な人のレイズは強い手。強気な人のレイズには、強い手・あと1枚の手・ブラフが混ざります。相手がふだんどう賭けるかを見ておきましょう。'
         : q.t === 'call'
         ? '目安：付いていくかは「完成する確率」と「コールに必要な勝率（払う額 ÷ 払ったあとのポット）」をくらべて決めます。完成したあとにさらにもらえることもあるので、数%足りないくらいならコールしてもかまいません（この練習では、差がはっきりした場面だけを出しています）。'
