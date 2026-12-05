@@ -11,7 +11,7 @@ import content_ja
 
 BASE = "https://happytaro0103.github.io/poker/"
 SITE = "https://happytaro0103.github.io/"
-CSS_VER = "2"
+CSS_VER = "3"
 ICON_VER = "1"
 TODAY = datetime.date.today().isoformat()
 PUBLISHED = "2026-12-04"
