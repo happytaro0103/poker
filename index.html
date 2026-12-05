@@ -1597,6 +1597,9 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .drill-kind[hidden]{ display:none; }
 .pf-box{ display:flex; flex-direction:column; align-items:center; gap:4px; }
 .pf-box[hidden]{ display:none; }
+.pf-opp{ font-size:calc(0.74rem * var(--ts-ui)); text-align:center; line-height:1.4; padding:3px 10px; border-radius:999px; background:rgba(0,0,0,0.22); }
+.pf-opp[hidden]{ display:none; }
+.pf-opp b{ color:var(--accent); }
 .pf-flow{ font-size:calc(0.72rem * var(--ts-ui)); color:var(--muted); text-align:center; line-height:1.4; }
 .pf-board{ display:flex; gap:4px; justify-content:center; }
 #playView .pf-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; box-shadow:0 3px 8px rgba(0,0,0,0.25); }
@@ -1616,7 +1619,10 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 #playView.pf .hand-player .cards-row .card .rank-top, #playView.pf .hand-player .cards-row .card .rank-bottom{ font-size:1rem; }
 #playView.pf .hand-player .cards-row .card .suit-mid{ font-size:1.5rem; }
 @media (max-height:620px){
-  #playView.pf .hand-player .cards-row .card{ width:42px; height:60px; padding:2px 4px; }
+  #playView.pf .hand-player .cards-row .card{ width:38px; height:54px; padding:2px 4px; }
+  .pf-box{ gap:2px; }
+  .pf-opp{ padding:2px 10px; }
+  .pf-flow{ line-height:1.3; }
   #playView.pf .hand-player .cards-row .card .rank-top, #playView.pf .hand-player .cards-row .card .rank-bottom{ font-size:0.85rem; }
   #playView.pf .hand-player .cards-row .card .suit-mid{ font-size:1.15rem; }
   #playView .pf-board .card{ width:38px; height:54px; padding:2px 3px; }
@@ -1706,6 +1712,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       <div class="seat-row" id="posRow"></div>
     </div>
     <div class="pf-box" id="pfBox" hidden>
+      <div class="pf-opp" id="pfOpp" hidden></div>
       <div class="pf-flow" id="pfFlow"></div>
       <div class="row-label"><span id="pfStreet"></span></div>
       <div class="pf-board" id="pfBoard"></div>
@@ -2191,12 +2198,13 @@ let questionCounter = num(savedState.questionCounter);
 let isReviewMode = false, reviewSession = [], reviewSessionTotal = 0, reviewSessionCorrect = 0;
 function dayStartAfter(n){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); }
 // 問題の覚え方：プリフロップは「席と手」、フロップ以降は「種類と全部のカード」
-function questionKey(q){ return q.k === 'pf' ? 'pf|' + q.t + '|' + q.hero.join('') + '|' + q.board.join('') + '|' + (q.size || 0) : q.pos + '|' + q.hc; }
+function questionKey(q){ return q.k === 'pf' ? 'pf|' + q.t + '|' + q.hero.join('') + '|' + q.board.join('') + '|' + (q.size || 0) + '|' + (q.opp || '') : q.pos + '|' + q.hc; }
 const PF_CARD = /^[AKQJT2-9][shdc]$/;
+function pfCopy(q){ const o = { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.t === 'call' ? q.size : 0 }; if(q.t === 'raise') o.opp = q.opp; return o; }
 // 相手のベットの大きさ（ポットに対して）。① の問題で使う
 const PF_SIZES = [{ n:1, d:5, t:'ポットの5分の1' }, { n:1, d:2, t:'ポットの半分' }, { n:2, d:3, t:'ポットの3分の2' }, { n:1, d:1, t:'ポットと同じ額' }];
 function pfQuestionOK(q){
-  return q && q.k === 'pf' && (q.t === 'call' || q.t === 'bet') && Array.isArray(q.hero) && q.hero.length === 2 && Array.isArray(q.board)
+  return q && q.k === 'pf' && (q.t === 'call' || q.t === 'bet' || (q.t === 'raise' && (q.opp === 'tight' || q.opp === 'loose'))) && Array.isArray(q.hero) && q.hero.length === 2 && Array.isArray(q.board)
     && q.board.length >= 3 && q.board.length <= 5 && q.hero.concat(q.board).every(c => typeof c === 'string' && PF_CARD.test(c))
     && (q.t !== 'call' || (Number.isInteger(q.size) && q.size >= 0 && q.size < PF_SIZES.length));
 }
@@ -2207,7 +2215,7 @@ function normalizeQueue(list){
     const pf = pfQuestionOK(q);
     if(!q || (!pf && (typeof q.pos !== 'string' || typeof q.hc !== 'string'))) return;
     const key = questionKey(q); if(seen.has(key)) return; seen.add(key);
-    const question = pf ? { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.t === 'call' ? q.size : 0 } : { pos: q.pos, hc: q.hc };
+    const question = pf ? pfCopy(q) : { pos: q.pos, hc: q.hc };
     const miss = Number.isInteger(it.miss) && it.miss > 0 ? it.miss : 0;   // 判断練習で間違えた回数（定着したら正解に数え直す）
     if(it.phase === 'long' && typeof it.level === 'number' && typeof it.dueTime === 'number') out.push({ question, phase:'long', level: it.level, dueTime: it.dueTime, miss });
     else out.push({ question, phase:'short', dueAt: typeof it.dueAt === 'number' ? it.dueAt : 0, miss });
@@ -2258,7 +2266,7 @@ function removeFromQueue(it){ const i = reviewQueue.indexOf(it); if(i !== -1) re
 // fresh：判断練習で初めて答えた問い（復習で答えた問いではない）。そのときだけ miss を数える
 function scheduleWrong(q, fresh){
   let it = findQueued(q);
-  if(!it){ it = { question: q.k === 'pf' ? { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.size || 0 } : { pos: q.pos, hc: q.hc }, miss: 0 }; reviewQueue.push(it); }
+  if(!it){ it = { question: q.k === 'pf' ? pfCopy(q) : { pos: q.pos, hc: q.hc }, miss: 0 }; reviewQueue.push(it); }
   if(fresh) it.miss = (it.miss || 0) + 1;
   it.phase = 'short'; it.dueAt = questionCounter + SHORT_GAP; delete it.level; delete it.dueTime;
   return () => L('この問題は復習リストに入り、' + SHORT_GAP + '問後にもう一度出題されます。そこで正解できたら、1日後・3日後・7日後…と間隔を広げて確認します。',
@@ -2637,7 +2645,35 @@ function pfMakeBet(){
   }
   return null;
 }
-function pfDeal(){ return (Math.random() < 0.5 ? pfMakeCall() : pfMakeBet()) || pfMakeBet(); }
+// ③ あなたがフロップでベットしたら、BB がレイズしてきた（チェックレイズ）。あなたはトップペアかオーバーペア。
+//    相手のタイプで答えが変わる：慎重な人のレイズは強い手だけ → フォールド。強気な人はあと1枚の手やブラフでもレイズ → コール
+const PF_OPP = {
+  tight: { name:'慎重な人', desc:'強い手のときだけ賭ける' },
+  loose: { name:'強気な人', desc:'よく賭ける。ブラフも多い' }
+};
+const PF_R_BET = 2.8, PF_R_TO = 8.3;   // あなたのベット（ポットの半分）と、相手のレイズ（3倍）
+function pfOnePair(hero, board){
+  const hv = hero.map(pfVal), bv = board.map(pfVal), top = Math.max(...bv);
+  if(hv[0] === hv[1]) return hv[0] > top && !bv.includes(hv[0]) ? { name:'オーバーペア', why:'手のペアが、場のどのカードよりも大きいペアです。' } : null;
+  const on = hv.map(v => bv.includes(v));
+  if(on[0] === on[1]) return null;
+  const pv = on[0] ? hv[0] : hv[1], kick = on[0] ? hero[1][0] : hero[0][0];
+  return pv === top ? { name:'トップペア（キッカー ' + shownRank(kick) + '）', why:'場のいちばん大きいカードとペアです。' } : null;
+}
+function pfMakeRaise(){
+  const opp = Math.random() < 0.5 ? 'tight' : 'loose';
+  for(let tries = 0; tries < 5000; tries++){
+    const d = pfDeck(); const hero = [pfDraw(d), pfDraw(d)], board = [pfDraw(d), pfDraw(d), pfDraw(d)];
+    if(!pfBoardDry(board)) continue;
+    if('shdc'.split('').some(x => pfSuitCount(hero.concat(board), x) >= 4)) continue;
+    if(pfStraightOuts(hero, board).length >= 2 || pfStraightIn(hero.concat(board).map(pfVal))) continue;
+    if(!pfOnePair(hero, board)) continue;
+    if(pfVal(hero[1]) > pfVal(hero[0])) hero.reverse();
+    return { k:'pf', t:'raise', hero, board, size:0, opp };
+  }
+  return null;
+}
+function pfDeal(){ const r = Math.random(); return (r < 1 / 3 ? pfMakeCall() : r < 2 / 3 ? pfMakeBet() : pfMakeRaise()) || pfMakeBet(); }
 const pfStreetName = (q) => ({ 3:'フロップ', 4:'ターン', 5:'リバー' })[q.board.length];
 const pfR1 = (x) => Math.round(x * 10) / 10;
 function pfBet(q){ const z = PF_SIZES[q.size]; return pfR1(PF_POT * z.n / z.d); }
@@ -2649,6 +2685,7 @@ function pfDrawInfo(q){
   return { name:'ストレートまであと1枚（間の1つ）', outs:4, what:'ストレート', how:'間の1つの数字が来たときだけストレートです。1種類×4枚＝4枚。' };
 }
 function pfAnswer(q){
+  if(q.t === 'raise') return q.opp === 'tight' ? 'fold' : 'call';
   if(q.t === 'bet') return pfMade(q.hero, q.board).cls === 'strong' ? 'bet' : 'check';
   const need = pfBet(q) / (PF_POT + 2 * pfBet(q)), win = pfDrawInfo(q).outs / 46;
   return win > need ? 'call' : 'fold';
@@ -2656,6 +2693,15 @@ function pfAnswer(q){
 const PF_LABEL = { call:'コール', fold:'フォールド', bet:'ベット', check:'チェック' };
 const pct = (x) => Math.round(x * 100) + '%';
 function pfExplain(q){
+  if(q.t === 'raise'){
+    const m = pfOnePair(q.hero, q.board), need = pfR1(PF_R_TO - PF_R_BET), total = pfR1(PF_POT + PF_R_TO * 2);
+    return '<b>あなたの手：' + m.name + '</b><br>' + m.why + 'ワンペアとしては強い手ですが、レイズされたら相手の手を考え直します。<br>'
+      + (q.opp === 'tight'
+        ? '<b>慎重な人</b>がレイズするのは、ツーペアやスリーカードなど、ほとんど強い手のときだけです。ワンペアは、その手のほとんどに負けています（勝てるのは2割もありません）。'
+        : '<b>強気な人</b>は、フラッシュやストレートまであと1枚の手や、何もない手（ブラフ）でもよくレイズします。ワンペアは、その多くに勝っています（勝てるのは4割以上）。')
+      + '<br>コールに必要な勝率：払う額 ' + need + 'BB ÷ 払ったあとのポット ' + total + 'BB＝約' + pct(need / total) + '。'
+      + (q.opp === 'tight' ? '勝てるのは2割もないので → フォールド。' : '勝てるのは4割以上なので → コール。');
+  }
   if(q.t === 'bet'){
     const m = pfMade(q.hero, q.board);
     return '<b>あなたの手：' + m.name + '</b><br>' + m.why + '<br>' + (m.cls === 'strong'
@@ -2669,7 +2715,7 @@ function pfExplain(q){
     + (call ? '約' + pct(win) + ' ＞ 約' + pct(need) + ' なので、払う額のわりに完成しやすい → コール。'
             : '約' + pct(win) + ' ＜ 約' + pct(need) + ' なので、払う額のわりに完成しにくい → フォールド。');
 }
-function pfChoices(q){ return q.t === 'call' ? ['fold', 'call'] : ['check', 'bet']; }
+function pfChoices(q){ return q.t === 'bet' ? ['check', 'bet'] : ['fold', 'call']; }
 
 // ---------- 画面 ----------
 const posRowEl = document.getElementById('posRow');
@@ -2685,14 +2731,18 @@ function renderPf(){
   const q = curQ;
   playViewEl.classList.add('pf');
   document.getElementById('pfBox').hidden = false;
-  const st = pfStreetName(q);
-  setText('pfFlow', 'あなたが BTN からレイズし、BB がコール。' + (q.board.length > 3 ? (q.board.length === 4 ? 'フロップは2人ともチェック。' : 'フロップとターンは2人ともチェック。') : ''));
+  const st = pfStreetName(q), oppEl = document.getElementById('pfOpp');
+  oppEl.hidden = !q.opp;
+  oppEl.innerHTML = q.opp ? '相手：<b>' + PF_OPP[q.opp].name + '</b>（' + PF_OPP[q.opp].desc + '）' : '';
+  setText('pfFlow', 'あなたが BTN からレイズし、BB がコール。' + (q.t === 'raise' ? 'フロップであなたが ' + PF_R_BET + 'BB ベット。' : q.board.length > 3 ? (q.board.length === 4 ? 'フロップは2人ともチェック。' : 'フロップとターンは2人ともチェック。') : ''));
   setText('pfStreet', '場のカード（' + st + '）');
   document.getElementById('pfBoard').innerHTML = q.board.map(c => cardHTML(pfParse(c))).join('');
-  document.getElementById('pfPot').innerHTML = 'ポット ' + PF_POT + 'BB' + (q.t === 'call' ? '<br><span class="pf-bet">相手のベット ' + pfBet(q) + 'BB（' + PF_SIZES[q.size].t + '）</span>' : '');
+  document.getElementById('pfPot').innerHTML = q.t === 'raise'
+    ? 'ポット ' + pfR1(PF_POT + PF_R_BET + PF_R_TO) + 'BB<br><span class="pf-bet">相手のレイズ ' + PF_R_TO + 'BB（3倍）</span>'
+    : 'ポット ' + PF_POT + 'BB' + (q.t === 'call' ? '<br><span class="pf-bet">相手のベット ' + pfBet(q) + 'BB（' + PF_SIZES[q.size].t + '）</span>' : '');
   setText('heroLabel', 'あなたの手（BTN）');
-  setText('questionText', q.t === 'call' ? 'BB が賭けてきました。付いていきますか？' : 'BB はチェック。自分から賭けますか？');
-  setText('kbdHint', q.t === 'call' ? 'キーボード: C コール / F フォールド / Enter 次へ' : 'キーボード: B ベット / K チェック / Enter 次へ');
+  setText('questionText', q.t === 'raise' ? 'BB がレイズ。付いていきますか？' : q.t === 'call' ? 'BB が賭けてきました。付いていきますか？' : 'BB はチェック。自分から賭けますか？');
+  setText('kbdHint', q.t !== 'bet' ? 'キーボード: C コール / F フォールド / Enter 次へ' : 'キーボード: B ベット / K チェック / Enter 次へ');
 }
 function renderSeats(){
   if(!curQ) return;
@@ -2795,9 +2845,11 @@ choicesArea.addEventListener('click', (e) => {
     const r = document.getElementById('modalResult');
     r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
     r.textContent = ok ? '正解！ ' + PF_LABEL[ans] + ' です。' : '不正解。正解は ' + PF_LABEL[ans] + ' です。';
-    setText('modalHand', pfStreetName(q) + '・' + (q.t === 'call' ? '相手が ' + PF_SIZES[q.size].t + ' をベット' : '相手はチェック'));
+    setText('modalHand', pfStreetName(q) + '・' + (q.t === 'raise' ? PF_OPP[q.opp].name + 'がレイズ' : q.t === 'call' ? '相手が ' + PF_SIZES[q.size].t + ' をベット' : '相手はチェック'));
     document.getElementById('modalExplain').innerHTML = pfExplain(q)
-      + '<span class="rule-context">' + (q.t === 'call'
+      + '<span class="rule-context">' + (q.t === 'raise'
+        ? '目安：同じレイズでも、相手によって意味が変わります。慎重な人のレイズは強い手。強気な人のレイズには、強い手・あと1枚の手・ブラフが混ざります。相手がふだんどう賭けるかを見ておきましょう。'
+        : q.t === 'call'
         ? '目安：付いていくかは「完成する確率」と「コールに必要な勝率（払う額 ÷ 払ったあとのポット）」をくらべて決めます。完成したあとにさらにもらえることもあるので、数%足りないくらいならコールしてもかまいません（この練習では、差がはっきりした場面だけを出しています）。'
         : '目安：強い手は賭けて増やす、そこそこの手は無理をしない。何もない手で賭ける（ブラフ）は、別の問題で練習します。') + (noteFn ? '<br>' + noteFn() : '') + '</span>';
   } : () => {
