@@ -245,6 +245,8 @@ header.site .play-header{ display:grid; grid-template-columns:1fr auto 1fr; }
 header.site .play-header > .back-btn{ justify-self:start; }
 header.site .tut-prog i{ width:18px; height:5px; border-radius:3px; background:rgba(255,255,255,0.18); }
 header.site .tut-prog i.d{ background:var(--link); }
+/* 今読んでいる記事の線は長くして、記事のどこまで見たかを塗る（入門のレッスン中と同じ。--p はページの中のスクリプトで決める） */
+header.site .tut-prog i.c{ width:56px; background:linear-gradient(90deg, var(--link) var(--p,0%), rgba(255,255,255,0.18) var(--p,0%)); }
 
 /* ヘッダーのサイト名: 左ぞろえで「ゲーム学習トレーナー / ブラックジャック / 今の画面」を1行に並べる（トレーナーと同じ）。
    幅が足りないときは、先頭の「ゲーム学習トレーナー」だけを「…」で縮める。今の画面の名前は上の行の右には出さない */

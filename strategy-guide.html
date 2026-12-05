@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://happytaro0103.github.io/poker/icon-512.png?v=1">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./icon-192.png?v=1">
-<link rel="stylesheet" href="./guide.css?v=1">
+<link rel="stylesheet" href="./guide.css?v=2">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トレーナー", "item": "https://happytaro0103.github.io/poker/"}, {"@type": "ListItem", "position": 2, "name": "攻略ガイド", "item": "https://happytaro0103.github.io/poker/strategy-guide.html"}]}, {"@type": "CollectionPage", "name": "攻略ガイド", "description": "テキサスホールデム（ポーカー）の攻略ガイドの目次。基本ルールと役の強さから、ポジション、参加する手の選び方、フロップ以降の考え方まで順番に解説します。", "inLanguage": "ja", "url": "https://happytaro0103.github.io/poker/strategy-guide.html"}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
 </head>
@@ -52,6 +52,12 @@
 document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
 var lt=0,st=null;document.addEventListener('touchstart',function(e){st=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
 document.addEventListener('touchend',function(e){var c=e.changedTouches[0];if(!st||!c||Math.abs(c.clientX-st.x)>=10||Math.abs(c.clientY-st.y)>=10)return;var n=Date.now();if(n-lt<350&&!e.target.closest('select,input,textarea')){e.preventDefault();var t=e.target.closest('button,a,summary,label');if(t)t.click();}lt=n;},{passive:false});})();
+</script>
+<script>
+/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方） */
+(function(){var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}
+s.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);u();})();
 </script>
 </body>
 </html>
