@@ -3046,7 +3046,6 @@ function tutRender(){
   // 攻略ガイドの記事へのリンク（記事はまだ日本語だけなので、どの言語でも ./ の記事を開く。翻訳したら LANG_DIR[LANG] にする）
   const guideA = (page, text) => '<a class="tut-guide" href="' + GUIDE_DIR() + page + '">' + text + '</a>';
   const hubLink = guideA('strategy-guide.html', J('攻略ガイドでポーカーの考え方を学ぶ'));
-  const chartLink = '<button type="button" class="tut-guide" data-go="chart">' + L('ハンド表を見る', 'Open the Hand chart', 'Ver la Tabla de manos', '查看起手牌表', '핸드 표 보기') + '</button>';
   if(!tutPos){
     const next = tutNextLesson();
     h = '<h2 class="tut-h">' + L('ポーカー入門', 'Poker basics', 'Póker desde cero', '撲克入門', '포커 입문') + '</h2>'
@@ -3056,7 +3055,7 @@ function tutRender(){
           return '<button type="button" class="tut-lesson' + (done ? ' done' : '') + (now ? ' now' : '') + '" data-li="' + i + '"><span class="n">' + (done ? '✓' : (i + 1)) + '</span><span class="tl-text"><b>' + ls.title + '</b><small>' + ls.sub + '</small></span>'
             + '<span class="st">' + (done ? L('完了', 'Done', 'Hecha', '完成', '완료') : now ? (tutDoneCount() === 0 ? L('ここから', 'Start here', 'Empieza aquí', '從這裡開始', '여기서 시작') : L('次はここ', 'Next', 'Siguiente', '下一課', '다음')) : '') + '</span></button>';
         }).join('') + '</div>'
-      + (tutDoneCount() >= TUT_COUNT ? '<div class="tut-fb ok"><b>' + L('入門はすべて完了です', 'You have finished the basics', 'Has terminado lo básico', '入門課程全部完成', '입문을 모두 마쳤습니다') + '</b><p>' + L('「判断練習」で、席ごとの参加する手を身につけていきましょう。', 'Keep going with the Decision drill to learn which hands to play from each seat.', 'Sigue con la Práctica de jugadas para aprender qué manos jugar desde cada asiento.', '用「判斷練習」學會各位置要參與的手牌吧。', '「판단 연습」으로 자리별로 참여할 핸드를 익혀 봅시다.') + '</p></div>' + chartLink + hubLink : '');
+      + (tutDoneCount() >= TUT_COUNT ? '<div class="tut-fb ok"><b>' + L('入門はすべて完了です', 'You have finished the basics', 'Has terminado lo básico', '入門課程全部完成', '입문을 모두 마쳤습니다') + '</b><p>' + L('「判断練習」で、席ごとの参加する手を身につけていきましょう。', 'Keep going with the Decision drill to learn which hands to play from each seat.', 'Sigue con la Práctica de jugadas para aprender qué manos jugar desde cada asiento.', '用「判斷練習」學會各位置要參與的手牌吧。', '「판단 연습」으로 자리별로 참여할 핸드를 익혀 봅시다.') + '</p></div>' + hubLink : '');
     if(tutDoneCount() >= TUT_COUNT) foot = btn('play', playLbl);
   } else {
     const ls = lessons[tutPos.li], num = (tutPos.li + 1) + '. ';
@@ -3072,7 +3071,7 @@ function tutRender(){
       h = '<h2 class="tut-h">' + num + ls.title + '</h2>'
         + '<div class="tut-fb ok"><b>' + L('レッスン完了！', 'Lesson complete!', '¡Lección completada!', '課程完成！', '레슨 완료!') + '</b><p>'
         + L(ls.quiz.length + '問中 ' + tutPos.correct + '問 正解しました。', 'You got ' + tutPos.correct + ' of ' + ls.quiz.length + ' right.', 'Acertaste ' + tutPos.correct + ' de ' + ls.quiz.length + '.', ls.quiz.length + '題中答對' + tutPos.correct + '題。', ls.quiz.length + '문제 중 ' + tutPos.correct + '문제 정답입니다.') + '</p></div>'
-        + (lastLesson ? '<p class="tut-lead">' + L('入門はこれで終わりです。次は「判断練習」で、席ごとに参加する手を練習しましょう。迷ったら「ハンド表」で確かめられます。', 'That is the end of the basics. Next, practice which hands to play from each seat in the Decision drill. You can check the Hand chart whenever you are unsure.', 'Aquí termina lo básico. Ahora practica qué manos jugar desde cada asiento en la Práctica de jugadas. Si dudas, consulta la Tabla de manos.', '入門到此結束。接下來用「判斷練習」練習各位置要參與的手牌。猶豫時可以用「起手牌表」確認。', '입문은 여기까지입니다. 다음은 「판단 연습」으로 자리별로 참여할 핸드를 연습해 봅시다. 헷갈리면 「핸드 표」로 확인할 수 있습니다.') + '</p>' + chartLink : '')
+        + (lastLesson ? '<p class="tut-lead">' + L('入門はこれで終わりです。次は「判断練習」で、席ごとに参加する手を練習しましょう。迷ったら「ハンド表」で確かめられます。', 'That is the end of the basics. Next, practice which hands to play from each seat in the Decision drill. You can check the Hand chart whenever you are unsure.', 'Aquí termina lo básico. Ahora practica qué manos jugar desde cada asiento en la Práctica de jugadas. Si dudas, consulta la Tabla de manos.', '入門到此結束。接下來用「判斷練習」練習各位置要參與的手牌。猶豫時可以用「起手牌表」確認。', '입문은 여기까지입니다. 다음은 「판단 연습」으로 자리별로 참여할 핸드를 연습해 봅시다. 헷갈리면 「핸드 표」로 확인할 수 있습니다.') + '</p>' : '')
         + guideA(TUT_GUIDE[tutPos.li].page, J('もっと詳しく：') + TUT_GUIDE[tutPos.li].name + J('（攻略ガイド）'))
         + (lastLesson ? hubLink : '');
       foot = lastLesson ? btn('play', playLbl) : btn('nextLesson', L('次のレッスンへ', 'Next lesson', 'Siguiente lección', '下一課', '다음 레슨'));
@@ -3143,7 +3142,6 @@ function tutClick(e){
     case 'page': tutTurn(1); return;
     case 'nextLesson': tutStartLesson(tutPos.li + 1); return;
     case 'play': tutPos = null; document.getElementById('btnGoPlay').click(); return;
-    case 'chart': tutPos = null; document.getElementById('btnGoChart').click(); return;
   }
   tutRender();
 }
