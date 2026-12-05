@@ -1146,6 +1146,8 @@ footer .footer-links a:not(:first-child) {
   #tutView > .play-header > .back-btn{ justify-self:start; }
   .tut-prog i{ width:18px; height:5px; border-radius:3px; background:rgba(255,255,255,0.18); }
   .tut-prog i.d{ background:var(--link); }
+  /* レッスンの中では、今のレッスンの線を長くして、進んだ分だけ塗る（--p は説明のページ・練習問題・完了の画面を合わせた中の今の位置） */
+  .tut-prog i.c{ width:56px; background:linear-gradient(90deg, var(--link) var(--p,0%), rgba(255,255,255,0.18) var(--p,0%)); }
   #tutView{ overflow:hidden; }
   .tut-body{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:560px; margin:0 auto; padding:4px 2px 12px; box-sizing:border-box; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   /* 進むボタンは説明の長さに関係なく、いつも画面の下の同じ場所 */
@@ -3018,7 +3020,17 @@ tutBack.addEventListener('click', () => {
 
 function tutRender(){
   const lessons = tutLessons();
-  document.getElementById('tutProg').innerHTML = lessons.map((_, i) => '<i class="' + (tutState.done.includes(i) ? 'd' : '') + '"></i>').join('');
+  // 進み具合のバー：終えたレッスンは塗る。レッスンの中では、今のレッスンの線を長くして、説明と練習問題を合わせた中の今の位置まで塗る
+  let tutCur = -1, tutPct = 0;
+  if(tutPos){
+    // 完了の画面も1つに数える（最後の問題ではまだ端まで届かず、終えたときにいっぱいになる）
+    const cl = lessons[tutPos.li], tot = cl.pages.length + cl.quiz.length + 1;
+    const at = tutPos.qi < 0 ? tutPos.page + 1 : Math.min(tot, cl.pages.length + tutPos.qi + 1);
+    tutCur = tutPos.li; tutPct = Math.round(at / tot * 100);
+  }
+  document.getElementById('tutProg').innerHTML = lessons.map((_, i) => i === tutCur
+    ? '<i class="c" style="--p:' + tutPct + '%"></i>'
+    : '<i class="' + (tutState.done.includes(i) ? 'd' : '') + '"></i>').join('');
   tutBack.textContent = tutPos ? L('一覧', 'Lessons', 'Lecciones', '課程', '목록') : L('メニュー', 'Menu', 'Menú', '選單', '메뉴');
   document.getElementById('tutMode').textContent = L('入門', 'Basics', 'Inicio', '入門', '입문');
   let h = '', foot = '';
