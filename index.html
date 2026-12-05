@@ -1592,6 +1592,38 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .tt-now{ text-align:center; margin:4px 0 0; }
 .tt-d, .tt-chip{ position:absolute; transform:translate(-50%, -50%); border-radius:999px; font-weight:700; line-height:1; white-space:nowrap; }
 .tt-d{ width:20px; height:20px; display:flex; align-items:center; justify-content:center; background:#fff; color:#111; font-size:0.7rem; }
+/* 判断練習：問題の種類の切り替え・フロップ以降の問題 */
+.drill-kind{ align-self:center; margin:0 auto 8px; width:fit-content; }
+.drill-kind[hidden]{ display:none; }
+.pf-box{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.pf-box[hidden]{ display:none; }
+.pf-flow{ font-size:calc(0.72rem * var(--ts-ui)); color:var(--muted); text-align:center; line-height:1.4; }
+.pf-board{ display:flex; gap:4px; justify-content:center; }
+#playView .pf-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; box-shadow:0 3px 8px rgba(0,0,0,0.25); }
+#playView .pf-board .card .rank-top, #playView .pf-board .card .rank-bottom{ font-size:0.9rem; }
+#playView .pf-board .card .suit-mid{ font-size:1.3rem; }
+.pf-pot{ font-size:calc(0.82rem * var(--ts-ui)); font-weight:700; text-align:center; line-height:1.4; }
+.pf-pot .pf-bet{ color:var(--accent); }
+#playView.pf .hand-dealer{ display:none; }
+@media (orientation:landscape) and (max-height:520px){
+  /* 横向き：席の欄のかわりに、左の枠に場のカードとポットを置く */
+  #playView .table-area > .pf-box{ grid-area:dealer; justify-content:center; padding:8px 10px; border-radius:16px; background:var(--surface); border:1px solid var(--border); min-height:0; }
+  #playView .table-area > .hand-player{ grid-area:player; }
+}
+/* フロップ以降の問題では場のカードが増えるので、手の2枚を小さくし、重ねずに並べる */
+#playView.pf .hand-player .cards-row{ gap:4px; }
+#playView.pf .hand-player .cards-row .card{ width:56px; height:80px; padding:3px 5px; border-radius:8px; margin:0; aspect-ratio:auto; box-shadow:0 3px 8px rgba(0,0,0,0.25); }
+#playView.pf .hand-player .cards-row .card .rank-top, #playView.pf .hand-player .cards-row .card .rank-bottom{ font-size:1rem; }
+#playView.pf .hand-player .cards-row .card .suit-mid{ font-size:1.5rem; }
+@media (max-height:620px){
+  #playView.pf .hand-player .cards-row .card{ width:42px; height:60px; padding:2px 4px; }
+  #playView.pf .hand-player .cards-row .card .rank-top, #playView.pf .hand-player .cards-row .card .rank-bottom{ font-size:0.85rem; }
+  #playView.pf .hand-player .cards-row .card .suit-mid{ font-size:1.15rem; }
+  #playView .pf-board .card{ width:38px; height:54px; padding:2px 3px; }
+  #playView .pf-board .card .rank-top, #playView .pf-board .card .rank-bottom{ font-size:0.78rem; }
+  #playView .pf-board .card .suit-mid{ font-size:1.05rem; }
+  .drill-kind{ margin-bottom:4px; }
+}
 .tt-chip{ padding:3px 6px; background:rgba(255,255,255,0.16); color:var(--text); font-size:calc(0.58rem * var(--ts-ui)); }
 </style>
 </head>
@@ -1663,23 +1695,30 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <span><span data-i18n="sStreak">連続正解</span>: <b id="statStreak">0</b></span>
     <span><span data-i18n="sToday">今日の復習</span>: <b id="statReview">0</b></span>
   </div>
+  <div class="toggle-group drill-kind" id="drillKind" role="group" aria-label="問題の種類">
+    <button type="button" class="toggle-btn" data-kind="pre">プリフロップ</button>
+    <button type="button" class="toggle-btn" data-kind="post">フロップ以降</button>
+  </div>
 
   <div class="table-area" id="tableArea">
     <div class="hand hand-dealer">
       <div class="row-label"><span data-i18n="pSeats">席（行動する順）</span></div>
       <div class="seat-row" id="posRow"></div>
     </div>
+    <div class="pf-box" id="pfBox" hidden>
+      <div class="pf-flow" id="pfFlow"></div>
+      <div class="row-label"><span id="pfStreet"></span></div>
+      <div class="pf-board" id="pfBoard"></div>
+      <div class="pf-pot" id="pfPot"></div>
+    </div>
     <div class="hand hand-player">
-      <div class="row-label"><span data-i18n="pYou">あなたの手</span></div>
+      <div class="row-label"><span data-i18n="pYou" id="heroLabel">あなたの手</span></div>
       <div class="cards-row" id="heroCards"></div>
     </div>
 
     <div class="question-text" id="questionText"></div>
-    <div class="choices" id="choicesArea">
-      <button class="choice" data-action="raise" data-i18n="a_raise">レイズ</button>
-      <button class="choice" data-action="fold" data-i18n="a_fold">フォールド</button>
-    </div>
-    <div class="kbd-hint" data-i18n="kbd">キーボード: R レイズ / F フォールド / Enter 次へ</div>
+    <div class="choices" id="choicesArea"></div>
+    <div class="kbd-hint" id="kbdHint" data-i18n="kbd">キーボード: R レイズ / F フォールド / Enter 次へ</div>
   </div>
 
   <div class="review-empty" id="reviewEmpty">
@@ -2135,6 +2174,9 @@ let statTotal = num(savedState.statTotal), statCorrect = num(savedState.statCorr
 let currentStreak = num(savedState.currentStreak), bestStreak = num(savedState.bestStreak);
 // 席の分け方: 前の席（UTG・HJ）、後ろの席（CO・BTN）、ブラインド（SB）
 let groupStats = { early:{total:0,correct:0}, late:{total:0,correct:0}, blind:{total:0,correct:0} };
+// フロップ以降の問題（判断練習の切り替え「フロップ以降」）の答えた数・正解数。drillKind：'pre'／'post'
+let pfTotal = num(savedState.pfTotal), pfCorrect = Math.min(num(savedState.pfCorrect), pfTotal);
+let drillKind = savedState.drillKind === 'post' ? 'post' : 'pre';
 if(savedState.groupStats) Object.keys(groupStats).forEach(k => { const g = savedState.groupStats[k]; if(g) groupStats[k] = { total:num(g.total), correct:num(g.correct) }; });
 
 // ---------- 復習（ブラックジャック版と同じしくみ） ----------
@@ -2148,14 +2190,24 @@ let reviewQueue = [];
 let questionCounter = num(savedState.questionCounter);
 let isReviewMode = false, reviewSession = [], reviewSessionTotal = 0, reviewSessionCorrect = 0;
 function dayStartAfter(n){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); }
-function questionKey(q){ return q.pos + '|' + q.hc; }
+// 問題の覚え方：プリフロップは「席と手」、フロップ以降は「種類と全部のカード」
+function questionKey(q){ return q.k === 'pf' ? 'pf|' + q.t + '|' + q.hero.join('') + '|' + q.board.join('') + '|' + (q.size || 0) : q.pos + '|' + q.hc; }
+const PF_CARD = /^[AKQJT2-9][shdc]$/;
+// 相手のベットの大きさ（ポットに対して）。① の問題で使う
+const PF_SIZES = [{ n:1, d:5, t:'ポットの5分の1' }, { n:1, d:2, t:'ポットの半分' }, { n:2, d:3, t:'ポットの3分の2' }, { n:1, d:1, t:'ポットと同じ額' }];
+function pfQuestionOK(q){
+  return q && q.k === 'pf' && (q.t === 'call' || q.t === 'bet') && Array.isArray(q.hero) && q.hero.length === 2 && Array.isArray(q.board)
+    && q.board.length >= 3 && q.board.length <= 5 && q.hero.concat(q.board).every(c => typeof c === 'string' && PF_CARD.test(c))
+    && (q.t !== 'call' || (Number.isInteger(q.size) && q.size >= 0 && q.size < PF_SIZES.length));
+}
 function normalizeQueue(list){
   const seen = new Set(), out = [];
   (Array.isArray(list) ? list : []).forEach(it => {
     const q = it && it.question;
-    if(!q || typeof q.pos !== 'string' || typeof q.hc !== 'string') return;
+    const pf = pfQuestionOK(q);
+    if(!q || (!pf && (typeof q.pos !== 'string' || typeof q.hc !== 'string'))) return;
     const key = questionKey(q); if(seen.has(key)) return; seen.add(key);
-    const question = { pos: q.pos, hc: q.hc };
+    const question = pf ? { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.t === 'call' ? q.size : 0 } : { pos: q.pos, hc: q.hc };
     const miss = Number.isInteger(it.miss) && it.miss > 0 ? it.miss : 0;   // 判断練習で間違えた回数（定着したら正解に数え直す）
     if(it.phase === 'long' && typeof it.level === 'number' && typeof it.dueTime === 'number') out.push({ question, phase:'long', level: it.level, dueTime: it.dueTime, miss });
     else out.push({ question, phase:'short', dueAt: typeof it.dueAt === 'number' ? it.dueAt : 0, miss });
@@ -2177,23 +2229,25 @@ function normDrillStats(d){
 let drillStats;
 if(savedState.drillStats) drillStats = normDrillStats(savedState.drillStats);
 else { drillStats = normDrillStats({ total: statTotal, correct: statCorrect, group: groupStats }); reviewQueue.forEach(it => { if(!it.miss) it.miss = 1; }); }
+// メニューの出題数・正答率は、プリフロップとフロップ以降を合わせて数える（席ごとの内訳はプリフロップだけ）
 function countDrill(pos, ok){
   drillStats.total++; if(ok) drillStats.correct++;
-  const g = drillStats.group[POS_GROUP[pos]]; if(g){ g.total++; if(ok) g.correct++; }
+  const g = pos && drillStats.group[POS_GROUP[pos]]; if(g){ g.total++; if(ok) g.correct++; }
 }
 function creditMastered(it){
   const n = it.miss || 0; if(!n) return;
   const add = o => { o.correct = Math.min(o.correct + n, o.total); };
   add(drillStats);
-  const g = drillStats.group[POS_GROUP[it.question.pos]]; if(g) add(g);
+  const g = it.question.pos && drillStats.group[POS_GROUP[it.question.pos]]; if(g) add(g);
 }
 function isDue(it){ return it.phase === 'long' ? it.dueTime <= Date.now() : it.dueAt <= questionCounter; }
 // 「今日の復習」＝ 間違えて覚え直し中の問題すべて ＋ 期日が来た長期の問題
 function isTodayItem(it){ return it.phase !== 'long' || isDue(it); }
 function todayCount(){ return reviewQueue.filter(isTodayItem).length; }
 function longPendingCount(){ return reviewQueue.filter(it => it.phase === 'long' && !isDue(it)).length; }
-function peekDueReviewItem(){
-  return reviewQueue.filter(isDue).sort((a, b) => {
+// kind を渡すと、その種類（'pre'／'post'）の問題だけから選ぶ（判断練習の途中に出す復習の問題）
+function peekDueReviewItem(kind){
+  return reviewQueue.filter(it => isDue(it) && (!kind || (it.question.k === 'pf') === (kind === 'post'))).sort((a, b) => {
     if(a.phase !== b.phase) return a.phase === 'short' ? -1 : 1;
     return a.phase === 'short' ? a.dueAt - b.dueAt : a.dueTime - b.dueTime;
   })[0] || null;
@@ -2204,7 +2258,7 @@ function removeFromQueue(it){ const i = reviewQueue.indexOf(it); if(i !== -1) re
 // fresh：判断練習で初めて答えた問い（復習で答えた問いではない）。そのときだけ miss を数える
 function scheduleWrong(q, fresh){
   let it = findQueued(q);
-  if(!it){ it = { question: { pos: q.pos, hc: q.hc }, miss: 0 }; reviewQueue.push(it); }
+  if(!it){ it = { question: q.k === 'pf' ? { k:'pf', t:q.t, hero:q.hero.slice(), board:q.board.slice(), size:q.size || 0 } : { pos: q.pos, hc: q.hc }, miss: 0 }; reviewQueue.push(it); }
   if(fresh) it.miss = (it.miss || 0) + 1;
   it.phase = 'short'; it.dueAt = questionCounter + SHORT_GAP; delete it.level; delete it.dueTime;
   return () => L('この問題は復習リストに入り、' + SHORT_GAP + '問後にもう一度出題されます。そこで正解できたら、1日後・3日後・7日後…と間隔を広げて確認します。',
@@ -2228,7 +2282,7 @@ function scheduleCorrect(it){
     '下次確認：' + days + '天後（第' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '階段）。', '다음 확인은 ' + days + '일 후입니다(' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '단계).');
 }
 function buildStateObject(){
-  return { statTotal, statCorrect, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff, swiped: !!tutState.swiped }, live: lvSession };
+  return { statTotal, statCorrect, pfTotal, pfCorrect, drillKind, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff, swiped: !!tutState.swiped }, live: lvSession };
 }
 function saveState(){
   if(!storageOK) return;
@@ -2486,14 +2540,167 @@ function familyText(pos, hc){
   return L('この席では、' + fam + 'は ' + parts.join('・') + ' で参加します。', 'From this seat, ' + fam + ' are played with ' + parts.join(', ') + '.', 'Desde este asiento, ' + fam + ' se juegan con ' + parts.join(', ') + '.', '在這個位置，' + fam + '用 ' + parts.join('、') + ' 參與。', '이 자리에서는 ' + fam + '를 ' + parts.join(', ') + '로 참여합니다.');
 }
 
+// ---------- フロップ以降の問題 ----------
+// 場面はいつも同じ：あなたが BTN からレイズ（2.5BB）し、BB だけがコール（ポット 5.5BB）。そのあとは2人ともチェックしてきた。
+// ① 'call'：ターンで BB がベット。あなたはフラッシュかストレートまであと1枚。付いていくか（コール／フォールド）
+// ② 'bet' ：BB がチェック。あなたは強い手か、そこそこの手。自分から賭けるか（ベット／チェック）
+const PF_POT = 5.5;
+const pfParse = (c) => ({ rank:c[0], suit:SUIT_OF[c[1]] });
+const pfVal = (c) => RVAL(c[0]);
+function pfDeck(){ const d = []; for(const r of RANKS) for(const x of 'shdc') d.push(r + x); return d; }
+function pfDraw(deck){ return deck.splice(randInt(0, deck.length - 1), 1)[0]; }
+function pfStraightIn(vals){
+  const v = new Set(vals); if(v.has(14)) v.add(1);
+  for(let hi = 14; hi >= 5; hi--){ let ok = true; for(let k = 0; k < 5; k++) if(!v.has(hi - k)){ ok = false; break; } if(ok) return true; }
+  return false;
+}
+// あと1枚でストレートになるカードの数字（あなたの手を使うものだけ）
+function pfStraightOuts(hero, board){
+  const all = hero.concat(board).map(pfVal), bv = board.map(pfVal), outs = [];
+  for(let r = 2; r <= 14; r++){
+    if(all.includes(r)) continue;
+    if(pfStraightIn(all.concat(r)) && !pfStraightIn(bv.concat(r))) outs.push(r);
+  }
+  return outs;
+}
+const pfSuitCount = (cs, x) => cs.filter(c => c[1] === x).length;
+function pfBoardDry(board){
+  // 場にペアがない・同じマークは2枚まで（相手のフラッシュや強い役を考えなくてよい場にする）
+  const v = board.map(pfVal);
+  if(new Set(v).size !== v.length) return false;
+  return !'shdc'.split('').some(x => pfSuitCount(board, x) >= 3);
+}
+// ① ターンで賭けられた。あなたはあと1枚でフラッシュかストレート（それ以外は何もない手）
+function pfMakeCall(){
+  const kind = Math.random() < 0.45 ? 'flush' : (Math.random() < 0.64 ? 'oesd' : 'gut');
+  const size = (kind !== 'gut' && Math.random() < 0.5) ? 0 : randInt(1, 3);
+  for(let tries = 0; tries < 5000; tries++){
+    const d = pfDeck(); let hero;
+    if(kind === 'flush'){
+      const x = pick(['s', 'h', 'd', 'c']); const rs = [...RANKS]; const a = rs.splice(randInt(0, 12), 1)[0], b = rs[randInt(0, 11)];
+      hero = [a + x, b + x]; hero.forEach(c => d.splice(d.indexOf(c), 1));
+    } else hero = [pfDraw(d), pfDraw(d)];
+    const board = [pfDraw(d), pfDraw(d), pfDraw(d), pfDraw(d)];
+    if(!pfBoardDry(board)) continue;
+    const hv = hero.map(pfVal), bv = board.map(pfVal);
+    if(hv[0] === hv[1] || hv.some(v => bv.includes(v))) continue;           // ペアなし（何もない手）
+    if(pfStraightIn(hv.concat(bv))) continue;
+    const outs = pfStraightOuts(hero, board);
+    const fl = 'shdc'.split('').some(x => pfSuitCount(hero, x) === 2 && pfSuitCount(board, x) === 2);
+    const anyFour = 'shdc'.split('').some(x => pfSuitCount(hero.concat(board), x) >= 4);
+    if(kind === 'flush'){ if(!fl || outs.length) continue; }
+    else {
+      if(anyFour) continue;
+      if(kind === 'oesd' && !(outs.length === 2 && Math.abs(outs[0] - outs[1]) === 5)) continue;   // 両側（オープンエンド）だけ
+      if(kind === 'gut' && outs.length !== 1) continue;
+    }
+    if(pfVal(hero[1]) > pfVal(hero[0])) hero.reverse();
+    return { k:'pf', t:'call', hero, board, size };
+  }
+  return null;
+}
+// ② BB がチェック。あなたは強い手（ベット）か、そこそこの手（チェック）
+function pfMade(hero, board){
+  const hv = hero.map(pfVal), bv = board.map(pfVal), top = Math.max(...bv);
+  const on = hv.map(v => bv.includes(v));
+  if(hv[0] === hv[1]){
+    if(on[0]) return { cls:'strong', name:'セット（スリーカード）', why:'手の2枚のペアと場の1枚で、スリーカードになっています。' };
+    if(hv[0] > top) return { cls:'strong', name:'オーバーペア', why:'手のペアが、場のどのカードよりも大きいペアです。' };
+    return { cls:'mid', name:'アンダーペア', why:'手のペアが、場のいちばん大きいカードより小さいペアです。' };
+  }
+  if(on[0] && on[1]) return { cls:'strong', name:'ツーペア', why:'手の2枚がどちらも場のカードとペアになっています。' };
+  if(!on[0] && !on[1]) return null;
+  const pv = on[0] ? hv[0] : hv[1], kick = on[0] ? hv[1] : hv[0];
+  if(pv === top) return kick >= 13 ? { cls:'strong', name:'トップペア（キッカーが強い）', why:'場のいちばん大きいカードとペアで、もう1枚（キッカー）も ' + (kick === 14 ? 'A' : 'K') + ' と強い手です。' } : null;
+  const sorted = [...new Set(bv)].sort((a, b) => b - a);
+  const nm = pv === sorted[sorted.length - 1] ? 'ボトムペア' : 'ミドルペア';
+  return { cls:'mid', name:nm, why:(nm === 'ボトムペア' ? '場のいちばん小さいカード' : '場の2番目以下のカード') + 'とペアです。上のカードでペアを作った相手には負けます。' };
+}
+function pfMakeBet(){
+  const want = Math.random() < 0.5 ? 'strong' : 'mid';
+  const len = want === 'strong' ? pick([3, 4, 5]) : pick([4, 5]);   // そこそこの手はターンとリバーだけ
+  for(let tries = 0; tries < 5000; tries++){
+    const d = pfDeck(); const hero = [pfDraw(d), pfDraw(d)], board = [];
+    for(let i = 0; i < len; i++) board.push(pfDraw(d));
+    if(!pfBoardDry(board)) continue;
+    // 場の3枚が近い数字（ストレートになりやすい）場は使わない
+    const bv = board.map(pfVal);
+    let close = false;
+    for(let lo = 1; lo <= 10 && !close; lo++){ const n = bv.filter(v => (v >= lo && v <= lo + 4) || (v === 14 && lo === 1)).length; if(n >= 3) close = true; }
+    if(close) continue;
+    if('shdc'.split('').some(x => pfSuitCount(hero.concat(board), x) >= 4)) continue;   // フラッシュやフラッシュまであと1枚の手は使わない
+    if(pfStraightOuts(hero, board).length || pfStraightIn(hero.concat(board).map(pfVal))) continue;
+    const m = pfMade(hero, board);
+    if(!m || m.cls !== want) continue;
+    if(pfVal(hero[1]) > pfVal(hero[0])) hero.reverse();
+    return { k:'pf', t:'bet', hero, board, size:0 };
+  }
+  return null;
+}
+function pfDeal(){ return (Math.random() < 0.5 ? pfMakeCall() : pfMakeBet()) || pfMakeBet(); }
+const pfStreetName = (q) => ({ 3:'フロップ', 4:'ターン', 5:'リバー' })[q.board.length];
+const pfR1 = (x) => Math.round(x * 10) / 10;
+function pfBet(q){ const z = PF_SIZES[q.size]; return pfR1(PF_POT * z.n / z.d); }
+function pfDrawInfo(q){
+  const fl = 'shdc'.split('').some(x => pfSuitCount(q.hero, x) === 2 && pfSuitCount(q.board, x) === 2);
+  if(fl){ const x = q.hero[0][1]; return { name:'フラッシュまであと1枚', outs:9, what:'フラッシュ', how:'同じマーク（' + { s:'♠', h:'♥', d:'♦', c:'♣' }[x] + '）が4枚あります。残りの同じマークは13−4＝9枚。' }; }
+  const o = pfStraightOuts(q.hero, q.board);
+  if(o.length === 2) return { name:'ストレートまであと1枚（両側）', outs:8, what:'ストレート', how:'4つ続いた数字の両側のどちらが来てもストレートです。2種類×4枚＝8枚。' };
+  return { name:'ストレートまであと1枚（間の1つ）', outs:4, what:'ストレート', how:'間の1つの数字が来たときだけストレートです。1種類×4枚＝4枚。' };
+}
+function pfAnswer(q){
+  if(q.t === 'bet') return pfMade(q.hero, q.board).cls === 'strong' ? 'bet' : 'check';
+  const need = pfBet(q) / (PF_POT + 2 * pfBet(q)), win = pfDrawInfo(q).outs / 46;
+  return win > need ? 'call' : 'fold';
+}
+const PF_LABEL = { call:'コール', fold:'フォールド', bet:'ベット', check:'チェック' };
+const pct = (x) => Math.round(x * 100) + '%';
+function pfExplain(q){
+  if(q.t === 'bet'){
+    const m = pfMade(q.hero, q.board);
+    return '<b>あなたの手：' + m.name + '</b><br>' + m.why + '<br>' + (m.cls === 'strong'
+      ? '強い手なので、自分から賭けてポットを大きくします。相手がもっと弱い手（小さいペアなど）でも払ってくれることがあります。チェックすると、もらえたはずのチップを逃します。'
+      : 'そこそこの手で賭けると、相手は自分より強い手のときだけ付いてきて、弱い手なら降ります。勝っているときはあまり増えず、負けているときだけ多く払うことになるので、チェックして安く勝負を見ます。');
+  }
+  const di = pfDrawInfo(q), b = pfBet(q), total = pfR1(PF_POT + 2 * b), need = b / (PF_POT + 2 * b), win = di.outs / 46, call = win > need;
+  return '<b>あなたの手：' + di.name + '</b><br>'
+    + '① 完成する確率：' + di.how + 'まだ見えていないカードは46枚なので、次の1枚で' + di.what + 'になるのは ' + di.outs + '÷46＝約' + pct(win) + '。<br>'
+    + '② コールに必要な勝率：払う額 ' + b + 'BB ÷ 払ったあとのポット ' + total + 'BB（ポット ' + PF_POT + '＋相手 ' + b + '＋あなた ' + b + '）＝約' + pct(need) + '。<br>'
+    + (call ? '約' + pct(win) + ' ＞ 約' + pct(need) + ' なので、払う額のわりに完成しやすい → コール。'
+            : '約' + pct(win) + ' ＜ 約' + pct(need) + ' なので、払う額のわりに完成しにくい → フォールド。');
+}
+function pfChoices(q){ return q.t === 'call' ? ['fold', 'call'] : ['check', 'bet']; }
+
 // ---------- 画面 ----------
 const posRowEl = document.getElementById('posRow');
 const heroCardsEl = document.getElementById('heroCards');
-const playChoices = document.querySelectorAll('#choicesArea button.choice');
 const modalOverlay = document.getElementById('modalOverlay');
 let curQ = null, lastResultRender = null;
+const playViewEl = document.getElementById('playView'), choicesArea = document.getElementById('choicesArea');
+const PRE_KEYS = { r:'raise', f:'fold' }, PF_KEYS = { f:'fold', c:'call', b:'bet', k:'check' };
+function setChoices(list){
+  choicesArea.innerHTML = list.map(a => '<button type="button" class="choice" data-action="' + a + '">' + (curQ && curQ.k === 'pf' ? PF_LABEL[a] : playLabel(a)) + '</button>').join('');
+}
+function renderPf(){
+  const q = curQ;
+  playViewEl.classList.add('pf');
+  document.getElementById('pfBox').hidden = false;
+  const st = pfStreetName(q);
+  setText('pfFlow', 'あなたが BTN からレイズし、BB がコール。' + (q.board.length > 3 ? (q.board.length === 4 ? 'フロップは2人ともチェック。' : 'フロップとターンは2人ともチェック。') : ''));
+  setText('pfStreet', '場のカード（' + st + '）');
+  document.getElementById('pfBoard').innerHTML = q.board.map(c => cardHTML(pfParse(c))).join('');
+  document.getElementById('pfPot').innerHTML = 'ポット ' + PF_POT + 'BB' + (q.t === 'call' ? '<br><span class="pf-bet">相手のベット ' + pfBet(q) + 'BB（' + PF_SIZES[q.size].t + '）</span>' : '');
+  setText('heroLabel', 'あなたの手（BTN）');
+  setText('questionText', q.t === 'call' ? 'BB が賭けてきました。付いていきますか？' : 'BB はチェック。自分から賭けますか？');
+  setText('kbdHint', q.t === 'call' ? 'キーボード: C コール / F フォールド / Enter 次へ' : 'キーボード: B ベット / K チェック / Enter 次へ');
+}
 function renderSeats(){
   if(!curQ) return;
+  if(curQ.k === 'pf'){ renderPf(); return; }
+  playViewEl.classList.remove('pf');
+  document.getElementById('pfBox').hidden = true;
+  setText('heroLabel', L('あなたの手', 'Your hand', 'Tu mano', '你的手牌', '내 패'));
+  setText('kbdHint', L('キーボード: R レイズ / F フォールド / Enter 次へ', 'Keyboard: R Raise / F Fold / Enter Next', 'Teclado: R Subir / F Retirarse / Enter Siguiente', '鍵盤：R 加注 / F 棄牌 / Enter 下一題', '키보드: R 레이즈 / F 폴드 / Enter 다음'));
   const me = POS.indexOf(curQ.pos);
   posRowEl.innerHTML = POS.map((p, i) => {
     const st = i === me ? 'me' : (i < me ? 'folded' : 'wait');
@@ -2504,9 +2711,12 @@ function renderSeats(){
     ? L('あなたは最初に行動する席です。参加しますか？', 'You are first to act. Do you play?', 'Hablas primero. ¿Juegas?', '你是第一個行動的人。要參與嗎？', '가장 먼저 말하는 자리입니다. 참여할까요?')
     : L('前の全員が降りました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores se retiraron. ¿Juegas?', '前面的人全部棄牌了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?'));
 }
+// 上の成績：判断練習では選んでいる種類の分、復習では両方を合わせた分
 function updateStats(){
-  setText('statTotal', statTotal);
-  setText('statRate', rateText(statCorrect, statTotal));
+  const t = isReviewMode ? statTotal + pfTotal : drillKind === 'post' ? pfTotal : statTotal;
+  const c = isReviewMode ? statCorrect + pfCorrect : drillKind === 'post' ? pfCorrect : statCorrect;
+  setText('statTotal', t);
+  setText('statRate', rateText(c, t));
   setText('statStreak', currentStreak);
   setText('statReview', todayCount());
   updateMenuStats();
@@ -2523,12 +2733,13 @@ function nextQuestion(){
     while(it && !reviewQueue.includes(it)) it = reviewSession.shift();
     if(!it){ curQ = null; showReviewEmpty(); saveState(); return; }
     curItem = it;
-  } else curItem = peekDueReviewItem();
+  } else curItem = peekDueReviewItem(drillKind);
   hideReviewEmpty();
-  curQ = curItem ? dealFor(curItem.question) : dealHand();
-  heroCardsEl.innerHTML = curQ.cards.map(cardHTML).join('');
+  if(curItem) curQ = curItem.question.k === 'pf' ? Object.assign({}, curItem.question) : dealFor(curItem.question);
+  else curQ = drillKind === 'post' ? pfDeal() : dealHand();
+  heroCardsEl.innerHTML = curQ.k === 'pf' ? curQ.hero.map(c => cardHTML(pfParse(c))).join('') : curQ.cards.map(cardHTML).join('');
   renderSeats();
-  playChoices.forEach(b => { b.disabled = false; });
+  setChoices(curQ.k === 'pf' ? pfChoices(curQ) : ['raise', 'fold']);
   updateStats();
   saveState();
 }
@@ -2564,20 +2775,32 @@ function showReviewEmpty(){
 }
 function hideReviewEmpty(){ tableArea.style.display = ''; reviewEmpty.classList.remove('show'); }
 function modeBadgeText(){ return isReviewMode ? L('復習', 'Review', 'Repaso', '複習', '복습') : L('判断練習', 'Decision drill', 'Práctica de jugadas', '判斷練習', '판단 연습'); }
-playChoices.forEach(btn => btn.addEventListener('click', () => {
-  if(btn.disabled || !curQ || modalOverlay.classList.contains('show')) return;
-  const q = curQ, ans = correctPlay(q.pos, q.hc), ok = btn.dataset.action === ans;
-  playChoices.forEach(b => { b.disabled = true; });
-  statTotal++; const g = groupStats[POS_GROUP[q.pos]]; g.total++;
-  if(!curItem) countDrill(q.pos, ok);   // メニューの成績は、初めて答えた問いだけ
+choicesArea.addEventListener('click', (e) => {
+  const btn = e.target.closest('button.choice');
+  if(!btn || btn.disabled || !curQ || modalOverlay.classList.contains('show')) return;
+  const q = curQ, pf = q.k === 'pf', ans = pf ? pfAnswer(q) : correctPlay(q.pos, q.hc), ok = btn.dataset.action === ans;
+  choicesArea.querySelectorAll('button.choice').forEach(b => { b.disabled = true; });
+  const g = pf ? null : groupStats[POS_GROUP[q.pos]];
+  if(pf) pfTotal++; else { statTotal++; g.total++; }
+  if(!curItem) countDrill(pf ? null : q.pos, ok);   // メニューの成績は、初めて答えた問いだけ
   if(isReviewMode) reviewSessionTotal++;
   let noteFn = null;
   if(ok){
-    statCorrect++; g.correct++; currentStreak++; if(currentStreak > bestStreak) bestStreak = currentStreak;
+    if(pf) pfCorrect++; else { statCorrect++; g.correct++; }
+    currentStreak++; if(currentStreak > bestStreak) bestStreak = currentStreak;
     if(isReviewMode) reviewSessionCorrect++;
     if(curItem) noteFn = scheduleCorrect(curItem);
   } else { currentStreak = 0; noteFn = scheduleWrong(q, !curItem); }
-  lastResultRender = () => {
+  lastResultRender = pf ? () => {
+    const r = document.getElementById('modalResult');
+    r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
+    r.textContent = ok ? '正解！ ' + PF_LABEL[ans] + ' です。' : '不正解。正解は ' + PF_LABEL[ans] + ' です。';
+    setText('modalHand', pfStreetName(q) + '・' + (q.t === 'call' ? '相手が ' + PF_SIZES[q.size].t + ' をベット' : '相手はチェック'));
+    document.getElementById('modalExplain').innerHTML = pfExplain(q)
+      + '<span class="rule-context">' + (q.t === 'call'
+        ? '目安：付いていくかは「完成する確率」と「コールに必要な勝率（払う額 ÷ 払ったあとのポット）」をくらべて決めます。完成したあとにさらにもらえることもあるので、数%足りないくらいならコールしてもかまいません（この練習では、差がはっきりした場面だけを出しています）。'
+        : '目安：強い手は賭けて増やす、そこそこの手は無理をしない。何もない手で賭ける（ブラフ）は、別の問題で練習します。') + (noteFn ? '<br>' + noteFn() : '') + '</span>';
+  } : () => {
     const r = document.getElementById('modalResult');
     r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
     r.textContent = ok
@@ -2591,7 +2814,7 @@ playChoices.forEach(btn => btn.addEventListener('click', () => {
   updateStats();
   saveState();
   modalOverlay.classList.add('show');
-}));
+});
 document.getElementById('nextBtn').addEventListener('click', nextQuestion);
 function leavePlay(){ modalOverlay.classList.remove('show'); showView('menu'); updateMenuStats(); }
 document.getElementById('backFromPlay').addEventListener('click', leavePlay);
@@ -2604,8 +2827,19 @@ function startDrill(review){
     reviewSessionTotal = 0; reviewSessionCorrect = 0;
   }
   setText('modeBadge', modeBadgeText());
+  updateDrillKind();
   showView('play'); nextQuestion();
 }
+// 問題の種類の切り替え（判断練習のときだけ出す。復習では両方の問題が出る）
+const drillKindEl = document.getElementById('drillKind');
+function updateDrillKind(){
+  drillKindEl.hidden = isReviewMode;
+  drillKindEl.querySelectorAll('.toggle-btn').forEach(b => { const on = b.dataset.kind === drillKind; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+}
+drillKindEl.addEventListener('click', (e) => {
+  const b = e.target.closest('.toggle-btn'); if(!b || b.dataset.kind === drillKind) return;
+  drillKind = b.dataset.kind; updateDrillKind(); saveState(); nextQuestion();
+});
 document.getElementById('btnGoPlay').addEventListener('click', () => startDrill(false));
 document.getElementById('btnGoReview').addEventListener('click', () => startDrill(true));
 document.getElementById('reviewEmptyMainBtn').addEventListener('click', (e) => startDrill(e.currentTarget.dataset.go === 'review'));
@@ -2617,8 +2851,8 @@ document.addEventListener('keydown', (e) => {
     if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight'){ e.preventDefault(); nextQuestion(); }
     return;
   }
-  const a = { r:'raise', f:'fold' }[e.key.toLowerCase()];
-  const b = a && document.querySelector('#choicesArea button.choice[data-action="' + a + '"]');
+  const a = (curQ.k === 'pf' ? PF_KEYS : PRE_KEYS)[e.key.toLowerCase()];
+  const b = a && choicesArea.querySelector('button.choice[data-action="' + a + '"]');
   if(b && !b.disabled){ e.preventDefault(); b.click(); }
 });
 
