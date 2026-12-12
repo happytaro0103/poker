@@ -4309,8 +4309,10 @@ function lvDealStreet(){
   if(LV.street === 3){ lvFinish(); return; }
   LV.street++;
   LV.deck.pop();   // バーン（1枚捨てる）
-  if(LV.street === 1){ LV.board.push(LV.deck.pop(), LV.deck.pop(), LV.deck.pop()); LV.hint = null; }   // フロップが開いたら、プリフロップの判断の手助け（✓・✗の1行）を消す
+  if(LV.street === 1) LV.board.push(LV.deck.pop(), LV.deck.pop(), LV.deck.pop());
   else LV.board.push(LV.deck.pop());
+  // プリフロップの判断の手助け（✓・✗の1行）：あなたがもう動かない（降りた・オールイン）ときは、ターンが開いたら消す（参加しているときは、次にあなたが動いたときに消す）
+  if(LV.street === 2 && (LV.players[0].folded || LV.players[0].allin)) LV.hint = null;
   lvStampBoard();
   LV.log = '';
   LV.call = [null, 'flop', 'turn', 'river'][LV.street].split();
@@ -4631,6 +4633,7 @@ document.getElementById('lvActions').addEventListener('click', (e) => {
   if(b.dataset.lv === 'size'){ LV.sizing = { to: lvOptions(LV.players[0]).minTo }; lvRender(); lvSizeShow(); return; }
   LV.sizing = null;
   const hero = LV.players[0], a = b.dataset.lv, wasBet = LV.curBet === 0;
+  if(LV.street >= 1) LV.hint = null;   // フロップから先であなたが動いたら、プリフロップの判断の手助けを消す（それまでは読めるように残す）
   lvCheckOpen(hero, a);
   lvAct(hero, a, +b.dataset.to || 0);
   // あなたが言う言葉を見せてから、次の人へ（このハンドの案内の文はもう出さない）
