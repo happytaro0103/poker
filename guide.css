@@ -168,6 +168,15 @@ table.bs-chart td{ color:var(--text); font-weight:700; }
 details.series .series-index + .series-index{ margin-left:14px; }
 @media (max-width:420px){ table.bs-chart{ font-size:calc(0.7rem * var(--ts)); border-spacing:1.5px; } table.bs-chart th.bs-corner{ width:3.8em; } }
 
+/* ハンド表の記事（hand-chart.html）: トレーナーのハンド表と同じ 13×13 のマスと色（レイズ＝赤、フォールド＝暗い色） */
+.hc-wrap{ margin:8px 0 14px; }
+table.hc-grid{ border-collapse:separate; border-spacing:2px; width:100%; table-layout:fixed; font-size:clamp(0.5rem,2.3vw,0.7rem); }   /* マスの文字は、トレーナーのハンド表と同じく文字の大きさの設定で変えない（13列に収めるため） */
+table.hc-grid caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+table.hc-grid td{ border:none; border-radius:3px; text-align:center; vertical-align:middle; padding:5px 0; letter-spacing:-0.02em; overflow:hidden; }
+.hc-raise{ background:var(--act-hit); color:var(--text); }
+.hc-fold{ background:var(--surface-2); color:var(--muted); }
+.bs-sw.hc-fold{ border:1px solid var(--border); }
+
 /* 用語集（用語と説明の一覧）と、「さらに学ぶ」の記事の一覧 */
 dl.glossary{ margin:10px 0 16px; }
 dl.glossary dt{ font-weight:bold; color:var(--accent); font-size:calc(0.95rem * var(--ts)); margin-top:12px; }
