@@ -105,7 +105,7 @@ details.series .series-index{ display:inline-block; margin-top:4px; font-size:ca
 :root{ --bg2:#072b20; --surface:rgba(255,255,255,0.06); --surface-2:rgba(255,255,255,0.10); --border:rgba(255,255,255,0.12); --muted:rgba(244,241,232,0.66); --line:rgba(255,255,255,0.12); }
 body{ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI","Yu Gothic UI",Meiryo,sans-serif; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) var(--bg); -webkit-font-smoothing:antialiased; }
 header.site .site-title{ font-weight:600; letter-spacing:0.02em; opacity:0.92; }
-/* 親ページ（ゲーム学習トレーナー）へのリンク: ほかの文字のリンクと同じ普通の太さの緑・下線なし */
+/* 親ページ（Games）へのリンク: ほかの文字のリンクと同じ普通の太さの緑・下線なし */
 header.site .site-title .site-parent{ color:var(--link); font-weight:400; text-decoration:none; }
 header.site .back-btn{ background:var(--surface-2); border-radius:999px; padding:7px 14px 7px 10px; font-weight:600; }
 header.site .back-btn::before{ content:"‹"; margin-right:5px; font-size:1.2em; line-height:0; position:relative; top:0.05em; }
@@ -257,8 +257,8 @@ header.site .tut-prog i.d{ background:var(--link); }
 /* 今読んでいる記事の線は長くして、記事のどこまで見たかを塗る（入門のレッスン中と同じ。--p はページの中のスクリプトで決める） */
 header.site .tut-prog i.c{ width:56px; background:linear-gradient(90deg, var(--link) var(--p,0%), rgba(255,255,255,0.18) var(--p,0%)); }
 
-/* ヘッダーのサイト名: 左ぞろえで「ゲーム学習トレーナー / ブラックジャック / 今の画面」を1行に並べる（トレーナーと同じ）。
-   幅が足りないときは、先頭の「ゲーム学習トレーナー」だけを「…」で縮める。今の画面の名前は上の行の右には出さない */
+/* ヘッダーのサイト名: 左ぞろえで「Games / ブラックジャック / 今の画面」を1行に並べる（トレーナーと同じ）。
+   幅が足りないときは、先頭の「Games」だけを「…」で縮める。今の画面の名前は上の行の右には出さない */
 header.site .site-title{ align-self:stretch; display:flex; white-space:nowrap; min-width:0; text-align:left; }
 header.site .site-title > *{ flex-shrink:0; }
 header.site .site-title > .site-parent{ flex-shrink:1; min-width:3em; overflow:hidden; text-overflow:ellipsis; }
