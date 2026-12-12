@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a3d2e">
+<script>/* 保存された文字の大きさを、表示前に反映する */try{var t=parseFloat(localStorage.getItem('bjTextScale'));if(t>=0.85&&t<=1.8)document.documentElement.style.setProperty('--ts',t);}catch(e){}</script>
+<meta name="google-adsense-account" content="ca-pub-8958269603705149">
+<title>Playing after the flop | Poker</title>
+<meta name="description" content="The basics of decisions from the flop on: sorting your hand by strength, bet sizes, pot odds (comparing what you pay with the pot) and a rule of thumb for counting outs.">
+<link rel="canonical" href="https://happytaro0103.github.io/poker/en/postflop.html">
+<link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/poker/postflop.html">
+<link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/poker/en/postflop.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/poker/zh-hans/postflop.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/poker/zh-hant/postflop.html">
+<link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/poker/ko/postflop.html">
+<link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/poker/es/postflop.html">
+<link rel="alternate" hreflang="x-default" href="https://happytaro0103.github.io/poker/postflop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Game Learning Trainer">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Playing after the flop | Poker">
+<meta property="og:description" content="The basics of decisions from the flop on: sorting your hand by strength, bet sizes, pot odds (comparing what you pay with the pot) and a rule of thumb for counting outs.">
+<meta property="og:url" content="https://happytaro0103.github.io/poker/en/postflop.html">
+<meta property="og:image" content="https://happytaro0103.github.io/poker/icon-512.png?v=1">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../icon-192.png?v=1">
+<link rel="stylesheet" href="../guide.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trainer", "item": "https://happytaro0103.github.io/poker/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "Strategy guide", "item": "https://happytaro0103.github.io/poker/en/strategy-guide.html"}, {"@type": "ListItem", "position": 3, "name": "Playing after the flop", "item": "https://happytaro0103.github.io/poker/en/postflop.html"}]}, {"@type": "Article", "headline": "Playing after the flop", "description": "The basics of decisions from the flop on: sorting your hand by strength, bet sizes, pot odds (comparing what you pay with the pot) and a rule of thumb for counting outs.", "inLanguage": "en", "url": "https://happytaro0103.github.io/poker/en/postflop.html", "mainEntityOfPage": "https://happytaro0103.github.io/poker/en/postflop.html", "image": "https://happytaro0103.github.io/poker/icon-512.png?v=1", "datePublished": "2026-12-04", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}, "publisher": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}]}</script>
+<script>(function(){try{var M={"ja": "../postflop.html", "en": "../en/postflop.html", "zh-Hans": "../zh-hans/postflop.html", "zh-Hant": "../zh-hant/postflop.html", "ko": "../ko/postflop.html", "es": "../es/postflop.html"},P='en';var w=localStorage.getItem('bjLang');if(!M[w]){if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent))return;var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();w=n.indexOf('ja')===0?'ja':n.indexOf('es')===0?'es':n.indexOf('ko')===0?'ko':n.indexOf('zh')===0?(/hant|tw|hk|mo/.test(n)?'zh-Hant':'zh-Hans'):'en';}if(!M[w])w='en';if(w!==P)location.replace(M[w]);}catch(e){}})();</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site">
+  <div class="site-title"><a class="site-parent" href="https://happytaro0103.github.io/en/">Game Learning Trainer</a><span class="sep"> / </span><a class="crumb-app" href="../?lang=en">Poker</a><span class="sep"> / </span><span class="crumb-cur">Strategy guide</span></div>
+  <div class="play-header"><a class="back-btn" href="./strategy-guide.html">Contents</a><div class="tut-prog" role="img" aria-label="5/5"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i></div><span class="mode-badge">Strategy guide</span></div>
+</header>
+<div class="page-content">
+<main>
+<article>
+<h1>Playing after the flop</h1>
+<p class="lead">Once the flop is out, think about how strong your hand is and choose to bet, check, call or fold. This article covers the basic ideas.</p>
+
+<h2>Sort your hand into four groups</h2>
+<div class="table-wrap"><table>
+<tr><th>Strength</th><th>Example (board: K♠ 8♥ 3♦)</th><th>Basic plan</th></tr>
+<tr><td>Very strong</td><td>Two pair or better (K8, 88, etc.)</td><td>Bet to build the pot</td></tr>
+<tr><td>Strong</td><td>Top pair (a pair with the highest board card: AK, KQ, etc.)</td><td>Bet. Be careful if you face a big raise</td></tr>
+<tr><td>Weak</td><td>A small pair (A8, 66, etc.)</td><td>Check or call if it's cheap. Fold to big bets</td></tr>
+<tr><td>Nothing</td><td>Nothing at all (QJ, etc.)</td><td>Check. Usually fold if someone bets</td></tr>
+</table></div>
+<p>On top of these, hands that are one card away from a flush or straight (draws) are treated as "weak now, but able to become strong".</p>
+
+<h2>Bet sizes</h2>
+<p>From the flop on, bets are sized relative to the pot.</p>
+<ul>
+<li><strong>Half the pot</strong>: a common size. Weaker hands are more likely to call</li>
+<li><strong>The size of the pot</strong>: when you want to win a lot with a strong hand, or make draws pay a high price</li>
+</ul>
+<p>In this trainer's Live play, you can choose from these two sizes or all-in.</p>
+
+<h2>Pot odds: is it OK to call?</h2>
+<p>When an opponent bets, decide whether to call by comparing what you pay with what you can win.</p>
+<p>Win rate needed to call (guide) = amount you pay ÷ (pot + amount you pay)</p>
+<p>Example: if the pot is 10BB (including your opponent's bet) and calling costs 5BB, then 5 ÷ (10 + 5) = about 33%. If you win this hand at least 33% of the time, the call is profitable in the long run.</p>
+<div class="table-wrap"><table>
+<tr><th>Opponent's bet</th><th>Win rate needed</th></tr>
+<tr><td>Half the pot</td><td>25%</td></tr>
+<tr><td>Two-thirds of the pot</td><td>about 29%</td></tr>
+<tr><td>The size of the pot</td><td>about 33%</td></tr>
+</table></div>
+
+<h2>Outs: how many cards win for you</h2>
+<p>The number of cards that turn your hand into a winner are called outs. For example, if you have four cards of the same suit, nine cards of that suit remain, so you have nine outs.</p>
+<p>The "rule of 2 and 4" gives a rough chance of completing:</p>
+<ul>
+<li>Chance to complete on the next card ≈ outs × 2%</li>
+<li>Chance to complete over two cards, flop to river ≈ outs × 4%</li>
+</ul>
+<div class="table-wrap"><table>
+<tr><th>Draw</th><th>Outs</th><th>Next card</th><th>Two cards (from the flop)</th></tr>
+<tr><td>Flush draw</td><td>9</td><td>about 19%</td><td>about 35%</td></tr>
+<tr><td>Open-ended straight draw</td><td>8</td><td>about 17%</td><td>about 32%</td></tr>
+<tr><td>Gutshot straight draw</td><td>4</td><td>about 9%</td><td>about 17%</td></tr>
+</table></div>
+<p>If you call a half-pot bet with a flush draw, you complete about 19% of the time on the next card, while you need 25%, so looking at one card alone it is a little short. But if you can win more from your opponent when you complete (implied odds), there are more spots where calling is fine.</p>
+
+<h2>You don't have to learn it all at once</h2>
+<p>Decisions after the flop are much more complex than preflop. Start with two ideas, "bet strong hands, fold nothing to big bets" and "compare the price with pot odds", and try them in Live play in the <a href="../?lang=en">trainer</a>.</p>
+</article>
+<a class="next-card" href="../?lang=en"><span class="next-title">You've finished all 5 articles. Practice with the trainer</span></a>
+<p class="back-link"><a class="series-back" href="./strategy-guide.html">Guide contents</a></p>
+</main>
+<p class="disclaimer">This site is for learning and entertainment only. It does not encourage gambling with real money. The strategies described do not guarantee winning, and we accept no responsibility for any results of using the information on this site.</p>
+</div>
+<footer>
+  <p class="footer-links"><a href="https://happytaro0103.github.io/en/terms.html">Terms & Privacy</a><a href="https://happytaro0103.github.io/en/contact.html">Contact</a></p>
+  <label class="lang-picker" title="Language"><svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><select aria-label="Language / 言語" onchange="try{localStorage.setItem('bjLang',this.value)}catch(e){}location.href=this.options[this.selectedIndex].dataset.href"><option value="ja" lang="ja" data-href="../postflop.html">日本語</option><option value="en" lang="en" data-href="../en/postflop.html" selected>English</option><option value="zh-Hans" lang="zh-Hans" data-href="../zh-hans/postflop.html">简体中文</option><option value="zh-Hant" lang="zh-Hant" data-href="../zh-hant/postflop.html">繁體中文</option><option value="ko" lang="ko" data-href="../ko/postflop.html">한국어</option><option value="es" lang="es" data-href="../es/postflop.html">Español</option></select></label>
+</footer>
+<script>
+/* 2本指・ダブルタップでの拡大の無効化（文字の大きさはトレーナーの設定画面で変え、ここでは保存された大きさを使う） */
+(function(){
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+var lt=0,st=null;document.addEventListener('touchstart',function(e){st=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+document.addEventListener('touchend',function(e){var c=e.changedTouches[0];if(!st||!c||Math.abs(c.clientX-st.x)>=10||Math.abs(c.clientY-st.y)>=10)return;var n=Date.now();if(n-lt<350&&!e.target.closest('select,input,textarea')){e.preventDefault();var t=e.target.closest('button,a,summary,label');if(t)t.click();}lt=n;},{passive:false});})();
+</script>
+<script>
+/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方） */
+(function(){var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}
+s.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);u();})();
+</script>
+</body>
+</html>

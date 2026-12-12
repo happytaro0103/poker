@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a3d2e">
+<script>/* 保存された文字の大きさを、表示前に反映する */try{var t=parseFloat(localStorage.getItem('bjTextScale'));if(t>=0.85&&t<=1.8)document.documentElement.style.setProperty('--ts',t);}catch(e){}</script>
+<meta name="google-adsense-account" content="ca-pub-8958269603705149">
+<title>フロップ以降の考え方 | ポーカー</title>
+<meta name="description" content="フロップから先の判断の基本を解説。手の強さの分け方、ベットの大きさ、ポットオッズ（払う額とポットの比べ方）、アウツの数え方の目安まで。">
+<link rel="canonical" href="https://happytaro0103.github.io/poker/postflop.html">
+<link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/poker/postflop.html">
+<link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/poker/en/postflop.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/poker/zh-hans/postflop.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/poker/zh-hant/postflop.html">
+<link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/poker/ko/postflop.html">
+<link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/poker/es/postflop.html">
+<link rel="alternate" hreflang="x-default" href="https://happytaro0103.github.io/poker/postflop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ゲーム学習トレーナー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="フロップ以降の考え方 | ポーカー">
+<meta property="og:description" content="フロップから先の判断の基本を解説。手の強さの分け方、ベットの大きさ、ポットオッズ（払う額とポットの比べ方）、アウツの数え方の目安まで。">
+<meta property="og:url" content="https://happytaro0103.github.io/poker/postflop.html">
+<meta property="og:image" content="https://happytaro0103.github.io/poker/icon-512.png?v=1">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="./icon-192.png?v=1">
+<link rel="stylesheet" href="./guide.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トレーナー", "item": "https://happytaro0103.github.io/poker/"}, {"@type": "ListItem", "position": 2, "name": "攻略ガイド", "item": "https://happytaro0103.github.io/poker/strategy-guide.html"}, {"@type": "ListItem", "position": 3, "name": "フロップ以降の考え方", "item": "https://happytaro0103.github.io/poker/postflop.html"}]}, {"@type": "Article", "headline": "フロップ以降の考え方", "description": "フロップから先の判断の基本を解説。手の強さの分け方、ベットの大きさ、ポットオッズ（払う額とポットの比べ方）、アウツの数え方の目安まで。", "inLanguage": "ja", "url": "https://happytaro0103.github.io/poker/postflop.html", "mainEntityOfPage": "https://happytaro0103.github.io/poker/postflop.html", "image": "https://happytaro0103.github.io/poker/icon-512.png?v=1", "datePublished": "2026-12-04", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}, "publisher": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}]}</script>
+<script>(function(){try{var M={"ja": "./postflop.html", "en": "./en/postflop.html", "zh-Hans": "./zh-hans/postflop.html", "zh-Hant": "./zh-hant/postflop.html", "ko": "./ko/postflop.html", "es": "./es/postflop.html"},P='ja';var w=localStorage.getItem('bjLang');if(!M[w]){if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent))return;var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();w=n.indexOf('ja')===0?'ja':n.indexOf('es')===0?'es':n.indexOf('ko')===0?'ko':n.indexOf('zh')===0?(/hant|tw|hk|mo/.test(n)?'zh-Hant':'zh-Hans'):'en';}if(!M[w])w='en';if(w!==P)location.replace(M[w]);}catch(e){}})();</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site">
+  <div class="site-title"><a class="site-parent" href="https://happytaro0103.github.io/">ゲーム学習トレーナー</a><span class="sep"> / </span><a class="crumb-app" href="./">ポーカー</a><span class="sep"> / </span><span class="crumb-cur">攻略ガイド</span></div>
+  <div class="play-header"><a class="back-btn" href="./strategy-guide.html">目次</a><div class="tut-prog" role="img" aria-label="5/5"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i></div><span class="mode-badge">攻略ガイド</span></div>
+</header>
+<div class="page-content">
+<main>
+<article>
+<h1>フロップ以降の考え方</h1>
+<p class="lead">フロップが開いたら、自分の手がどのくらい強いかを考えて、ベット・チェック・コール・フォールドを選びます。ここでは基本の考え方を解説します。</p>
+
+<h2>自分の手を4つに分ける</h2>
+<div class="table-wrap"><table>
+<tr><th>手の強さ</th><th>例（場：K♠ 8♥ 3♦）</th><th>基本の方針</th></tr>
+<tr><td>とても強い</td><td>ツーペア以上（K8、88 など）</td><td>ベットしてポットを大きくする</td></tr>
+<tr><td>強い</td><td>トップペア（場のいちばん大きい数字とペア。AK、KQ など）</td><td>ベットする。大きく賭け返されたら慎重に</td></tr>
+<tr><td>弱い</td><td>小さいペア（A8、66 など）</td><td>安く見られるならチェック・コール。大きな賭けには降りる</td></tr>
+<tr><td>なし</td><td>何もない（QJ など）</td><td>チェック。賭けられたら多くは降りる</td></tr>
+</table></div>
+<p>これに加えて、あと1枚でフラッシュやストレートになる手（ドロー）は、「今は弱いが、強くなる見込みがある手」として考えます。</p>
+
+<h2>ベットの大きさ</h2>
+<p>フロップから先のベットは、ポットの大きさを目安に決めます。</p>
+<ul>
+<li><strong>ポットの半分</strong>：よく使う大きさ。弱い手にも付いてきてもらいやすい</li>
+<li><strong>ポットと同じ</strong>：強い手で大きく取りたいとき、または相手のドローに高い代金を払わせたいとき</li>
+</ul>
+<p>このトレーナーの実戦練習では、この2つとオールインから選べます。</p>
+
+<h2>ポットオッズ：コールしてよいかの計算</h2>
+<p>相手に賭けられたとき、コールしてよいかは「払う額」と「もらえる額」を比べて考えます。</p>
+<p>コールに必要な勝率の目安 ＝ 払う額 ÷（ポット＋払う額）</p>
+<p>例：ポットが 10BB（相手のベットを含む）で、コールに 5BB 払うなら、5 ÷（10＋5）＝ 約33%。この勝負に33%以上勝てるなら、長い目で見て得になるコールです。</p>
+<div class="table-wrap"><table>
+<tr><th>相手のベット</th><th>必要な勝率</th></tr>
+<tr><td>ポットの半分</td><td>25%</td></tr>
+<tr><td>ポットの3分の2</td><td>約29%</td></tr>
+<tr><td>ポットと同じ</td><td>約33%</td></tr>
+</table></div>
+
+<h2>アウツ：あと何枚で勝てるか</h2>
+<p>自分の手を勝てる手にするカードの枚数をアウツと呼びます。たとえば同じマークが4枚そろっていたら、残りの同じマークは9枚なので、アウツは9枚です。</p>
+<p>おおよその勝率は、次の「2と4の法則」で出せます。</p>
+<ul>
+<li>次の1枚で完成する確率 ≒ アウツ × 2%</li>
+<li>フロップからリバーまでの2枚で完成する確率 ≒ アウツ × 4%</li>
+</ul>
+<div class="table-wrap"><table>
+<tr><th>ドロー</th><th>アウツ</th><th>次の1枚</th><th>2枚（フロップから）</th></tr>
+<tr><td>フラッシュドロー</td><td>9</td><td>約19%</td><td>約35%</td></tr>
+<tr><td>両側が空いたストレートドロー</td><td>8</td><td>約17%</td><td>約32%</td></tr>
+<tr><td>片側だけのストレートドロー</td><td>4</td><td>約9%</td><td>約17%</td></tr>
+</table></div>
+<p>フラッシュドローでポットの半分のベットにコールするなら、次の1枚で約19%、必要な勝率は25%なので、1枚だけで考えると少し足りません。ただし、完成したときに相手からさらに取れる見込み（インプライドオッズ）があれば、コールしてもよい場面が増えます。</p>
+
+<h2>一度に全部を覚えなくてよい</h2>
+<p>フロップから先の判断は、プリフロップよりずっと複雑です。まずは「強い手でベット、何もない手で大きな賭けには降りる」と「ポットオッズで払う額を比べる」の2つを、<a href="./">トレーナー</a>の「実戦練習」で試してみてください。</p>
+</article>
+<a class="next-card" href="./"><span class="next-title">全5記事を読み終えました。トレーナーで練習しましょう</span></a>
+<p class="back-link"><a class="series-back" href="./strategy-guide.html">攻略ガイドの目次</a></p>
+</main>
+<p class="disclaimer">当サイトは学習・娯楽目的の情報サイトです。実際の金銭を賭けるギャンブルを推奨するものではありません。紹介する戦略は勝利を保証するものではなく、当サイトの情報を利用した結果について一切の責任を負いません。</p>
+</div>
+<footer>
+  <p class="footer-links"><a href="https://happytaro0103.github.io/terms.html">規約・プライバシー</a><a href="https://happytaro0103.github.io/contact.html">お問い合わせ</a></p>
+  <label class="lang-picker" title="Language"><svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><select aria-label="Language / 言語" onchange="try{localStorage.setItem('bjLang',this.value)}catch(e){}location.href=this.options[this.selectedIndex].dataset.href"><option value="ja" lang="ja" data-href="./postflop.html" selected>日本語</option><option value="en" lang="en" data-href="./en/postflop.html">English</option><option value="zh-Hans" lang="zh-Hans" data-href="./zh-hans/postflop.html">简体中文</option><option value="zh-Hant" lang="zh-Hant" data-href="./zh-hant/postflop.html">繁體中文</option><option value="ko" lang="ko" data-href="./ko/postflop.html">한국어</option><option value="es" lang="es" data-href="./es/postflop.html">Español</option></select></label>
+</footer>
+<script>
+/* 2本指・ダブルタップでの拡大の無効化（文字の大きさはトレーナーの設定画面で変え、ここでは保存された大きさを使う） */
+(function(){
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+var lt=0,st=null;document.addEventListener('touchstart',function(e){st=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+document.addEventListener('touchend',function(e){var c=e.changedTouches[0];if(!st||!c||Math.abs(c.clientX-st.x)>=10||Math.abs(c.clientY-st.y)>=10)return;var n=Date.now();if(n-lt<350&&!e.target.closest('select,input,textarea')){e.preventDefault();var t=e.target.closest('button,a,summary,label');if(t)t.click();}lt=n;},{passive:false});})();
+</script>
+<script>
+/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方） */
+(function(){var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}
+s.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);u();})();
+</script>
+</body>
+</html>
