@@ -1371,7 +1371,8 @@ footer .footer-links a:not(:first-child) {
 .lv-hint.ok{ color:var(--correct); }
 .lv-hint.ng{ color:#f08a86; }
 .lv-actions{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; width:100%; max-width:440px; margin:0 auto; }
-.lv-actions .lv-next{ grid-column:1 / -1; }
+.lv-actions .lv-end{ grid-column:1 / -1; }
+#lvPopText{ white-space:pre-line; }   /* 今回の結果は1行に1つ（ブラックジャック版の #betPopText と同じ） */
 .lv-size{ grid-column:1 / -1; display:flex; flex-direction:column; gap:8px; }
 .p-chips{ display:flex; justify-content:center; gap:7px; }
 .p-chips button{ width:38px; height:38px; border-radius:50%; border:2px dashed rgba(143,214,180,0.6); background:transparent; color:var(--link); font-size:0.9rem; font-weight:bold; font-family:inherit; padding:0; cursor:pointer; }
@@ -1806,6 +1807,14 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <div class="tut-pop-title" id="revPopTitle"></div>
     <p class="tut-pop-text" id="revPopText"></p>
     <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="revPopClose"></button><button type="button" class="next-btn tut-pop-start" id="revPopPlay"></button></div>
+  </div>
+</div>
+<!-- 実戦練習で［やめる］を押したら出す小窓（今回の結果）。ブラックジャック版・バカラ版の「今回の結果」と同じ形 -->
+<div class="tut-pop" id="lvPop" role="dialog" aria-modal="false" aria-labelledby="lvPopTitle">
+  <div class="tut-pop-box">
+    <div class="tut-pop-title" id="lvPopTitle"></div>
+    <p class="tut-pop-text" id="lvPopText"></p>
+    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="lvPopMenu"></button><button type="button" class="next-btn tut-pop-start" id="lvPopGo"></button></div>
   </div>
 </div>
 <div class="tut-pop" id="tutPop" role="dialog" aria-modal="false" aria-labelledby="tutPopTitle">
@@ -4055,6 +4064,9 @@ let lvBtn = Math.floor(Math.random() * 6);
 // 実戦練習の成績（学習記録に保存）：ハンド数・通算収支（BB）・前の全員が降りた場面で表どおりに選んだ数
 const lvSaved = savedState.live || {};
 let lvSession = { hands: num(lvSaved.hands), net: num(lvSaved.net), openTotal: num(lvSaved.openTotal), openCorrect: num(lvSaved.openCorrect) };
+// 今回の分（メニューから実戦練習を開いてから、または［やめる］のあとの［続ける］から）。［やめる］の小窓に出す。保存しない（持ち点は毎ハンド100BBなので持ち越しもない）
+const newLvRun = () => ({ hands: 0, net: 0, openTotal: 0, openCorrect: 0 });
+let lvRun = newLvRun();
 let lvTimer = null;
 // 設定「カードの動き」（ブラックジャック版と同じ。オフなら配る・めくる動きを止める）
 let cardMotion = savedState.cardMotion !== false;
@@ -4338,6 +4350,7 @@ function lvFinish(){
   const hero = LV.players[0];
   const net = ((hero.won || 0) - hero.total) / 2;
   lvSession.hands++; lvSession.net = Math.round((lvSession.net + net) * 10) / 10;
+  lvRun.hands++; lvRun.net = Math.round((lvRun.net + net) * 10) / 10;
   saveState();
   const names = winners.map(p => p.hero ? L('あなた', 'You', 'Tú', '你', '나') : p.pos).join(L('・', ', ', ', ', '、', ', '));
   const w = winners[0], one = winners.length === 1;
@@ -4484,6 +4497,7 @@ function lvCheckOpen(hero, a){
   const did = a === 'raise' ? 'raise' : a === 'fold' ? 'fold' : 'call';
   const ok = did === want;
   lvSession.openTotal++; if(ok) lvSession.openCorrect++;
+  lvRun.openTotal++; if(ok) lvRun.openCorrect++;
   if(!ok) scheduleWrong({ pos: hero.pos, hc }, true);   // 間違えた手は、判断練習と同じ形で復習リストに入れる（ブラックジャック版と同じ。PR #65）
   saveState();
   let text;
@@ -4552,7 +4566,9 @@ function lvRender(){
   // ボタン
   const box = document.getElementById('lvActions');
   if(LV.over){
-    box.innerHTML = LV.result ? '<button type="button" class="choice lv-next" data-lv="next">' + L('次のハンド', 'Next hand', 'Siguiente mano', '下一手', '다음 핸드') + '</button>' : '';
+    // ハンドが終わったら［やめる］［次のハンド］（ブラックジャック版・バカラ版の［やめる］［次の勝負］と同じ並び）
+    box.innerHTML = LV.result ? '<div class="btn-row lv-end"><button type="button" class="btn-menu" data-lv="quit">' + L('やめる', 'Stop', 'Terminar', '結束', '그만두기') + '</button>'
+      + '<button type="button" class="next-btn" data-lv="next">' + L('次のハンド', 'Next hand', 'Siguiente mano', '下一手', '다음 핸드') + '</button></div>' : '';
   } else if(LV.toAct === 0){
     const o = lvOptions(hero);
     const b = [];
@@ -4610,6 +4626,7 @@ document.getElementById('lvActions').addEventListener('click', (e) => {
   }
   const b = e.target.closest('[data-lv]'); if(!b) return;
   if(b.dataset.lv === 'next'){ lvStartHand(); return; }
+  if(b.dataset.lv === 'quit'){ lvQuit(); return; }
   if(LV.toAct !== 0 || LV.over) return;
   if(b.dataset.lv === 'size'){ LV.sizing = { to: lvOptions(LV.players[0]).minTo }; lvRender(); lvSizeShow(); return; }
   LV.sizing = null;
@@ -4624,7 +4641,23 @@ document.getElementById('lvActions').addEventListener('click', (e) => {
   const cur = LV;
   lvTimer = setTimeout(() => { if(LV !== cur) return; LV.toAct = 1; lvNext(); }, CALL_GAP);
 });
-document.getElementById('btnGoLive').addEventListener('click', () => { showView('live'); if(!LV || LV.over){ lvRollTypes(); lvStartHand(); } else lvRender(); });
+// ［やめる］：今回の結果を小窓で見せる。［メニュー］でメニューへ、［続ける］で今回の分を0から次のハンドへ
+const lvPop = document.getElementById('lvPop');
+function lvQuit(){
+  const r = lvRun;
+  document.getElementById('lvPopTitle').textContent = L('今回の結果', 'This session', 'Esta sesión', '本次結果', '이번 결과');
+  document.getElementById('lvPopText').textContent = [
+    L('ハンド', 'Hands', 'Manos', '手數', '핸드') + ' ' + r.hands,
+    L('収支', 'Net', 'Balance', '盈虧', '손익') + ' ' + bbSigned(r.net),
+    L('表どおり', 'By the chart', 'Según la tabla', '照表', '표대로') + ' ' + (r.openTotal > 0 ? r.openCorrect + '/' + r.openTotal + L('（', ' (', ' (', '（', ' (') + rateText(r.openCorrect, r.openTotal) + L('）', ')', ')', '）', ')') : '-')
+  ].join('\n');
+  document.getElementById('lvPopMenu').textContent = L('メニュー', 'Menu', 'Menú', '選單', '메뉴');
+  document.getElementById('lvPopGo').textContent = L('続ける', 'Keep playing', 'Seguir', '繼續', '계속하기');
+  setFootH(); lvPop.classList.add('show');
+}
+document.getElementById('lvPopMenu').addEventListener('click', () => { lvPop.classList.remove('show'); lvRun = newLvRun(); showView('menu'); });
+document.getElementById('lvPopGo').addEventListener('click', () => { lvPop.classList.remove('show'); lvRun = newLvRun(); lvStartHand(); });
+document.getElementById('btnGoLive').addEventListener('click', () => { lvRun = newLvRun(); showView('live'); if(!LV || LV.over){ lvRollTypes(); lvStartHand(); } else lvRender(); });
 document.getElementById('backFromLive').addEventListener('click', () => { clearTimeout(lvTimer); if(LV && LV.pending){ LV.result = LV.pending; LV.pending = null; LV.call = null; } if(LV && !LV.over){ LV = null; } showView('menu'); });
 
 function setLang(lang){
