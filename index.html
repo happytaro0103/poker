@@ -4309,7 +4309,7 @@ function lvDealStreet(){
   if(LV.street === 3){ lvFinish(); return; }
   LV.street++;
   LV.deck.pop();   // バーン（1枚捨てる）
-  if(LV.street === 1) LV.board.push(LV.deck.pop(), LV.deck.pop(), LV.deck.pop());
+  if(LV.street === 1){ LV.board.push(LV.deck.pop(), LV.deck.pop(), LV.deck.pop()); LV.hint = null; }   // フロップが開いたら、プリフロップの判断の手助け（✓・✗の1行）を消す
   else LV.board.push(LV.deck.pop());
   lvStampBoard();
   LV.log = '';
