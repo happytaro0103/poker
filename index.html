@@ -3309,7 +3309,14 @@ function heroAlign(){
     }
     box.style.minHeight = t.btnH + 'px';
   }
-  const over0 = Math.max(0, v.scrollHeight - v.clientHeight);
+  // はみ出しは、画面のスクロールと、判断練習の卓の枠からのはみ出しの両方で見る（枠の下の消えていく余白 14px の中に出ても、スクロールにはならないため）
+  const ta = live ? null : document.getElementById('tableArea');
+  const taOver = () => {   // 枠の中で一番下にあるものの下端＋枠の内側の余白が、枠の線より下に出た分
+    const cs = getComputedStyle(ta), last = Math.max(...[...ta.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom + parseFloat(getComputedStyle(e).marginBottom)));
+    return Math.ceil(last + parseFloat(cs.paddingBottom) - (ta.getBoundingClientRect().bottom - parseFloat(cs.borderBottomWidth)));
+  };
+  const ovf = () => [v.scrollHeight - v.clientHeight, ta ? taOver() : 0];
+  const over0 = ovf().map(n => Math.max(0, n));
   // 上から順に、基準の位置まで下げる
   const got = parts.map(([g, el, k]) => {
     if(!el || !el.offsetParent) return 0;   // 小さい画面で省いた場のカードなど
@@ -3318,7 +3325,7 @@ function heroAlign(){
     return m;
   });
   // 入りきらなければ、下（自分の枠の上）のすき間から減らす（どこを減らしても下のものは上がるので、上の席の箱・場のカードの位置を残す）
-  let over = v.scrollHeight - v.clientHeight - over0;
+  let over = Math.max(...ovf().map((n, i) => n - over0[i]));
   for(let i = parts.length - 1; i >= 0 && over > 0; i--){
     if(!got[i]) continue;
     const cut = Math.min(got[i], over), g = parts[i][0];
