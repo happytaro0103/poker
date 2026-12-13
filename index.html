@@ -3128,10 +3128,15 @@ function pfRpDraw(){
   const lastAct = {};
   let pot = 1.5;
   steps.slice(0, k + 1).forEach(s => { if(s.now) return; lastAct[s.seat] = s; if(s.put) pot += s.put; });
-  document.getElementById('pfLog').innerHTML = pfLogHTML(q, steps, k);
-  pfAmtFit();
-  document.getElementById('pfReplay').addEventListener('click', e => { e.stopPropagation(); pfPlay(); });
-  document.getElementById('pfReplay2').setAttribute('aria-label', L('もう一度見る', 'Replay', 'Ver de nuevo', '重播', '다시 보기'));
+  // 表と自分の枠の文字は、行動が進んだとき（と言語を変えたとき）だけ描き直す。場のカードを返す途中の描き直しで、光ったマスの動きが繰り返されないように
+  const textNew = pfRp.textKey !== LANG + '|' + k;
+  pfRp.textKey = LANG + '|' + k;
+  if(textNew){
+    document.getElementById('pfLog').innerHTML = pfLogHTML(q, steps, k);
+    pfAmtFit();
+    document.getElementById('pfReplay').addEventListener('click', e => { e.stopPropagation(); pfPlay(); });
+    document.getElementById('pfReplay2').setAttribute('aria-label', L('もう一度見る', 'Replay', 'Ver de nuevo', '重播', '다시 보기'));
+  }
   // 場のカード（そのストリートまで）とポット
   const nb = Math.max(cur.col === 0 ? 0 : cur.col + 2, pfRp.nb || 0);
   document.getElementById('pfBoard').innerHTML = [0, 1, 2, 3, 4].map(i => {
@@ -3158,7 +3163,7 @@ function pfRpDraw(){
   }).join('');
   // 自分の枠：持ち点と、あなたの最後の行動（いまの行動なら光らせる。最後は「あなたの番」）
   const me = lastAct.BTN;
-  document.getElementById('heroLabel').innerHTML = L('あなた（BTN）<br>持ち点 ', 'You (BTN)<br>Stack ', 'Tú (BTN)<br>Fichas ', '你（BTN）<br>籌碼 ', '나(BTN)<br>칩 ') + pfR1(100 - put.BTN) + 'BB<br>'
+  if(textNew) document.getElementById('heroLabel').innerHTML = L('あなた（BTN）<br>持ち点 ', 'You (BTN)<br>Stack ', 'Tú (BTN)<br>Fichas ', '你（BTN）<br>籌碼 ', '나(BTN)<br>칩 ') + pfR1(100 - put.BTN) + 'BB<br>'
     + (done ? '<span class="now hl">' + pfYourTurn() + '</span>' : me ? '<span class="lv-hero-last' + (cur.seat === 'BTN' ? ' hl' : '') + '">' + pfActText(me) + '</span>' : '&nbsp;');   /* 行動が出る前も同じ高さ */
 }
 function pfPotHTML(q){   // ポットだけの1行（相手の賭けた額は、流れの表と席の箱に出る。表の開け閉めで場のカードの位置が変わらないように）
