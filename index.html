@@ -1304,11 +1304,11 @@ footer .footer-links a:not(:first-child) {
   .no-motion .card.dealt, .no-motion .card.turned{ animation:none; }
   @keyframes dealIn{ from{ transform:translate(28px,-18px); opacity:0; } to{ transform:none; opacity:1; } }
   /* 実戦練習：配る（右上から0.2秒）、伏せたカードをめくる（0.15秒で縮めて、表の絵で0.16秒で広げる）。時刻から計算して描き直すので、途中で描き直しても動きが続く */
-  #liveView .card.dealt{ animation:dealIn .2s ease-out both; }
-  #liveView .card.closing{ animation:turnClose .15s ease-in both; }
-  #liveView .card.turned{ animation:turnOpen .16s ease-out both; }
+  :is(#liveView, #playView) .card.dealt{ animation:dealIn .2s ease-out both; }   /* 判断練習のフロップ以降の再生も同じ動き */
+  :is(#liveView, #playView) .card.closing{ animation:turnClose .15s ease-in both; }
+  :is(#liveView, #playView) .card.turned{ animation:turnOpen .16s ease-out both; }
   @keyframes turnClose{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
-  .no-motion #liveView .card.closing{ animation:none; }
+  .no-motion :is(#liveView, #playView) .card.closing{ animation:none; }
   /* 準備中の画面の文 */
   /* 席の並び（ハンド表の席のボタン・入門の練習問題。降りた席は薄く、自分の席を強調） */
   .seat-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; width:100%; max-width:420px; margin:0 auto; }
@@ -1460,6 +1460,9 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .pf-grab{ display:block; width:100%; height:20px; padding:0; border:none; background:transparent; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
 .pf-grab::before{ content:""; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); margin:6px auto 0; }
 .pf-sheet.closed .pf-grab{ height:24px; }
+.pf-sheet{ position:relative; }
+.pf-replay-closed{ position:absolute; left:12px; top:50%; transform:translateY(-50%); width:24px !important; height:24px !important; font-size:0.85em !important; line-height:1; }   /* 表を閉じたときの［↻］：つまみの左に重ねる（場所を取らず、カードの位置は変わらない） */
+.pf-sheet:not(.closed) .pf-replay-closed{ display:none; }
 .pf-seats{ width:100%; max-width:440px; }
 .pf-seats[hidden]{ display:none; }
 .pf-seats .lv-seat.turn{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
@@ -1696,6 +1699,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       <div class="pf-sheet" id="pfSheet">
         <div class="pf-logs" id="pfLogs"><table class="pf-log" id="pfLog"></table><div class="pf-ghosts" id="pfGhosts" aria-hidden="true"></div></div>
         <button type="button" class="pf-grab" id="pfGrab" aria-controls="pfLogs"></button>
+        <button type="button" class="pf-replay pf-replay-closed" id="pfReplay2">↻</button>
       </div>
       <div class="lv-opps pf-seats" id="pfSeats"></div>
       <div class="pf-board" id="pfBoard"></div>
@@ -3065,12 +3069,32 @@ function pfSteps(q){
 }
 const pfActText = (s) => actName(s.a) + (s.amt ? ' ' + s.amt : '');
 const pfYourTurn = () => L('あなたの番', 'Your turn', 'Tu turno', '輪到你', '내 차례');
+// 設定「カードの動き」がオンなら、実戦練習と同じ動きを付ける：はじめに BB とあなたに2枚ずつ配り（配り終えてから1つ目の行動）、
+// フロップ・ターン・リバーに進むときは、場のカードを伏せて置いてから返す（返し終えてから、そのストリートの行動）
 function pfPlay(){
-  clearTimeout(pfRp.timer); pfRp.k = 0; pfRpDraw();
-  const tick = () => { if(pfRp.k >= pfRp.steps.length - 1) return; pfRp.k++; pfRpDraw(); pfRp.timer = setTimeout(tick, PF_STEP_MS); };
-  pfRp.timer = setTimeout(tick, PF_STEP_MS);
+  clearTimeout(pfRp.timer);
+  const run = pfRp.run = {}, now = performance.now();
+  pfRp.dealAt = cardMotion ? now : 0; pfRp.boardAt = []; pfRp.nb = 0;
+  pfRp.k = cardMotion ? -1 : 0; pfRpDraw();
+  const at = (ms, f) => { pfRp.timer = setTimeout(() => { if(pfRp.run === run && pfRp.q) f(); }, Math.max(0, ms)); };
+  const redraw = ms => setTimeout(() => { if(pfRp.run === run && pfRp.q) pfRpDraw(); }, Math.max(0, ms) + 5);   // 動きの区切りで描き直す
+  const tick = () => {
+    if(pfRp.k >= pfRp.steps.length - 1) return;
+    const next = pfRp.steps[pfRp.k + 1], nb = next.col ? next.col + 2 : 0;
+    if(cardMotion && nb > pfRp.nb){
+      // 新しい場のカードを 0.12秒おきに置き、置いてから 0.3秒で返す。返し終えたら行動に進む
+      const t0 = performance.now(); let end = t0;
+      for(let i = pfRp.nb, j = 0; i < nb; i++, j++){ pfRp.boardAt[i] = t0 + j * 120; end = pfRp.boardAt[i] + LV_FLIP.hold + LV_FLIP.close + LV_FLIP.open; [LV_FLIP.hold, LV_FLIP.hold + LV_FLIP.close, LV_FLIP.hold + LV_FLIP.close + LV_FLIP.open].forEach(d => redraw(pfRp.boardAt[i] + d - t0)); }
+      pfRp.nb = nb; pfRpDraw();
+      return at(end - t0 + 250, step);
+    }
+    step();
+  };
+  const step = () => { pfRp.k++; pfRp.nb = Math.max(pfRp.nb, pfRp.steps[pfRp.k].col ? pfRp.steps[pfRp.k].col + 2 : 0); pfRpDraw(); at(PF_STEP_MS, tick); };
+  if(cardMotion){ const dealEnd = 11 * LV_DEAL_GAP + LV_DEAL_DUR; redraw(dealEnd); at(dealEnd + 250, step); }   // 2周目の5人目（あなた）が配り終わるまで
+  else at(PF_STEP_MS, tick);
 }
-function pfSkip(){ clearTimeout(pfRp.timer); pfRp.k = pfRp.steps.length - 1; pfRpDraw(); }
+function pfSkip(){ clearTimeout(pfRp.timer); pfRp.run = null; pfRp.dealAt = 0; pfRp.boardAt = []; pfRp.k = pfRp.steps.length - 1; pfRpDraw(); }
 // UTG・HJ・CO の行：①②③ を順に足し、いま足した番号を光らせる
 function pfFoldCell(k){
   const n = Math.min(k, 2) + 1, nums = [0, 1, 2].slice(0, n).map(i => '<i>' + (i + 1) + '</i>').join('');
@@ -3078,7 +3102,7 @@ function pfFoldCell(k){
 }
 // 流れの表の中身（k＝何番目の行動まで見せるか）。ghost は場所を取るためだけの見えない表
 function pfLogHTML(q, steps, k, ghost){
-  const cur = steps[k];
+  const cur = steps[k] || { col: 0, seat: '' };   // k＝-1：配っているあいだ（まだだれも行動していない）
   const COLS = pfStreetNames(), nCols = q.board.length - 1;   // 列はいつもリバーまでの4つ（見出しの位置をどの問題でも同じにする）。この問題で使わない先の列は薄く空けておく
   // 表（マスの数字は行動した順番。いまの行動のマスを光らせる）
   const cellOf = (seat, col) => steps.map((s, i) => ({ s, i })).filter(o => o.i <= k && o.s.seat === seat && o.s.col === col)
@@ -3087,7 +3111,7 @@ function pfLogHTML(q, steps, k, ghost){
   const typeBadge = q.opp ? '<span class="lv-type ' + q.opp + '">' + LV_TYPE_NAME[q.opp] + '</span>' : '';
   return '<colgroup><col class="pf-c-name">' + COLS.map(() => '<col>').join('') + '</colgroup><thead><tr><th><button type="button" class="pf-replay"' + (ghost ? ' tabindex="-1"' : ' id="pfReplay"') + ' aria-label="' + L('もう一度見る', 'Replay', 'Ver de nuevo', '重播', '다시 보기') + '">↻</button></th>' + COLS.map((c, i) => '<th' + (i === cur.col ? ' class="cur"' : i >= nCols ? ' class="fut"' : '') + '>' + c + '</th>').join('') + '</tr></thead><tbody>'
     + ['UTG', 'BTN', 'SB', 'BB'].map(p => p === 'UTG'
-      ? '<tr class="folded' + (k <= 2 ? ' act' : '') + '"><th class="nw">UTG–CO</th><td colspan="' + COLS.length + '">' + pfFoldCell(k) + '</td></tr>'
+      ? '<tr class="folded' + (k >= 0 && k <= 2 ? ' act' : '') + '"><th class="nw">UTG–CO</th><td colspan="' + COLS.length + '">' + (k >= 0 ? pfFoldCell(k) : '') + '</td></tr>'
       : p === 'SB' ? '<tr class="folded' + (k === 4 ? ' act' : '') + '"><th>SB</th><td colspan="' + COLS.length + '">' + cellOf('SB', 0) + '</td></tr>'
       : '<tr class="' + (p === 'BTN' ? 'me' : 'opp') + (cur.seat === p ? ' act' : '') + '"><th>' + (p === 'BTN' ? 'BTN <small>' + L('あなた', 'You', 'Tú', '你', '나') + '</small>' : 'BB ' + typeBadge) + '</th>'
       + COLS.map((c, i) => '<td' + (i >= nCols ? ' class="fut"' : '') + '>' + cellOf(p, i) + '</td>').join('') + '</tr>').join('') + '</tbody>';   /* フォールドした席は、行動をプリフロップの列にそろえ、残りの列はつなげる */
@@ -3099,7 +3123,7 @@ function pfGhosts(q){
   return refs.flatMap(r => { const st = pfSteps(r); return st.map((_, k) => '<table class="pf-log">' + pfLogHTML(r, st, k, true) + '</table>'); }).join('');
 }
 function pfRpDraw(){
-  const q = pfRp.q, steps = pfRp.steps, k = pfRp.k, cur = steps[k], done = k === steps.length - 1;
+  const q = pfRp.q, steps = pfRp.steps, k = pfRp.k, cur = steps[k] || { col: 0, seat: '' }, done = k === steps.length - 1;
   // ここまでの状態：席ごとの最後の行動、ポット
   const lastAct = {};
   let pot = 1.5;
@@ -3107,18 +3131,28 @@ function pfRpDraw(){
   document.getElementById('pfLog').innerHTML = pfLogHTML(q, steps, k);
   pfAmtFit();
   document.getElementById('pfReplay').addEventListener('click', e => { e.stopPropagation(); pfPlay(); });
+  document.getElementById('pfReplay2').setAttribute('aria-label', L('もう一度見る', 'Replay', 'Ver de nuevo', '重播', '다시 보기'));
   // 場のカード（そのストリートまで）とポット
-  const nb = cur.col === 0 ? 0 : cur.col + 2;
-  document.getElementById('pfBoard').innerHTML = [0, 1, 2, 3, 4].map(i => i < nb ? cardHTML(pfParse(q.board[i])) : '<div class="card lv-empty"></div>').join('');
+  const nb = Math.max(cur.col === 0 ? 0 : cur.col + 2, pfRp.nb || 0);
+  document.getElementById('pfBoard').innerHTML = [0, 1, 2, 3, 4].map(i => {
+    if(i >= nb) return '<div class="card lv-empty"></div>';
+    const c = pfParse(q.board[i]), t = pfRp.boardAt && pfRp.boardAt[i];
+    if(!t) return cardHTML(c);
+    if(performance.now() < t + LV_FLIP.hold) return lvAnim('<div class="card back"></div>', 'dealt', t, LV_DEAL_DUR);   // 伏せて右上から置き、少し置いてから返す（実戦練習と同じ）
+    return lvFlipHTML(c, t + LV_FLIP.hold);
+  }).join('');
   document.getElementById('pfPot').innerHTML = done ? pfPotHTML(q) : L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 ') + pfR1(pot) + 'BB';
   // 席の箱（流れの表を閉じたときに出す。実戦練習と同じ見た目で、あなた〔BTN〕の左隣から SB・BB・UTG・HJ・CO）と、自分の枠
   const put = { UTG:0, HJ:0, CO:0, BTN:0, SB:0.5, BB:1 };
   steps.slice(0, k + 1).forEach(s => { if(!s.now) put[s.seat] += s.put || 0; });
+  // 配る動き：SB から左回りに1枚ずつ2周（見えるのは BB〔1番目〕とあなた〔5番目〕の分）
+  const dealt = (html, o, r) => pfRp.dealAt ? lvAnim(html, 'dealt', pfRp.dealAt + (r * 6 + o) * LV_DEAL_GAP, LV_DEAL_DUR) : html;
+  heroCardsEl.innerHTML = q.hero.map((c, r) => dealt(cardHTML(pfParse(c)), 5, r)).join('');
   const seatLast = s => !s ? '&nbsp;' : s.a === 'fold' ? actName('fold') : actName(s.a) + (s.amt ? '<br>' + s.amt + 'BB' : '');
   document.getElementById('pfSeats').innerHTML = ['SB', 'BB', 'UTG', 'HJ', 'CO'].map(p => {
     const out = p !== 'BB', type = p === 'BB' && q.opp ? '<span class="lv-type ' + q.opp + '">' + LV_TYPE_NAME[q.opp] + '</span>' : '';
     return '<div class="lv-seat' + (out ? ' folded' : '') + (!done && cur.seat === p ? ' turn' : '') + '"><b>' + p + '</b>' + type
-      + '<div class="lv-cards">' + (out ? '' : '<div class="card back"></div><div class="card back"></div>') + '</div>'
+      + '<div class="lv-cards">' + (out ? '' : dealt('<div class="card back"></div>', 1, 0) + dealt('<div class="card back"></div>', 1, 1)) + '</div>'
       + '<span class="lv-stack">' + pfR1(100 - put[p]) + 'BB</span><span class="lv-last">' + seatLast(lastAct[p]) + '</span></div>';
   }).join('');
   // 自分の枠：持ち点と、あなたの最後の行動（いまの行動なら光らせる。最後は「あなたの番」）
@@ -3130,6 +3164,7 @@ function pfPotHTML(q){   // ポットだけの1行（相手の賭けた額は、
   return L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 ') + pfR1(q.t === 'raise' ? PF_POT + PF_R_BET + PF_R_TO : PF_POT + (q.t === 'catch' ? PF_POT : q.t === 'call' ? pfBet(q) : 0)) + 'BB';
 }
 document.getElementById('pfBox').addEventListener('click', () => { if(pfRp.q && pfRp.k < pfRp.steps.length - 1) pfSkip(); });   // タップで最後まで飛ばす
+document.getElementById('pfReplay2').addEventListener('click', e => { e.stopPropagation(); if(pfRp.q) pfPlay(); });   // 表を閉じたときの［↻］
 // 流れの表の小窓：つまみを上へ払うと閉じ、下へ払うと開く。タップは開け閉めの切り替え。開け閉めは覚えておく
 function pfFlowSet(open){
   pfFlowOpen = open;
