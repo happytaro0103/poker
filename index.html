@@ -3285,12 +3285,23 @@ function heroAlign(){
     : pf ? [[document.getElementById('pfBoard'), document.getElementById('pfBoard'), 'board'], [v.querySelector('.hand-player'), v.querySelector('.hand-player .lv-hero'), 'hero']]
     : [[document.getElementById('preOpps'), document.getElementById('preOpps'), 'seat'], [document.querySelector('#preTable .lv-mid'), document.querySelector('#preTable .lv-board'), 'board'], [document.getElementById('preTable').querySelector('.lv-hero'), document.getElementById('preTable').querySelector('.lv-hero'), 'hero']];
   document.querySelectorAll('.hero-gap').forEach(e => { e.style.marginTop = ''; e.classList.remove('hero-gap'); });
-  if(matchMedia('(orientation:landscape) and (max-height:520px)').matches || (!live && !curQ)){ ['pk-cmp', 'pk-cmp2'].forEach(c => { playViewEl.classList.remove(c); document.getElementById('liveView').classList.remove(c); }); return; }
+  if(matchMedia('(orientation:landscape) and (max-height:520px)').matches || (!live && !curQ)){ document.getElementById('lvActions').style.minHeight = ''; ['pk-cmp', 'pk-cmp2'].forEach(c => { playViewEl.classList.remove(c); document.getElementById('liveView').classList.remove(c); }); return; }
   const t = heroSpotMeasure();
   if(!t) return;
   playViewEl.classList.toggle('pk-cmp', t.short); playViewEl.classList.toggle('pk-cmp2', t.tiny);
   document.getElementById('liveView').classList.toggle('pk-cmp', t.short); document.getElementById('liveView').classList.toggle('pk-cmp2', t.tiny);
   const y = el => el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop;
+  if(live){
+    // 実戦練習のボタン2段分の場所を、ボタンが出ていないときも取っておく（自分の番でボタンが出ても、カードが動かないように）
+    const box = document.getElementById('lvActions');
+    if(t.btnH === undefined){
+      const c = box.cloneNode(false);
+      c.removeAttribute('id'); c.style.cssText = 'position:absolute; visibility:hidden; pointer-events:none; width:' + box.clientWidth + 'px; min-height:0';
+      c.innerHTML = ('<button type="button" class="choice">' + actName('fold') + '</button>').repeat(4);   // 文字の入ったボタンで測る（空白だけだと行の高さが少し低い）
+      box.parentNode.appendChild(c); t.btnH = Math.ceil(c.getBoundingClientRect().height); c.remove();
+    }
+    box.style.minHeight = t.btnH + 'px';
+  }
   const over0 = Math.max(0, v.scrollHeight - v.clientHeight);
   // 上から順に、基準の位置まで下げる
   const got = parts.map(([g, el, k]) => {
