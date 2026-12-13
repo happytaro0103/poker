@@ -1528,14 +1528,15 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 /* 判断練習の卓は、プリフロップ・フロップ以降（流れの表を閉じたとき）・実戦練習で並びとすき間をそろえる：
    卓（席→場とポット→自分の枠）は上から詰めて並べ、空きは自分の枠と問いの間に回す（実戦練習の、卓とボタンの間の空きと同じ） */
 #playView .table-area{ justify-content:flex-start; }
-#playView .table-area > .question-text{ margin-top:auto; }
-#playView .table-area > .pf-opp{ align-self:center; margin-top:auto; }   /* 相手のタイプの説明は問いのすぐ上に */
-#playView.pf .table-area > .question-text{ margin-top:4px; }
+#playView .table-area > .pf-opp{ align-self:center; margin-top:auto; }   /* 相手のタイプの説明は問いのすぐ上に。プリフロップの問題でも、見えない形で同じ場所を取る（問いとボタンの位置をそろえる） */
+#playView .table-area > .question-text{ margin-top:4px; }
+#playView:is(.pf-short, .pk-cmp) .table-area > .pf-opp{ display:none; }   /* 小さめの形では省く（席の札で分かる） */
+#playView:is(.pf-short, .pk-cmp) .table-area > .question-text{ margin-top:auto; }
+#playView.pk-cmp .table-area > .kbd-hint{ display:none; }   /* フロップ以降の pf-short と同じく、小さめの形ではキーボードの説明を省く */
 .pf-box{ gap:10px; }   /* プリフロップの卓（.lv-table）と同じすき間 */
 #playView:not(.pf-short) .pf-box > .pf-pot{ margin-top:-6px; }   /* 場のカードとポットの間は 4px（プリフロップ・実戦練習の .lv-mid と同じ） */
 #playView .table-area > .hand-player{ margin-top:2px; }   /* 外の枠のすき間 8px と合わせて 10px */
 #playView.pf-short .table-area > .hand-player{ margin-top:0; }
-#playView.pf.pf-tiny .table-area > .question-text{ margin-top:0; }   /* 小さい画面では詰める（前と同じ） */
 .pf-box.flow-closed .pf-pot{ font-size:calc(0.85rem * var(--ts-ui)); min-height:0; line-height:inherit; }   /* 閉じているときは、相手の賭けた額は席の箱に出るので、ポットは1行（プリフロップ・実戦練習と同じ） */
 .pf-box.flow-closed .pf-pot br, .pf-box.flow-closed .pf-pot .pf-bet{ display:none; }
 #playView:not(.pf) .table-area > .hand-player{ display:none; }   /* プリフロップの問題では、自分のカードは卓の中の枠に出す */
@@ -3165,16 +3166,21 @@ function pfFlowSet(open){
     pfFlowSet(!pfFlowOpen); pfFit(); saveState();
   });
 }
+// 問いのすぐ上の、相手のタイプの説明。相手のタイプが出ない問題・プリフロップの問題でも、見えない形でその行の場所を取る（問いとボタンが動かないように）。
+// 2つのタイプの説明を重ね、長いほうの大きさで場所を取る（タイプが変わっても下が動かないように）
+function pfOppFill(opp){
+  const el = document.getElementById('pfOpp');
+  el.classList.toggle('none', !opp);
+  const oppText = (on) => L('BB は<b>' + on.name + '</b>（' + on.desc + '）', 'BB is <b>' + on.name + '</b> (' + on.desc + ')', 'BB es <b>' + on.name + '</b> (' + on.desc + ')', 'BB 是<b>' + on.name + '</b>（' + on.desc + '）', 'BB는 <b>' + on.name + '</b>(' + on.desc + ')');
+  el.innerHTML = '<span class="tut-flow">' + ['tight', 'loose'].map(t => '<span' + (t === opp ? '' : ' class="ghost" aria-hidden="true"') + '>' + oppText(PF_OPP[t]) + '</span>').join('') + '</span>';
+}
 function renderPf(){
   const q = curQ;
   playViewEl.classList.add('pf');
   document.getElementById('pfBox').hidden = false;
   pfFlowSet(pfFlowOpen);
-  const st = pfStreetName(q), oppEl = document.getElementById('pfOpp');
-  oppEl.classList.toggle('none', !q.opp);   /* 相手のタイプが出ない問題でも、その行の場所は取っておく */
-  // 2つのタイプの説明を重ね、長いほうの大きさで場所を取る（タイプが変わっても下が動かないように）
-  const oppText = (on) => L('BB は<b>' + on.name + '</b>（' + on.desc + '）', 'BB is <b>' + on.name + '</b> (' + on.desc + ')', 'BB es <b>' + on.name + '</b> (' + on.desc + ')', 'BB 是<b>' + on.name + '</b>（' + on.desc + '）', 'BB는 <b>' + on.name + '</b>(' + on.desc + ')');
-  oppEl.innerHTML = '<span class="tut-flow">' + ['tight', 'loose'].map(t => '<span' + (t === q.opp ? '' : ' class="ghost" aria-hidden="true"') + '>' + oppText(PF_OPP[t]) + '</span>').join('') + '</span>';
+  const st = pfStreetName(q);
+  pfOppFill(q.opp);
   // ここまでの流れ（行動した順）。再生では1つずつ進め、表のマスと席の吹き出しを同時に光らせる
   if(pfRp.q !== q){ clearTimeout(pfRp.timer); pfRp = { q, steps: pfSteps(q), k: 0, timer: 0 }; pfPlay(); }
   pfRpDraw();
@@ -3229,6 +3235,7 @@ function pfFit(){
   if(!v.clientHeight) return;   // 見えていないときは測らない
   v.classList.remove('pf-short', 'pf-tiny');
   if(!v.classList.contains('pf')) return;
+  document.querySelectorAll('#playView .hero-gap').forEach(e => { e.style.marginTop = ''; e.classList.remove('hero-gap'); });   // 位置をそろえるすき間（heroAlign）を外して測る
   // 収まるかは、いちばん高い表の問題で測る（問題ごとに詰めたり詰めなかったりしないように）。それでも入らなければ、もう一段詰める（pf-tiny）
   const over = () => { pfLogFit.all = true; pfLogFit(); pfLogFit.all = false; return v.scrollHeight > v.clientHeight; };
   // 流れの表を開いた形で決める（開け閉めでカードの大きさが変わらないように。閉じているときも、開いた形にして測ってから戻す）
@@ -3325,6 +3332,7 @@ function renderSeats(){
   // フロップ以降の再生を止める（止めないと、プリフロップの「あなたの手」の見出しに前の問題の行動が出続ける。PR #63）
   clearTimeout(pfRp.timer); pfRp.q = null;
   document.getElementById('pfBox').hidden = true;
+  pfOppFill(null);   // フロップ以降の問題の説明を残さない
   setText('kbdHint', L('キーボード: R レイズ / F フォールド / Enter 次へ', 'Keyboard: R Raise / F Fold / Enter Next', 'Teclado: R Subir / F Retirarse / Enter Siguiente', '鍵盤：R 加注 / F 棄牌 / Enter 下一題', '키보드: R 레이즈 / F 폴드 / Enter 다음'));
   // 実戦練習と同じ卓：相手5人をあなたの左隣から順に。あなたより前の席はフォールド、SB・BB はブラインドを出している
   const me = POS.indexOf(curQ.pos);
