@@ -994,6 +994,12 @@ footer .footer-links a:not(:first-child) {
   /* 進むボタンは説明の長さに関係なく、いつも画面の下の同じ場所 */
   .tut-foot{ flex-shrink:0; width:100%; max-width:560px; margin:0 auto; padding:8px 2px 2px; box-sizing:border-box; }
   .tut-foot .next-btn{ width:100%; margin:0; }
+  /* 答えたあとの「解説を読む ›」（ブラックジャック版・バカラ版と同じ。解説の枠の外、ボタンのすぐ上） */
+  .guide-read{ display:inline-block; margin-top:8px; color:var(--link); font-weight:400; font-size:calc(0.85rem * var(--ts)); text-decoration:none; }
+  .modal-guide{ text-align:center; margin:2px 0 8px; }
+  .modal-guide:empty{ display:none; }
+  .modal-guide .guide-read{ margin-top:0; padding:4px 8px; }
+  .chart-guide-link{ font-size:calc(0.72rem * var(--ts-ui)); color:var(--text); opacity:0.85; margin-left:8px; text-decoration:none; }
   .tut-guide{ display:block; color:var(--link); font-weight:600; font-size:calc(0.9rem * var(--ts)); text-decoration:none; padding:10px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--border); }
   .tut-pop-never{ display:block; margin:8px auto 0; border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:calc(0.78rem * var(--ts-ui)); text-decoration:underline; cursor:pointer; padding:4px 8px; }
   .tut-h{ font-size:calc(1.12rem * var(--ts-head)); margin:6px 0 0; line-height:1.4; }
@@ -1311,7 +1317,9 @@ footer .footer-links a:not(:first-child) {
   .seat span{ font-size:calc(0.62rem * var(--ts-ui)); color:var(--muted); white-space:nowrap; }
   /* 実戦練習 */
 #liveView .stats{ margin-bottom:6px; }
-.lv-table{ width:100%; max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 8px; box-sizing:border-box; }
+.lv-table{ width:100%; max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; }   /* 枠は外の枠（実戦練習の .lv-area、判断練習の .table-area）だけ */
+.lv-area{ width:100%; flex:1 0 auto; display:flex; flex-direction:column; justify-content:space-between; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:12px 10px; box-sizing:border-box; }   /* 判断練習の .table-area と同じ枠。ボタンは枠の下に */
+.lv-area > .lv-bottom{ display:flex; flex-direction:column; gap:0; }
 .lv-opps{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; }
 .lv-seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px; border-radius:10px; border:1px solid var(--border); min-width:0; }
 .lv-seat b{ font-size:calc(0.78rem * var(--ts-ui)); }
@@ -1349,7 +1357,10 @@ footer .footer-links a:not(:first-child) {
 .lv-res-head{ display:block; font-weight:700; color:var(--text); }
 #liveView .lv-actions button.choice{ min-height:0; padding:9px 4px; }
 @media (max-height:620px){
-  .lv-table{ gap:6px; padding:6px; }
+  .lv-table{ gap:4px; }
+  .lv-area{ padding:4px; gap:2px; }
+  .lv-seat{ padding:3px 2px; gap:1px; }
+  #liveView .lv-msg{ margin:2px 0; }
   .lv-cards{ height:28px; }
   :is(#liveView,#playView) .lv-cards .card{ width:20px; height:28px; }
   :is(#liveView,#playView) .lv-cards .card .rank-top{ font-size:0.62rem; }
@@ -1694,6 +1705,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   <div class="chart-legend">
     <span><i class="swatch" style="background:var(--act-hit)"></i><span data-i18n="a_raise">レイズ</span></span>
     <span><i class="swatch swatch-fold"></i><span data-i18n="a_fold">フォールド</span></span>
+    <a class="chart-guide-link" id="chartGuide" href="./hand-chart.html"></a>
   </div>
   <div class="chart-result" id="chartResult" aria-live="polite"></div>
   </div>
@@ -1713,6 +1725,8 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <span><span data-i18n="lvsNet">収支</span>: <b id="lvNet">±0BB</b></span>
     <span><span data-i18n="lvsOpen">表どおり</span>: <b id="lvOpenRate">-</b></span>
   </div>
+  <!-- 卓・掛け声・お知らせ・ボタンを1つの枠に入れ、ボタンは枠の下に置く（ブラックジャック版・バカラ版の実戦練習と同じ） -->
+  <div class="lv-area">
   <div class="lv-table">
     <div class="lv-opps" id="lvOpps"></div>
     <div class="lv-mid">
@@ -1724,9 +1738,12 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       <div class="lv-hero-info" id="lvHeroInfo"></div>
     </div>
   </div>
+  <div class="lv-bottom">
   <div class="p-call" id="lvCall" aria-live="polite"></div>
   <div class="lv-msg" aria-live="polite"><span id="lvMsg"></span><span class="lv-hint" id="lvHint"></span></div>
   <div class="lv-actions" id="lvActions"></div>
+  </div>
+  </div>
 </div>
 
 <div class="view" id="tutView">
@@ -1757,14 +1774,6 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
         </div>
       </div>
       <p class="rule-note" data-i18n="tsNote">解説・説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。攻略ガイドなどの解説ページにも同じ大きさが使われます。</p>
-      <div class="rule-row mot-row">
-        <span class="rule-label" id="motLabel">カードの動き</span>
-        <div class="toggle-group cnt-group">
-          <button type="button" class="cnt-btn mot-btn" data-mot="on">オン</button>
-          <button type="button" class="cnt-btn mot-btn" data-mot="off">オフ</button>
-        </div>
-      </div>
-      <p class="rule-note" id="motNote"></p>
       <div class="rule-row call-row">
         <span class="rule-label" id="callLabel">掛け声</span>
         <div class="toggle-group cnt-group">
@@ -1774,6 +1783,14 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
         </div>
       </div>
       <p class="rule-note call-note" id="callNote"></p>
+      <div class="rule-row mot-row">
+        <span class="rule-label" id="motLabel">カードの動き</span>
+        <div class="toggle-group cnt-group">
+          <button type="button" class="cnt-btn mot-btn" data-mot="on">オン</button>
+          <button type="button" class="cnt-btn mot-btn" data-mot="off">オフ</button>
+        </div>
+      </div>
+      <p class="rule-note" id="motNote"></p>
     </div>
 
     <!-- 実戦練習 -->
@@ -1823,6 +1840,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <div class="modal-result" id="modalResult"></div>
     <div class="modal-hand" id="modalHand"></div>
     <div class="modal-explain" id="modalExplain"></div>
+    <div class="modal-guide" id="modalGuide"></div>
     <div class="btn-row"><button type="button" class="btn-menu" data-menu="play" data-i18n="menu">メニュー</button><button class="next-btn" id="nextBtn" data-i18n="next">次の問題</button></div>
   </div>
 </div>
@@ -3328,6 +3346,9 @@ choicesArea.addEventListener('click', (e) => {
     document.getElementById('modalExplain').innerHTML = seatText(q.pos) + '<br>' + familyText(q.pos, q.hc)
       + '<span class="rule-context">' + L('目安：6人のテーブル、持ち点は BB の100倍。参加するときは BB の2〜3倍にレイズします。T は 10 のことです。', 'Guide: 6-player table, stacks of 100 big blinds. When you play, raise to 2–3 big blinds. T means 10.', 'Referencia: mesa de 6, fichas de 100 ciegas grandes. Cuando juegues, sube a 2–3 ciegas grandes. T significa 10.', '參考：6人桌，籌碼為大盲的100倍。參與時加注到大盲的2〜3倍。T 代表 10。', '기준: 6인 테이블, 칩은 BB의 100배. 참여할 때는 BB의 2~3배로 레이즈합니다. T는 10입니다.') + (noteFn ? '<br>' + noteFn() : '') + '</span>';
   };
+  // 記事：プリフロップは参加する手の選び方、フロップ以降は相手のタイプが出る問題なら相手の読み方、ほかはフロップ以降の考え方（言語を変えたときも出し直す）
+  const renderBody = lastResultRender, guidePage = !pf ? 'starting-hands.html' : q.opp ? 'reading-opponents.html' : 'postflop.html';
+  lastResultRender = () => { renderBody(); document.getElementById('modalGuide').innerHTML = guideReadLink(guidePage); };
   lastResultRender();
   updateStats();
   saveState();
@@ -3487,6 +3508,7 @@ function cellHand(i, j){
   return i < j ? a + b + 's' : b + a + 'o';
 }
 function renderChart(){
+  const cg = document.getElementById('chartGuide'); cg.href = GUIDE_DIR() + 'hand-chart.html'; cg.textContent = guideReadText();   // 記事「ハンド表」へ
   const sw = document.getElementById('chartSeats');
   sw.innerHTML = POS.slice(0, 5).map(p => '<button type="button" class="seat' + (p === chartPos ? ' me' : '') + '" data-pos="' + p + '"><b>' + p + '</b><span>' + rangePct(p) + '%</span></button>').join('');
   const R = OPEN_RANGE[chartPos];
@@ -3861,7 +3883,7 @@ function updateTutPop(){
   document.getElementById('tutPopTitle').textContent = L('ポーカー入門', 'Poker basics', 'Póker desde cero', '撲克入門', '포커 입문');
   document.getElementById('tutPopText').textContent = resume && nx >= 0
     ? L(n + '/' + TUT_COUNT + ' 完了。次は「' + (nx + 1) + '. ' + tutLessons()[nx].title + '」です。', n + '/' + TUT_COUNT + ' done. Next: "' + (nx + 1) + '. ' + tutLessons()[nx].title + '".', n + '/' + TUT_COUNT + ' hechas. Siguiente: «' + (nx + 1) + '. ' + tutLessons()[nx].title + '».', '已完成' + n + '/' + TUT_COUNT + '。下一課是「' + (nx + 1) + '. ' + tutLessons()[nx].title + '」。', n + '/' + TUT_COUNT + ' 완료. 다음은 「' + (nx + 1) + '. ' + tutLessons()[nx].title + '」입니다.')
-    : L('ルールと用語を、' + TUT_COUNT + 'つの短いレッスンで学べます。メニューの「ポーカー入門」からも、いつでも開けます。', 'Learn the rules and terms in ' + TUT_COUNT + ' short lessons. You can also open it any time from "Poker basics" on the menu.', 'Aprende las reglas y los términos en ' + TUT_COUNT + ' lecciones cortas. También puedes abrirlo cuando quieras desde «Póker desde cero» en el menú.', '用' + TUT_COUNT + '堂短課學會規則與用語。也可以隨時從選單的「撲克入門」打開。', '규칙과 용어를 ' + TUT_COUNT + '개의 짧은 레슨으로 배울 수 있습니다. 메뉴의 「포커 입문」에서 언제든지 열 수 있습니다.');
+    : L('ルールと用語を、' + TUT_COUNT + 'つの短いレッスンで学べます（約20分）。メニューの「ポーカー入門」からも、いつでも開けます。', 'Learn the rules and terms in ' + TUT_COUNT + ' short lessons (about 20 minutes). You can also open it any time from "Poker basics" on the menu.', 'Aprende las reglas y los términos en ' + TUT_COUNT + ' lecciones cortas (unos 20 minutos). También puedes abrirlo cuando quieras desde «Póker desde cero» en el menú.', '用' + TUT_COUNT + '堂短課學會規則與用語（約20分鐘）。也可以隨時從選單的「撲克入門」打開。', '규칙과 용어를 ' + TUT_COUNT + '개의 짧은 레슨으로 배울 수 있습니다(약 20분). 메뉴의 「포커 입문」에서 언제든지 열 수 있습니다.');
   document.getElementById('tutPopStart').textContent = resume ? L('続きから', 'Continue', 'Continuar', '繼續', '이어서 하기') : L('入門を始める', 'Start the basics', 'Empezar', '開始入門', '입문 시작');
   document.getElementById('tutPopClose').textContent = L('あとで', 'Later', 'Más tarde', '稍後', '나중에');
   document.getElementById('tutPopNever').textContent = L('今後は表示しない', 'Don\'t show again', 'No volver a mostrar', '不再顯示', '다시 표시하지 않기');
@@ -4091,6 +4113,9 @@ updateTutMenu();
 // ---------- 実戦練習（6人のテーブルで、コンピューター5人と1ハンドずつ遊ぶ） ----------
 // 攻略ガイドの記事のフォルダ（言語ごと。日本語は ./、ほかは ./en/ など）
 function GUIDE_DIR(){ return LANG_DIR[LANG]; }
+// 判断練習の答えの窓・ハンド表の「解説を読む ›」（ブラックジャック版・バカラ版と同じ）
+const guideReadText = () => L('解説を読む', 'Read the guide', 'Leer la guía', '閱讀說明', '해설 읽기') + ' ›';
+function guideReadLink(page){ return '<a class="guide-read" href="' + GUIDE_DIR() + page + '">' + guideReadText() + '</a>'; }
 // 入門の各レッスンの完了画面から案内する攻略ガイドの記事
 const TUT_GUIDE = [
   { page: 'poker-rules.html', name: L('テキサスホールデムの基本ルール', 'Texas Hold\'em basic rules', 'Reglas básicas del Texas Hold\'em', '德州撲克的基本規則', '텍사스 홀덤의 기본 규칙') },
