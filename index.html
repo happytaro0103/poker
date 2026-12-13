@@ -1326,7 +1326,11 @@ footer .footer-links a:not(:first-child) {
 .lv-seat .lv-stack{ font-size:calc(0.66rem * var(--ts-ui)); color:var(--muted); }
 .lv-seat .lv-last{ font-size:calc(0.58rem * var(--ts-ui)); color:var(--accent); line-height:1.25; min-height:2.5em; text-align:center; max-width:100%; word-break:keep-all; }
 .lv-hero.folded .lv-hero-cards{ opacity:0.45; }
-.lv-seat.turn, .lv-hero.turn{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+/* 番の印（全アプリでそろえる）：相手の番はブラックジャックの「いま操作している手」と同じ、少し透ける白の細い1本線。
+   自分の番はバカラの「タップしてめくる」と同じ、明るい緑の線のゆっくりした点滅 */
+.lv-seat.turn{ border-color:rgba(255,255,255,0.7); }
+.lv-hero.turn{ border-color:transparent; box-shadow:0 0 0 2px var(--link); animation:tapGlow 1.2s ease-in-out infinite; }
+@keyframes tapGlow{ 50%{ box-shadow:0 0 0 2px rgba(143,214,180,0.35); } }
 .lv-seat.folded{ opacity:0.45; }
 .lv-seat.won, .lv-hero.won{ border-color:var(--correct); }
 .lv-cards{ display:flex; gap:2px; height:34px; }
@@ -1472,7 +1476,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .pf-sheet.closed:has(.pf-now:not(:empty)) .pf-grab::before{ visibility:hidden; }
 .pf-seats{ width:100%; max-width:440px; }
 .pf-seats[hidden]{ display:none; }
-.pf-seats .lv-seat.turn{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+
 .pf-ghosts .pf-log .hl{ animation:none; }   /* 光るときの拡大は、幅を測るときに入れない */
 .pf-ghosts{ position:absolute; left:0; right:0; top:0; height:0; overflow:hidden; visibility:hidden; pointer-events:none; }   /* 高さ0で切り、ページのスクロールに入れない（中の表の高さは測れる） */
 .pf-log{ table-layout:fixed; }   /* 列の幅は中の文字で変えない（名前の列は決まった幅、ストリートの4列は同じ幅）。入りきらない文字はマスの中で折り返す */
@@ -3175,6 +3179,7 @@ function pfRpDraw(){
   }).join('');
   // 自分の枠：持ち点と、あなたの最後の行動（いまの行動なら光らせる。最後は「あなたの番」）
   const me = lastAct.BTN;
+  document.getElementById('heroLabel').parentNode.classList.toggle('turn', done);   // 自分の枠は「あなたの番」になったときだけ光らせる（実戦練習と同じ。再生中は行動している人の席が光る）
   if(textNew) document.getElementById('heroLabel').innerHTML = L('あなた（BTN）<br>持ち点 ', 'You (BTN)<br>Stack ', 'Tú (BTN)<br>Fichas ', '你（BTN）<br>籌碼 ', '나(BTN)<br>칩 ') + pfR1(100 - put.BTN) + 'BB<br>'
     + (done ? '<span class="now hl">' + pfYourTurn() + '</span>' : me ? '<span class="lv-hero-last' + (cur.seat === 'BTN' ? ' hl' : '') + '">' + pfActText(me) + '</span>' : '&nbsp;');   /* 行動が出る前も同じ高さ */
 }
