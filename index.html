@@ -3145,14 +3145,15 @@ function pfRpDraw(){
   // 席の箱（流れの表を閉じたときに出す。実戦練習と同じ見た目で、あなた〔BTN〕の左隣から SB・BB・UTG・HJ・CO）と、自分の枠
   const put = { UTG:0, HJ:0, CO:0, BTN:0, SB:0.5, BB:1 };
   steps.slice(0, k + 1).forEach(s => { if(!s.now) put[s.seat] += s.put || 0; });
-  // 配る動き：SB から左回りに1枚ずつ2周（見えるのは BB〔1番目〕とあなた〔5番目〕の分）
+  // 配る動き：SB から左回りに1枚ずつ2周（SB・BB・UTG・HJ・CO・あなた〔5番目〕の順）
   const dealt = (html, o, r) => pfRp.dealAt ? lvAnim(html, 'dealt', pfRp.dealAt + (r * 6 + o) * LV_DEAL_GAP, LV_DEAL_DUR) : html;
   heroCardsEl.innerHTML = q.hero.map((c, r) => dealt(cardHTML(pfParse(c)), 5, r)).join('');
   const seatLast = s => !s ? '&nbsp;' : s.a === 'fold' ? actName('fold') : actName(s.a) + (s.amt ? '<br>' + s.amt + 'BB' : '');
-  document.getElementById('pfSeats').innerHTML = ['SB', 'BB', 'UTG', 'HJ', 'CO'].map(p => {
-    const out = p !== 'BB', type = p === 'BB' && q.opp ? '<span class="lv-type ' + q.opp + '">' + LV_TYPE_NAME[q.opp] + '</span>' : '';
+  // 席のカード：はじめに全員へ配り、フォールドした人はそのときに消す（最後に残るのは BB とあなた）。i は SB から左回りの配る順番
+  document.getElementById('pfSeats').innerHTML = ['SB', 'BB', 'UTG', 'HJ', 'CO'].map((p, i) => {
+    const out = !!lastAct[p] && lastAct[p].a === 'fold', type = p === 'BB' && q.opp ? '<span class="lv-type ' + q.opp + '">' + LV_TYPE_NAME[q.opp] + '</span>' : '';
     return '<div class="lv-seat' + (out ? ' folded' : '') + (!done && cur.seat === p ? ' turn' : '') + '"><b>' + p + '</b>' + type
-      + '<div class="lv-cards">' + (out ? '' : dealt('<div class="card back"></div>', 1, 0) + dealt('<div class="card back"></div>', 1, 1)) + '</div>'
+      + '<div class="lv-cards">' + (out ? '' : dealt('<div class="card back"></div>', i, 0) + dealt('<div class="card back"></div>', i, 1)) + '</div>'
       + '<span class="lv-stack">' + pfR1(100 - put[p]) + 'BB</span><span class="lv-last">' + seatLast(lastAct[p]) + '</span></div>';
   }).join('');
   // 自分の枠：持ち点と、あなたの最後の行動（いまの行動なら光らせる。最後は「あなたの番」）
