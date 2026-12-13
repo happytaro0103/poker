@@ -3217,9 +3217,11 @@ function pfLogFit(){
       || (logs.classList.add('pf-narrow'), nameFit(true) || nameFit(false))
       || (logs.classList.add('pf-narrow2'), nameFit(true) || nameFit(false));
   }
-  // 欄の高さ：いまの問題の表のうち、いちばん高いもの（再生の途中で下が動かないように）。pfLogFit.all のときは全部の問題でいちばん高いもの（pfFit が収まるかを測るとき）
-  const mine = pfRp.q ? pfSteps(pfRp.q).length : tables.length;
-  const h = Math.max(0, ...(pfLogFit.all ? tables : tables.slice(0, mine)).map(t => t.getBoundingClientRect().height));
+  // 欄の高さ：全部の問題の表でいちばん高いもの（どの問題でも表の下の線が同じ場所になり、場のカードが表と自分の枠の真ん中に来るように。再生の途中でも下が動かない）。
+  // 小さめの形（pf-short）では、いまの問題の表のうちいちばん高いもの（場所が足りず、いちばん高い表に合わせると、閉じたときに場のカードを同じ位置まで下げられないため）。
+  // pfLogFit.all のときは、いつも全部の問題でいちばん高いもの（pfFit が収まるかを測るとき）
+  const mine = pfRp.q && !pfLogFit.all && playViewEl.classList.contains('pf-short') ? pfSteps(pfRp.q).length : tables.length;
+  const h = Math.max(0, ...tables.slice(0, mine).map(t => t.getBoundingClientRect().height));
   logs.style.minHeight = h ? Math.ceil(h) + 'px' : '';
   pfAmtFit();   // 文字の大きさが変わると、折り返すマスも変わる
 }
@@ -3241,7 +3243,7 @@ function pfFit(){
 }
 window.addEventListener('resize', () => { pfFit(); heroAlign(); });
 // 相手の席の箱・場のカード・自分のカードの位置を、判断練習（プリフロップ・フロップ以降の流れの表を開いたとき／閉じたとき）と実戦練習でそろえる。
-// 基準は、フロップ以降の画面（場のカードと自分の枠は、流れの表を開いたときのいちばん下の位置〔いちばん高い表の問題〕、席の箱は表を閉じたときの位置）。
+// 基準は、フロップ以降の画面（流れの表はどの問題でもいちばん高い表の高さ。自分の枠は表を開いたときの位置、場のカードは表の下と自分の枠の真ん中、席の箱は開いたときの表の上下の真ん中）。
 // heroSpotMeasure がその場で並べて測る。空きは、席の箱と場のカードの間（と、ポットと自分の枠の間）に入れる。
 // 入りきらない画面では、席の箱 → 場のカード → 自分のカードの順にあきらめる（カードの位置を優先）。横画面ではそろえない
 let heroSpot = null;   // { key（画面の大きさ・言語・文字の大きさ）, seat, board, hero（画面の上の端からの位置） }
@@ -3263,9 +3265,12 @@ function heroSpotMeasure(){
     .map(([id, html]) => { const e = document.getElementById(id), old = e.innerHTML; if(!e.children.length && !e.textContent.trim()) e.innerHTML = html; return [e, old]; });
   gh.innerHTML = pfGhosts(pfRp.q || pfMakeRaise());
   pfFlowSet(false); pfFit();
-  const seat = y(document.getElementById('pfSeats'));
+  const seats = document.getElementById('pfSeats'), seat = y(seats), seatH = seats.getBoundingClientRect().height;
   pfFlowSet(true); pfFit(); pfLogFit.all = true; pfLogFit(); pfLogFit.all = false;
-  const r = { key, seat, board: y(board), hero: y(v.querySelector('.hand-player .lv-hero')), short: v.classList.contains('pf-short'), tiny: v.classList.contains('pf-tiny') };
+  // 場のカード（とポット）は、表の下と自分の枠の上の真ん中に。席の箱は、開いたときの表の上下の真ん中に（閉じたときの位置より上にはしない）
+  const sheet = document.getElementById('pfSheet'), sTop = y(sheet), sBot = sTop + sheet.getBoundingClientRect().height, pot = document.getElementById('pfPot');
+  const b0 = y(board), hero = y(v.querySelector('.hand-player .lv-hero')), above = b0 - sBot, below = hero - (y(pot) + pot.getBoundingClientRect().height);
+  const r = { key, seat: Math.max(seat, Math.round((sTop + sBot - seatH) / 2)), board: b0 + Math.max(0, Math.round((below - above) / 2)), hero, short: v.classList.contains('pf-short'), tiny: v.classList.contains('pf-tiny') };
   fill.forEach(([e, old]) => e.innerHTML = old);
   v.className = save.cls; box.hidden = save.hidden; pfFlowSet(save.open); board.innerHTML = save.board; gh.innerHTML = save.gh;
   logs.style.minHeight = save.mh; logs.className = save.logsCls; logs.style.setProperty('--pf-name', save.name);
@@ -3282,7 +3287,7 @@ function heroAlign(){
   if(live && LV && LV.sizing) return;   // 額を決める欄を開いているあいだは動かさない
   // [すき間を足す要素, 合わせる要素, 基準の名前]。上から順に足す
   const parts = live ? [[document.getElementById('lvOpps'), document.getElementById('lvOpps'), 'seat'], [document.querySelector('#liveView .lv-mid'), document.getElementById('lvBoard'), 'board'], [document.getElementById('lvHeroBox'), document.getElementById('lvHeroBox'), 'hero']]
-    : pf ? [[document.getElementById('pfBoard'), document.getElementById('pfBoard'), 'board'], [v.querySelector('.hand-player'), v.querySelector('.hand-player .lv-hero'), 'hero']]
+    : pf ? [[document.getElementById('pfSeats'), document.getElementById('pfSeats'), 'seat'], [document.getElementById('pfBoard'), document.getElementById('pfBoard'), 'board'], [v.querySelector('.hand-player'), v.querySelector('.hand-player .lv-hero'), 'hero']]
     : [[document.getElementById('preOpps'), document.getElementById('preOpps'), 'seat'], [document.querySelector('#preTable .lv-mid'), document.querySelector('#preTable .lv-board'), 'board'], [document.getElementById('preTable').querySelector('.lv-hero'), document.getElementById('preTable').querySelector('.lv-hero'), 'hero']];
   document.querySelectorAll('.hero-gap').forEach(e => { e.style.marginTop = ''; e.classList.remove('hero-gap'); });
   if(matchMedia('(orientation:landscape) and (max-height:520px)').matches || (!live && !curQ)){ document.getElementById('lvActions').style.minHeight = ''; ['pk-cmp', 'pk-cmp2'].forEach(c => { playViewEl.classList.remove(c); document.getElementById('liveView').classList.remove(c); }); return; }
