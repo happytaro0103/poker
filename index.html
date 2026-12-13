@@ -1463,6 +1463,13 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .pf-sheet{ position:relative; }
 .pf-replay-closed{ position:absolute; left:12px; top:50%; transform:translateY(-50%); width:24px !important; height:24px !important; font-size:0.85em !important; line-height:1; }   /* 表を閉じたときの［↻］：つまみの左に重ねる（場所を取らず、カードの位置は変わらない） */
 .pf-sheet:not(.closed) .pf-replay-closed{ display:none; }
+/* 表を閉じたときの1行：いま再生している行動（表と同じ番号）。バーのつまみの代わりに出す（バーの高さは変えず、カードの位置は変わらない） */
+.pf-now{ position:absolute; left:44px; right:44px; top:2px; height:24px; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; overflow:hidden; font-size:calc(0.75rem * var(--ts-ui)); color:var(--text); pointer-events:none; }
+.pf-now b{ color:var(--muted); font-weight:600; }
+.pf-now i{ font-style:normal; display:inline-block; min-width:1.35em; height:1.35em; line-height:1.35em; border-radius:50%; background:rgba(255,255,255,0.14); text-align:center; font-size:0.85em; }
+.pf-now .now{ color:var(--accent); font-weight:700; }
+.pf-sheet:not(.closed) .pf-now{ display:none; }
+.pf-sheet.closed:has(.pf-now:not(:empty)) .pf-grab::before{ visibility:hidden; }
 .pf-seats{ width:100%; max-width:440px; }
 .pf-seats[hidden]{ display:none; }
 .pf-seats .lv-seat.turn{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
@@ -1700,6 +1707,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
         <div class="pf-logs" id="pfLogs"><table class="pf-log" id="pfLog"></table><div class="pf-ghosts" id="pfGhosts" aria-hidden="true"></div></div>
         <button type="button" class="pf-grab" id="pfGrab" aria-controls="pfLogs"></button>
         <button type="button" class="pf-replay pf-replay-closed" id="pfReplay2">↻</button>
+        <span class="pf-now" id="pfNow" aria-live="polite"></span>
       </div>
       <div class="lv-opps pf-seats" id="pfSeats"></div>
       <div class="pf-board" id="pfBoard"></div>
@@ -3136,6 +3144,10 @@ function pfRpDraw(){
     pfAmtFit();
     document.getElementById('pfReplay').addEventListener('click', e => { e.stopPropagation(); pfPlay(); });
     document.getElementById('pfReplay2').setAttribute('aria-label', L('もう一度見る', 'Replay', 'Ver de nuevo', '重播', '다시 보기'));
+    // 表を閉じたときの1行（配っているあいだは出さない）
+    const who = p => p === 'BTN' ? L('あなた', 'You', 'Tú', '你', '나') : p;
+    document.getElementById('pfNow').innerHTML = k < 0 ? '' : '<b>' + pfStreetNames()[cur.col] + '</b>'
+      + (cur.now ? '<span class="now">' + pfYourTurn() + '</span>' : '<i>' + (k + 1) + '</i>' + who(cur.seat) + ' ' + pfActText(cur));
   }
   // 場のカード（そのストリートまで）とポット
   const nb = Math.max(cur.col === 0 ? 0 : cur.col + 2, pfRp.nb || 0);
