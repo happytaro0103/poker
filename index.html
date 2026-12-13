@@ -1497,12 +1497,11 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .pf-replay{ border:1px solid var(--border); background:transparent; color:var(--text); border-radius:999px; width:1.9em; height:1.9em; padding:0; font-size:1em; cursor:pointer; }
 #playView .pf-board .card{ width:42px; height:60px; }
 @media (max-width:360px){ .pf-log{ font-size:calc(0.6rem * var(--ts-ui)); } .pf-log th, .pf-log td{ padding:2px; } }
-/* 画面に収まらないとき（pfFit が付ける）。pf-short：表を詰め、相手のタイプの説明（表の札で分かる）と相手の賭けた額の行（表に出ている）を省く */
+/* 画面に収まらないとき（pfFit が付ける）。pf-short：表を詰め、相手のタイプの説明（表の札で分かる）を省く */
 #playView.pf-short .pf-log th, #playView.pf-short .pf-log td{ padding:1px 3px; }
 #playView.pf-short .pf-log{ line-height:1.15; }
 #playView.pf-short .pf-log i{ min-width:1.2em; height:1.2em; line-height:1.2em; }
-#playView.pf-short .pf-opp, #playView.pf-short .pf-pot br, #playView.pf-short .pf-pot .pf-bet{ display:none; }
-#playView.pf-short .pf-pot{ min-height:0; }
+#playView.pf-short .pf-opp{ display:none; }
 #playView.pf-short .table-area > .kbd-hint{ display:none; }   /* 小さい画面（スマホ）ではキーボードの説明を省く */
 #playView.pf-short .pf-grab{ height:16px; }
 #playView.pf-short .pf-sheet.closed .pf-grab{ height:20px; }
@@ -1522,8 +1521,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 #playView .pf-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; box-shadow:0 3px 8px rgba(0,0,0,0.25); }
 #playView .pf-board .card .rank-top, #playView .pf-board .card .rank-bottom{ font-size:0.9rem; }
 #playView .pf-board .card .suit-mid{ font-size:1.3rem; }
-.pf-pot{ font-size:calc(0.82rem * var(--ts-ui)); font-weight:700; text-align:center; line-height:1.4; min-height:calc(2.8em + 1px); }   /* 相手の賭けた額の2行目の場所を、いつも取っておく */
-.pf-pot .pf-bet{ color:var(--accent); }
+.pf-pot{ font-size:calc(0.85rem * var(--ts-ui)); font-weight:700; text-align:center; }   /* ポットは1行（プリフロップ・実戦練習と同じ。相手の賭けた額は、流れの表と席の箱に出る） */
 #playView.pf .pre-table{ display:none; }
 /* 判断練習の卓は、プリフロップ・フロップ以降（流れの表を閉じたとき）・実戦練習で並びとすき間をそろえる：
    卓（席→場とポット→自分の枠）は上から詰めて並べ、空きは自分の枠と問いの間に回す（実戦練習の、卓とボタンの間の空きと同じ） */
@@ -1537,8 +1535,6 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 #playView:not(.pf-short) .pf-box > .pf-pot{ margin-top:-6px; }   /* 場のカードとポットの間は 4px（プリフロップ・実戦練習の .lv-mid と同じ） */
 #playView .table-area > .hand-player{ margin-top:2px; }   /* 外の枠のすき間 8px と合わせて 10px */
 #playView.pf-short .table-area > .hand-player{ margin-top:0; }
-.pf-box.flow-closed .pf-pot{ font-size:calc(0.85rem * var(--ts-ui)); min-height:0; line-height:inherit; }   /* 閉じているときは、相手の賭けた額は席の箱に出るので、ポットは1行（プリフロップ・実戦練習と同じ） */
-.pf-box.flow-closed .pf-pot br, .pf-box.flow-closed .pf-pot .pf-bet{ display:none; }
 #playView:not(.pf) .table-area > .hand-player{ display:none; }   /* プリフロップの問題では、自分のカードは卓の中の枠に出す */
 /* 幅の狭い画面：相手の席の伏せたカードを小さくして、席の枠に収める */
 @media (max-width:360px){
@@ -3130,11 +3126,8 @@ function pfRpDraw(){
   document.getElementById('heroLabel').innerHTML = L('あなた（BTN）<br>持ち点 ', 'You (BTN)<br>Stack ', 'Tú (BTN)<br>Fichas ', '你（BTN）<br>籌碼 ', '나(BTN)<br>칩 ') + pfR1(100 - put.BTN) + 'BB<br>'
     + (done ? '<span class="now hl">' + pfYourTurn() + '</span>' : me ? '<span class="lv-hero-last' + (cur.seat === 'BTN' ? ' hl' : '') + '">' + pfActText(me) + '</span>' : '&nbsp;');   /* 行動が出る前も同じ高さ */
 }
-function pfPotHTML(q){
-  const pot = L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 '), ob = (amt, what) => '<br><span class="pf-bet">' + L('相手のベット ' + amt + 'BB（' + what + '）', 'Opponent bets ' + amt + 'BB (' + what + ')', 'El rival apuesta ' + amt + 'BB (' + what + ')', '對手下注 ' + amt + 'BB（' + what + '）', '상대의 베팅 ' + amt + 'BB(' + what + ')') + '</span>';
-  return q.t === 'raise'
-    ? pot + pfR1(PF_POT + PF_R_BET + PF_R_TO) + 'BB<br><span class="pf-bet">' + L('相手のレイズ ' + PF_R_TO + 'BB（3倍）', 'Opponent raises to ' + PF_R_TO + 'BB (3x)', 'El rival sube a ' + PF_R_TO + 'BB (3 veces)', '對手加注到 ' + PF_R_TO + 'BB（3倍）', '상대의 레이즈 ' + PF_R_TO + 'BB(3배)') + '</span>'
-    : pot + pfR1(PF_POT + (q.t === 'catch' ? PF_POT : q.t === 'call' ? pfBet(q) : 0)) + 'BB' + (q.t === 'catch' ? ob(PF_POT, PF_SIZES[3].t) : '') + (q.t === 'call' ? ob(pfBet(q), PF_SIZES[q.size].t) : '');
+function pfPotHTML(q){   // ポットだけの1行（相手の賭けた額は、流れの表と席の箱に出る。表の開け閉めで場のカードの位置が変わらないように）
+  return L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 ') + pfR1(q.t === 'raise' ? PF_POT + PF_R_BET + PF_R_TO : PF_POT + (q.t === 'catch' ? PF_POT : q.t === 'call' ? pfBet(q) : 0)) + 'BB';
 }
 document.getElementById('pfBox').addEventListener('click', () => { if(pfRp.q && pfRp.k < pfRp.steps.length - 1) pfSkip(); });   // タップで最後まで飛ばす
 // 流れの表の小窓：つまみを上へ払うと閉じ、下へ払うと開く。タップは開け閉めの切り替え。開け閉めは覚えておく
