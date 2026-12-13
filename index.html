@@ -1441,6 +1441,17 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 @media (max-width:360px){ .pf-logs.pf-narrow2 .pf-log{ font-size:calc(0.54rem * var(--ts-ui)); } }
 .pf-logs.pf-narrow2 .pf-log th, .pf-logs.pf-narrow2 .pf-log td{ padding-left:1px; padding-right:1px; }
 .pf-logs.pf-narrow2 .pf-log i{ margin-right:2px; }
+/* 流れの表の小窓：下からせり上がる小窓（.modal-box）を上下逆にした形。外の枠の上の端に重ね、下の角を丸め、下の端につまみ */
+.pf-sheet{ align-self:stretch; margin:-13px -13px 4px; padding:12px 12px 0;   /* 外の枠の余白 12px と線 1px の分だけ外へ出して、外の枠の上の線に重ねる */
+   background:#0f4535; border-bottom:1px solid var(--border); border-radius:20px 20px 22px 22px; box-shadow:0 6px 14px rgba(0,0,0,0.3); display:flex; flex-direction:column; align-items:center; }
+.pf-sheet.closed{ padding-top:2px; }
+.pf-sheet.closed .pf-logs{ display:none; }
+.pf-grab{ display:block; width:100%; height:20px; padding:0; border:none; background:transparent; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
+.pf-grab::before{ content:""; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); margin:6px auto 0; }
+.pf-sheet.closed .pf-grab{ height:24px; }
+.pf-seats{ width:100%; max-width:440px; }
+.pf-seats[hidden]{ display:none; }
+.pf-seats .lv-seat.turn{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
 .pf-ghosts .pf-log .hl{ animation:none; }   /* 光るときの拡大は、幅を測るときに入れない */
 .pf-ghosts{ position:absolute; left:0; right:0; top:0; height:0; overflow:hidden; visibility:hidden; pointer-events:none; }   /* 高さ0で切り、ページのスクロールに入れない（中の表の高さは測れる） */
 .pf-log{ table-layout:fixed; }   /* 列の幅は中の文字で変えない（名前の列は決まった幅、ストリートの4列は同じ幅）。入りきらない文字はマスの中で折り返す */
@@ -1481,6 +1492,17 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 #playView.pf-short .pf-log i{ min-width:1.2em; height:1.2em; line-height:1.2em; }
 #playView.pf-short .pf-opp, #playView.pf-short .pf-pot br, #playView.pf-short .pf-pot .pf-bet{ display:none; }
 #playView.pf-short .pf-pot{ min-height:0; }
+#playView.pf-short .table-area > .kbd-hint{ display:none; }   /* 小さい画面（スマホ）ではキーボードの説明を省く */
+#playView.pf-short .pf-grab{ height:16px; }
+#playView.pf-short .pf-sheet.closed .pf-grab{ height:20px; }
+#playView.pf-short .pf-seats .lv-cards{ display:none; }
+/* pf-short でも入りきらないとき（小さい画面で文字が大きいときなど）：カードをもう一段小さくし、すき間を詰める */
+#playView.pf-tiny .pf-board .card, #playView.pf-tiny .lv-hero-cards .card{ width:30px; height:42px; padding:1px 3px; }
+#playView.pf-tiny .pf-board .card .rank-top, #playView.pf-tiny .pf-board .card .rank-bottom, #playView.pf-tiny .lv-hero-cards .card .rank-top, #playView.pf-tiny .lv-hero-cards .card .rank-bottom{ font-size:0.72rem; }
+#playView.pf-tiny .pf-board .card .suit-mid, #playView.pf-tiny .lv-hero-cards .card .suit-mid{ font-size:0.95rem; }
+#playView.pf-tiny .lv-hero{ padding:2px; }
+#playView.pf-tiny .pf-sheet{ margin-bottom:0; }
+#playView.pf-tiny .table-area > .question-text{ margin:0; }   /* 席の伏せたカードを省く（残っている人は、うすくない席で分かる） */
 }
 .lv-type.loose{ background:#f0a35e; }
 .lv-type{ font-size:calc(0.58rem * var(--ts-ui)); padding:0 6px; border-radius:999px; background:var(--accent); color:#10251c; font-weight:700; white-space:nowrap; }
@@ -1492,6 +1514,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 .pf-pot{ font-size:calc(0.82rem * var(--ts-ui)); font-weight:700; text-align:center; line-height:1.4; min-height:calc(2.8em + 1px); }   /* 相手の賭けた額の2行目の場所を、いつも取っておく */
 .pf-pot .pf-bet{ color:var(--accent); }
 #playView.pf .pre-table{ display:none; }
+#playView.pf .table-area{ justify-content:space-between; }   /* 流れの表の小窓を外の枠の上の端に付ける */
 #playView:not(.pf) .table-area > .hand-player{ display:none; }   /* プリフロップの問題では、自分のカードは卓の中の枠に出す */
 /* 幅の狭い画面：相手の席の伏せたカードを小さくして、席の枠に収める */
 @media (max-width:360px){
@@ -1514,17 +1537,17 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   #playView .pf-log{ font-size:calc(0.62rem * var(--ts-ui)); }
   #playView .table-area > .pf-box{ grid-area:dealer; justify-content:center; padding:8px 10px; border-radius:16px; background:var(--surface); border:1px solid var(--border); min-height:0; }
   #playView .table-area > .hand-player{ grid-area:player; }
+  /* 横向き：小窓にせず、流れの表をいつも出す */
+  #playView .pf-sheet{ margin:0; padding:0; background:transparent; border:none; box-shadow:none; }
+  #playView .pf-sheet.closed .pf-logs{ display:flex; }
+  #playView .pf-grab, #playView .pf-seats{ display:none; }
 }
 /* フロップ以降の問題では場のカードが増えるので、手の2枚を小さくし、重ねずに並べる */
-#playView.pf .hand-player .cards-row{ gap:4px; }
-#playView.pf .hand-player .cards-row .card{ width:56px; height:80px; padding:3px 5px; border-radius:8px; margin:0; aspect-ratio:auto; box-shadow:0 3px 8px rgba(0,0,0,0.25); }
-#playView.pf .hand-player .cards-row .card .rank-top, #playView.pf .hand-player .cards-row .card .rank-bottom{ font-size:1rem; }
-#playView.pf .hand-player .cards-row .card .suit-mid{ font-size:1.5rem; }
-#playView.pf-short .hand-player .cards-row .card{ width:36px; height:50px; padding:2px 4px; }
+#playView.pf-short .lv-hero-cards .card{ width:36px; height:50px; padding:2px 4px; }
 #playView.pf-short .pf-box{ gap:2px; }
-#playView.pf-short .hand-player .cards-row .card .rank-top, #playView.pf-short .hand-player .cards-row .card .rank-bottom{ font-size:0.85rem; }
-#playView.pf-short .hand-player .cards-row .card .suit-mid{ font-size:1.15rem; }
-#playView.pf-short .pf-board .card{ width:38px; height:54px; padding:2px 3px; }
+#playView.pf-short .lv-hero-cards .card .rank-top, #playView.pf-short .lv-hero-cards .card .rank-bottom{ font-size:0.85rem; }
+#playView.pf-short .lv-hero-cards .card .suit-mid{ font-size:1.15rem; }
+#playView.pf-short .pf-board .card{ width:36px; height:50px; padding:2px 3px; }
 #playView.pf-short .pf-board .card .rank-top, #playView.pf-short .pf-board .card .rank-bottom{ font-size:0.78rem; }
 #playView.pf-short .pf-board .card .suit-mid{ font-size:1.05rem; }
 @media (max-height:620px){ .drill-kind{ margin-bottom:4px; } }
@@ -1633,14 +1656,18 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
       </div>
     </div>
     <div class="pf-box" id="pfBox" hidden>
-      <div class="pf-logs" id="pfLogs"><table class="pf-log" id="pfLog"></table><div class="pf-ghosts" id="pfGhosts" aria-hidden="true"></div></div>
+      <!-- 流れの表は、上から下りてきた小窓の形（下の端のつまみで閉じる・開く。閉じると、かわりに実戦練習と同じ席の箱を出す） -->
+      <div class="pf-sheet" id="pfSheet">
+        <div class="pf-logs" id="pfLogs"><table class="pf-log" id="pfLog"></table><div class="pf-ghosts" id="pfGhosts" aria-hidden="true"></div></div>
+        <button type="button" class="pf-grab" id="pfGrab" aria-controls="pfLogs"></button>
+      </div>
+      <div class="lv-opps pf-seats" id="pfSeats"></div>
       <div class="pf-opp none" id="pfOpp"></div>
       <div class="pf-board" id="pfBoard"></div>
       <div class="pf-pot" id="pfPot"></div>
     </div>
     <div class="hand hand-player">
-      <div class="row-label"><span data-i18n="pYou" id="heroLabel">あなたの手</span></div>
-      <div class="cards-row" id="heroCards"></div>
+      <div class="lv-hero turn"><div class="lv-hero-cards" id="heroCards"></div><div class="lv-hero-info" id="heroLabel"></div></div>
     </div>
 
     <div class="question-text" id="questionText"></div>
@@ -1935,7 +1962,6 @@ const I18N = {
   "lvSizeAuto": "Preset",
   "lvSizeFree": "Choose my own",
   "lvSizeNote": "“Preset” lets you pick from common sizes (2.5BB for the first raise, 3x for a re-raise, half the pot or the pot from the flop on). “Choose my own” lets you stack chips to bet any amount.",
-  "pYou": "Your hand",
   "a_raise": "Raise",
   "a_fold": "Fold",
   "kbd": "Keyboard: R Raise / F Fold / Enter Next",
@@ -1995,7 +2021,6 @@ const I18N = {
   "lvSizeAuto": "Predefinida",
   "lvSizeFree": "Elegirla yo",
   "lvSizeNote": "«Predefinida» te deja elegir entre cantidades habituales (2.5BB en la primera subida, 3 veces para resubir y la mitad del bote o el bote desde el flop). Con «Elegirla yo» apilas fichas para apostar la cantidad que quieras.",
-  "pYou": "Tu mano",
   "a_raise": "Subir",
   "a_fold": "Retirarse",
   "kbd": "Teclado: R Subir / F Retirarse / Enter Siguiente",
@@ -2055,7 +2080,6 @@ const I18N = {
   "lvSizeAuto": "預設",
   "lvSizeFree": "自己決定",
   "lvSizeNote": "「預設」是從常用金額的按鈕中選擇（第一次加注 2.5BB、再加注3倍、翻牌之後為底池的一半或與底池相同）。選「自己決定」則可以疊籌碼，下注任意金額。",
-  "pYou": "你的手牌",
   "a_raise": "加注",
   "a_fold": "棄牌",
   "kbd": "鍵盤：R 加注 / F 棄牌 / Enter 下一題",
@@ -2115,7 +2139,6 @@ const I18N = {
   "lvSizeAuto": "자동",
   "lvSizeFree": "직접 정하기",
   "lvSizeNote": "‘자동’은 자주 쓰는 금액(첫 레이즈 2.5BB, 리레이즈 3배, 플롭부터는 팟의 절반 또는 팟과 같은 금액) 버튼에서 고릅니다. ‘직접 정하기’를 고르면 칩을 쌓아 원하는 금액을 베팅할 수 있습니다.",
-  "pYou": "내 패",
   "a_raise": "레이즈",
   "a_fold": "폴드",
   "kbd": "키보드: R 레이즈 / F 폴드 / Enter 다음",
@@ -2241,6 +2264,7 @@ let groupStats = { early:{total:0,correct:0}, late:{total:0,correct:0}, blind:{t
 // フロップ以降の問題（判断練習の切り替え「フロップ以降」）の答えた数・正解数。drillKind：'pre'／'post'
 let pfTotal = num(savedState.pfTotal), pfCorrect = Math.min(num(savedState.pfCorrect), pfTotal);
 let drillKind = savedState.drillKind === 'post' ? 'post' : 'pre';
+let pfFlowOpen = savedState.pfFlowOpen !== false;   // フロップ以降の問題の流れの表を開いているか（はじめは開く）
 if(savedState.groupStats) Object.keys(groupStats).forEach(k => { const g = savedState.groupStats[k]; if(g) groupStats[k] = { total:num(g.total), correct:num(g.correct) }; });
 
 // ---------- 苦手を多めに出す（ブラックジャック版・バカラ版と同じ考え方） ----------
@@ -2374,7 +2398,7 @@ function scheduleCorrect(it){
     '下次確認：' + days + '天後（第' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '階段）。', '다음 확인은 ' + days + '일 후입니다(' + (level + 1) + '/' + LONG_INTERVAL_DAYS.length + '단계).');
 }
 function buildStateObject(){
-  return { statTotal, statCorrect, pfTotal, pfCorrect, drillKind, lvTypeOn, lvSizeFree, cardMotion, callMode, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, weak: weakStats, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff, swiped: !!tutState.swiped }, live: lvSession };
+  return { statTotal, statCorrect, pfTotal, pfCorrect, drillKind, pfFlowOpen, lvTypeOn, lvSizeFree, cardMotion, callMode, currentStreak, bestStreak, groupStats, drillStats, reviewQueue, questionCounter, weak: weakStats, tutorial: { done: tutState.done, started: !!tutState.started, resumeOff: !!tutState.resumeOff, swiped: !!tutState.swiped }, live: lvSession };
 }
 function saveState(){
   if(!storageOK) return;
@@ -3044,9 +3068,20 @@ function pfRpDraw(){
   const nb = cur.col === 0 ? 0 : cur.col + 2;
   document.getElementById('pfBoard').innerHTML = [0, 1, 2, 3, 4].map(i => i < nb ? cardHTML(pfParse(q.board[i])) : '<div class="card lv-empty"></div>').join('');
   document.getElementById('pfPot').innerHTML = done ? pfPotHTML(q) : L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 ') + pfR1(pot) + 'BB';
-  // あなたの手の見出しに、あなたの最後の行動
+  // 席の箱（流れの表を閉じたときに出す。実戦練習と同じ見た目で、あなた〔BTN〕の左隣から SB・BB・UTG・HJ・CO）と、自分の枠
+  const put = { UTG:0, HJ:0, CO:0, BTN:0, SB:0.5, BB:1 };
+  steps.slice(0, k + 1).forEach(s => { if(!s.now) put[s.seat] += s.put || 0; });
+  const seatLast = s => !s ? '&nbsp;' : s.a === 'fold' ? actName('fold') : actName(s.a) + (s.amt ? '<br>' + s.amt + 'BB' : '');
+  document.getElementById('pfSeats').innerHTML = ['SB', 'BB', 'UTG', 'HJ', 'CO'].map(p => {
+    const out = p !== 'BB', type = p === 'BB' && q.opp ? '<span class="lv-type ' + q.opp + '">' + LV_TYPE_NAME[q.opp] + '</span>' : '';
+    return '<div class="lv-seat' + (out ? ' folded' : '') + (!done && cur.seat === p ? ' turn' : '') + '"><b>' + p + '</b>' + type
+      + '<div class="lv-cards">' + (out ? '' : '<div class="card back"></div><div class="card back"></div>') + '</div>'
+      + '<span class="lv-stack">' + pfR1(100 - put[p]) + 'BB</span><span class="lv-last">' + seatLast(lastAct[p]) + '</span></div>';
+  }).join('');
+  // 自分の枠：持ち点と、あなたの最後の行動（いまの行動なら光らせる。最後は「あなたの番」）
   const me = lastAct.BTN;
-  document.getElementById('heroLabel').innerHTML = L('あなたの手（BTN）', 'Your hand (BTN)', 'Tu mano (BTN)', '你的手牌（BTN）', '내 패(BTN)') + (done ? '　<span class="now hl">' + pfYourTurn() + '</span>' : me ? '　<span class="' + (cur.seat === 'BTN' ? 'hl' : '') + '">' + pfActText(me) + '</span>' : '　<span>&nbsp;</span>');   /* 行動が出る前も同じ高さ */
+  document.getElementById('heroLabel').innerHTML = L('あなた（BTN）<br>持ち点 ', 'You (BTN)<br>Stack ', 'Tú (BTN)<br>Fichas ', '你（BTN）<br>籌碼 ', '나(BTN)<br>칩 ') + pfR1(100 - put.BTN) + 'BB<br>'
+    + (done ? '<span class="now hl">' + pfYourTurn() + '</span>' : me ? '<span class="lv-hero-last' + (cur.seat === 'BTN' ? ' hl' : '') + '">' + pfActText(me) + '</span>' : '&nbsp;');   /* 行動が出る前も同じ高さ */
 }
 function pfPotHTML(q){
   const pot = L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 '), ob = (amt, what) => '<br><span class="pf-bet">' + L('相手のベット ' + amt + 'BB（' + what + '）', 'Opponent bets ' + amt + 'BB (' + what + ')', 'El rival apuesta ' + amt + 'BB (' + what + ')', '對手下注 ' + amt + 'BB（' + what + '）', '상대의 베팅 ' + amt + 'BB(' + what + ')') + '</span>';
@@ -3055,10 +3090,39 @@ function pfPotHTML(q){
     : pot + pfR1(PF_POT + (q.t === 'catch' ? PF_POT : q.t === 'call' ? pfBet(q) : 0)) + 'BB' + (q.t === 'catch' ? ob(PF_POT, PF_SIZES[3].t) : '') + (q.t === 'call' ? ob(pfBet(q), PF_SIZES[q.size].t) : '');
 }
 document.getElementById('pfBox').addEventListener('click', () => { if(pfRp.q && pfRp.k < pfRp.steps.length - 1) pfSkip(); });   // タップで最後まで飛ばす
+// 流れの表の小窓：つまみを上へ払うと閉じ、下へ払うと開く。タップは開け閉めの切り替え。開け閉めは覚えておく
+function pfFlowSet(open){
+  pfFlowOpen = open;
+  document.getElementById('pfSheet').classList.toggle('closed', !open);
+  document.getElementById('pfSeats').hidden = open;
+  const g = document.getElementById('pfGrab');
+  g.setAttribute('aria-expanded', open ? 'true' : 'false');
+  g.setAttribute('aria-label', open ? L('流れの表を閉じる', 'Hide the action log', 'Ocultar el historial', '收起行動紀錄', '진행 표 닫기') : L('流れの表を開く', 'Show the action log', 'Mostrar el historial', '展開行動紀錄', '진행 표 열기'));
+}
+{
+  const g = document.getElementById('pfGrab');
+  let y0 = null, swiped = false;
+  g.addEventListener('pointerdown', e => { y0 = e.clientY; swiped = false; try{ g.setPointerCapture(e.pointerId); }catch(err){} });   // 指がつまみから出ても動きを受ける
+  g.addEventListener('pointermove', e => {
+    if(y0 === null || swiped) return;
+    const dy = e.clientY - y0;
+    if(Math.abs(dy) < 24) return;
+    swiped = true; y0 = null;
+    if((dy < 0) === pfFlowOpen){ pfFlowSet(!pfFlowOpen); pfFit(); saveState(); }   // 開いているときは上へ、閉じているときは下へ
+  });
+  g.addEventListener('pointerup', () => { y0 = null; });
+  g.addEventListener('pointercancel', () => { y0 = null; });
+  g.addEventListener('click', e => {
+    e.stopPropagation();   // 表のあたりのタップ（再生を最後まで飛ばす）にしない
+    if(swiped){ swiped = false; return; }
+    pfFlowSet(!pfFlowOpen); pfFit(); saveState();
+  });
+}
 function renderPf(){
   const q = curQ;
   playViewEl.classList.add('pf');
   document.getElementById('pfBox').hidden = false;
+  pfFlowSet(pfFlowOpen);
   const st = pfStreetName(q), oppEl = document.getElementById('pfOpp');
   oppEl.classList.toggle('none', !q.opp);   /* 相手のタイプが出ない問題でも、その行の場所は取っておく */
   // 2つのタイプの説明を重ね、長いほうの大きさで場所を取る（タイプが変わっても下が動かないように）
@@ -3107,18 +3171,20 @@ function pfLogFit(){
       || (logs.classList.add('pf-narrow'), nameFit(true) || nameFit(false))
       || (logs.classList.add('pf-narrow2'), nameFit(true) || nameFit(false));
   }
-  const h = Math.max(0, ...tables.map(t => t.getBoundingClientRect().height));
+  // 欄の高さ：いまの問題の表のうち、いちばん高いもの（再生の途中で下が動かないように）。pfLogFit.all のときは全部の問題でいちばん高いもの（pfFit が収まるかを測るとき）
+  const mine = pfRp.q ? pfSteps(pfRp.q).length : tables.length;
+  const h = Math.max(0, ...(pfLogFit.all ? tables : tables.slice(0, mine)).map(t => t.getBoundingClientRect().height));
   logs.style.minHeight = h ? Math.ceil(h) + 'px' : '';
   pfAmtFit();   // 文字の大きさが変わると、折り返すマスも変わる
 }
 function pfFit(){
   const v = playViewEl;
   if(!v.clientHeight) return;   // 見えていないときは測らない
-  v.classList.remove('pf-short');
+  v.classList.remove('pf-short', 'pf-tiny');
   if(!v.classList.contains('pf')) return;
-  if(matchMedia('(max-height:620px)').matches){ v.classList.add('pf-short'); pfLogFit(); return; }
-  const over = () => { pfLogFit(); return v.scrollHeight > v.clientHeight; };
-  if(over()) v.classList.add('pf-short');
+  // 収まるかは、いちばん高い表の問題で測る（問題ごとに詰めたり詰めなかったりしないように）。それでも入らなければ、もう一段詰める（pf-tiny）
+  const over = () => { pfLogFit.all = true; pfLogFit(); pfLogFit.all = false; return v.scrollHeight > v.clientHeight; };
+  if(matchMedia('(max-height:620px)').matches || over()){ v.classList.add('pf-short'); if(over()) v.classList.add('pf-tiny'); }
   pfLogFit();
 }
 window.addEventListener('resize', pfFit);
