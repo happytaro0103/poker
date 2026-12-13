@@ -1304,7 +1304,7 @@ footer .footer-links a:not(:first-child) {
   @keyframes turnClose{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
   .no-motion #liveView .card.closing{ animation:none; }
   /* 準備中の画面の文 */
-  /* 判断練習の席（行動する順に6つ。降りた席は薄く、自分の席を強調） */
+  /* 席の並び（ハンド表の席のボタン・入門の練習問題。降りた席は薄く、自分の席を強調） */
   .seat-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; width:100%; max-width:420px; margin:0 auto; }
   .seat{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; border:1px solid var(--border); background:transparent; }
   .seat b{ font-size:calc(0.8rem * var(--ts-ui)); font-weight:600; color:var(--text); }
@@ -1322,23 +1322,23 @@ footer .footer-links a:not(:first-child) {
 .lv-seat.folded{ opacity:0.45; }
 .lv-seat.won, .lv-hero.won{ border-color:var(--correct); }
 .lv-cards{ display:flex; gap:2px; height:34px; }
-#liveView .lv-cards .card{ width:24px; height:34px; padding:1px 2px; border-radius:4px; margin:0; box-shadow:none; aspect-ratio:auto; }
-#liveView .lv-cards .card.back{ border-width:2px; }
-#liveView .lv-cards .card .rank-top{ font-size:0.72rem; }
-#liveView .lv-cards .card .suit-mid{ font-size:0.8rem; line-height:1; }
-#liveView .lv-cards .card .rank-bottom{ display:none; }
+:is(#liveView,#playView) .lv-cards .card{ width:24px; height:34px; padding:1px 2px; border-radius:4px; margin:0; box-shadow:none; aspect-ratio:auto; }
+:is(#liveView,#playView) .lv-cards .card.back{ border-width:2px; }
+:is(#liveView,#playView) .lv-cards .card .rank-top{ font-size:0.72rem; }
+:is(#liveView,#playView) .lv-cards .card .suit-mid{ font-size:0.8rem; line-height:1; }
+:is(#liveView,#playView) .lv-cards .card .rank-bottom{ display:none; }
 .lv-mid{ display:flex; flex-direction:column; align-items:center; gap:4px; }
 .lv-board{ display:flex; gap:4px; justify-content:center; }
-#liveView .lv-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; }
-#liveView .lv-board .card .rank-top, #liveView .lv-board .card .rank-bottom{ font-size:0.9rem; }
-#liveView .lv-board .card .suit-mid{ font-size:1.3rem; }
-#liveView .lv-board .card.lv-empty{ background:transparent; border:1px dashed var(--border); box-shadow:none; }
+:is(#liveView,#playView) .lv-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; }
+:is(#liveView,#playView) .lv-board .card .rank-top, :is(#liveView,#playView) .lv-board .card .rank-bottom{ font-size:0.9rem; }
+:is(#liveView,#playView) .lv-board .card .suit-mid{ font-size:1.3rem; }
+:is(#liveView,#playView) .lv-board .card.lv-empty{ background:transparent; border:1px dashed var(--border); box-shadow:none; }
 .lv-pot{ font-size:calc(0.85rem * var(--ts-ui)); font-weight:700; }
 .lv-hero{ display:flex; align-items:center; justify-content:center; gap:10px; padding:6px; border-radius:12px; border:1px solid transparent; }
 .lv-hero-cards{ display:flex; gap:4px; }
-#liveView .lv-hero-cards .card{ width:56px; height:80px; padding:3px 5px; border-radius:8px; margin:0; aspect-ratio:auto; }
-#liveView .lv-hero-cards .card .rank-top, #liveView .lv-hero-cards .card .rank-bottom{ font-size:1rem; }
-#liveView .lv-hero-cards .card .suit-mid{ font-size:1.5rem; }
+:is(#liveView,#playView) .lv-hero-cards .card{ width:56px; height:80px; padding:3px 5px; border-radius:8px; margin:0; aspect-ratio:auto; }
+:is(#liveView,#playView) .lv-hero-cards .card .rank-top, :is(#liveView,#playView) .lv-hero-cards .card .rank-bottom{ font-size:1rem; }
+:is(#liveView,#playView) .lv-hero-cards .card .suit-mid{ font-size:1.5rem; }
 .lv-hero-last{ color:var(--accent); }
 .lv-hero-info{ font-size:calc(0.8rem * var(--ts-ui)); line-height:1.5; min-width:0; }
 .lv-msg{ text-align:center; font-size:calc(0.8rem * var(--ts-ui)); line-height:1.4; margin:6px 0; min-height:2.8em; }
@@ -1351,16 +1351,16 @@ footer .footer-links a:not(:first-child) {
 @media (max-height:620px){
   .lv-table{ gap:6px; padding:6px; }
   .lv-cards{ height:28px; }
-  #liveView .lv-cards .card{ width:20px; height:28px; }
-  #liveView .lv-cards .card .rank-top{ font-size:0.62rem; }
-  #liveView .lv-cards .card .suit-mid{ font-size:0.66rem; }
-  #liveView .lv-board .card{ width:36px; height:50px; padding:2px 3px; }
-  #liveView .lv-board .card .rank-top, #liveView .lv-board .card .rank-bottom{ font-size:0.78rem; }
-  #liveView .lv-board .card .suit-mid{ font-size:1.05rem; }
+  :is(#liveView,#playView) .lv-cards .card{ width:20px; height:28px; }
+  :is(#liveView,#playView) .lv-cards .card .rank-top{ font-size:0.62rem; }
+  :is(#liveView,#playView) .lv-cards .card .suit-mid{ font-size:0.66rem; }
+  :is(#liveView,#playView) .lv-board .card{ width:36px; height:50px; padding:2px 3px; }
+  :is(#liveView,#playView) .lv-board .card .rank-top, :is(#liveView,#playView) .lv-board .card .rank-bottom{ font-size:0.78rem; }
+  :is(#liveView,#playView) .lv-board .card .suit-mid{ font-size:1.05rem; }
   .lv-hero{ padding:3px; }
-  #liveView .lv-hero-cards .card{ width:38px; height:54px; padding:2px 4px; }
-  #liveView .lv-hero-cards .card .rank-top, #liveView .lv-hero-cards .card .rank-bottom{ font-size:0.82rem; }
-  #liveView .lv-hero-cards .card .suit-mid{ font-size:1.15rem; }
+  :is(#liveView,#playView) .lv-hero-cards .card{ width:38px; height:54px; padding:2px 4px; }
+  :is(#liveView,#playView) .lv-hero-cards .card .rank-top, :is(#liveView,#playView) .lv-hero-cards .card .rank-bottom{ font-size:0.82rem; }
+  :is(#liveView,#playView) .lv-hero-cards .card .suit-mid{ font-size:1.15rem; }
   .lv-msg{ margin:4px 0; }
   #liveView .lv-actions{ gap:6px; }
   #liveView .lv-actions button.choice{ padding:7px 4px; }
@@ -1484,8 +1484,6 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 }
 .lv-type.loose{ background:#f0a35e; }
 .lv-type{ font-size:calc(0.58rem * var(--ts-ui)); padding:0 6px; border-radius:999px; background:var(--accent); color:#10251c; font-weight:700; white-space:nowrap; }
-:is(#liveView, #playView) .lv-cards .card{ width:24px; height:34px; padding:1px 2px; border-radius:4px; margin:0; box-shadow:none; aspect-ratio:auto; }
-:is(#liveView, #playView) .lv-cards .card.back{ border-width:2px; }
 #playView .pf-board .card.lv-empty{ background:transparent; border:1px dashed var(--border); box-shadow:none; }
 .pf-board{ display:flex; gap:4px; justify-content:center; }
 #playView .pf-board .card{ width:50px; height:72px; padding:3px 4px; border-radius:7px; margin:0; aspect-ratio:auto; box-shadow:0 3px 8px rgba(0,0,0,0.25); }
@@ -1493,7 +1491,23 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 #playView .pf-board .card .suit-mid{ font-size:1.3rem; }
 .pf-pot{ font-size:calc(0.82rem * var(--ts-ui)); font-weight:700; text-align:center; line-height:1.4; min-height:calc(2.8em + 1px); }   /* 相手の賭けた額の2行目の場所を、いつも取っておく */
 .pf-pot .pf-bet{ color:var(--accent); }
-#playView.pf .hand-dealer{ display:none; }
+#playView.pf .pre-table{ display:none; }
+#playView:not(.pf) .table-area > .hand-player{ display:none; }   /* プリフロップの問題では、自分のカードは卓の中の枠に出す */
+/* 幅の狭い画面：相手の席の伏せたカードを小さくして、席の枠に収める */
+@media (max-width:360px){
+  #playView .lv-cards{ height:28px; }
+  #playView .lv-cards .card{ width:20px; height:28px; }
+}
+/* 高さの低い画面：プリフロップでは場のカードが出ないので、空の枠を省いて問題とボタンを画面に収める */
+@media (max-height:620px){
+  #playView .pre-table .lv-board{ display:none; }
+}
+@media (orientation:landscape) and (max-height:520px){
+  /* 横向き：卓を左の2列分に広げ、右に問題とボタン */
+  #playView:not(.pf) .table-area{ grid-template-columns:minmax(0,1fr) minmax(170px,30%); grid-template-areas:"dealer ." "dealer question" "dealer choices" "dealer ."; }
+  #playView .table-area > .pre-table{ grid-area:dealer; align-self:center; max-width:none; gap:4px; padding:0; background:transparent; border:none; }   /* 外の枠と二重にしない */
+  #playView .pre-table .lv-seat{ padding:2px; gap:0; }
+}
 @media (orientation:landscape) and (max-height:520px){
   /* 横向き：席の欄のかわりに、左の枠に場のカードとポットを置く */
   #playView.pf .table-area{ grid-template-columns:minmax(290px,1.4fr) auto minmax(160px,1fr); }   /* 流れの表が入る幅を取る */
@@ -1606,9 +1620,17 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   </div>
 
   <div class="table-area" id="tableArea">
-    <div class="hand hand-dealer">
-      <div class="row-label"><span data-i18n="pSeats">席（行動する順）</span></div>
-      <div class="seat-row" id="posRow"></div>
+    <!-- プリフロップの問題の卓（実戦練習と同じ見た目。相手5人はあなたの左隣から順に） -->
+    <div class="lv-table pre-table" id="preTable">
+      <div class="lv-opps" id="preOpps"></div>
+      <div class="lv-mid">
+        <div class="lv-board"><div class="card lv-empty"></div><div class="card lv-empty"></div><div class="card lv-empty"></div><div class="card lv-empty"></div><div class="card lv-empty"></div></div>
+        <div class="lv-pot" id="prePot"></div>
+      </div>
+      <div class="lv-hero turn">
+        <div class="lv-hero-cards" id="preHero"></div>
+        <div class="lv-hero-info" id="preHeroInfo"></div>
+      </div>
     </div>
     <div class="pf-box" id="pfBox" hidden>
       <div class="pf-logs" id="pfLogs"><table class="pf-log" id="pfLog"></table><div class="pf-ghosts" id="pfGhosts" aria-hidden="true"></div></div>
@@ -1913,7 +1935,6 @@ const I18N = {
   "lvSizeAuto": "Preset",
   "lvSizeFree": "Choose my own",
   "lvSizeNote": "“Preset” lets you pick from common sizes (2.5BB for the first raise, 3x for a re-raise, half the pot or the pot from the flop on). “Choose my own” lets you stack chips to bet any amount.",
-  "pSeats": "Seats (in order of play)",
   "pYou": "Your hand",
   "a_raise": "Raise",
   "a_fold": "Fold",
@@ -1974,7 +1995,6 @@ const I18N = {
   "lvSizeAuto": "Predefinida",
   "lvSizeFree": "Elegirla yo",
   "lvSizeNote": "«Predefinida» te deja elegir entre cantidades habituales (2.5BB en la primera subida, 3 veces para resubir y la mitad del bote o el bote desde el flop). Con «Elegirla yo» apilas fichas para apostar la cantidad que quieras.",
-  "pSeats": "Asientos (orden de juego)",
   "pYou": "Tu mano",
   "a_raise": "Subir",
   "a_fold": "Retirarse",
@@ -2035,7 +2055,6 @@ const I18N = {
   "lvSizeAuto": "預設",
   "lvSizeFree": "自己決定",
   "lvSizeNote": "「預設」是從常用金額的按鈕中選擇（第一次加注 2.5BB、再加注3倍、翻牌之後為底池的一半或與底池相同）。選「自己決定」則可以疊籌碼，下注任意金額。",
-  "pSeats": "座位（行動順序）",
   "pYou": "你的手牌",
   "a_raise": "加注",
   "a_fold": "棄牌",
@@ -2096,7 +2115,6 @@ const I18N = {
   "lvSizeAuto": "자동",
   "lvSizeFree": "직접 정하기",
   "lvSizeNote": "‘자동’은 자주 쓰는 금액(첫 레이즈 2.5BB, 리레이즈 3배, 플롭부터는 팟의 절반 또는 팟과 같은 금액) 버튼에서 고릅니다. ‘직접 정하기’를 고르면 칩을 쌓아 원하는 금액을 베팅할 수 있습니다.",
-  "pSeats": "자리(말하는 순서)",
   "pYou": "내 패",
   "a_raise": "레이즈",
   "a_fold": "폴드",
@@ -2955,7 +2973,6 @@ function pfExplain(q){
 function pfChoices(q){ return q.t === 'bet' || q.t === 'bluff' ? ['check', 'bet'] : ['fold', 'call']; }
 
 // ---------- 画面 ----------
-const posRowEl = document.getElementById('posRow');
 const heroCardsEl = document.getElementById('heroCards');
 const modalOverlay = document.getElementById('modalOverlay');
 let curQ = null, lastResultRender = null;
@@ -3112,17 +3129,23 @@ function renderSeats(){
   // フロップ以降の再生を止める（止めないと、プリフロップの「あなたの手」の見出しに前の問題の行動が出続ける。PR #63）
   clearTimeout(pfRp.timer); pfRp.q = null;
   document.getElementById('pfBox').hidden = true;
-  setText('heroLabel', L('あなたの手', 'Your hand', 'Tu mano', '你的手牌', '내 패'));
   setText('kbdHint', L('キーボード: R レイズ / F フォールド / Enter 次へ', 'Keyboard: R Raise / F Fold / Enter Next', 'Teclado: R Subir / F Retirarse / Enter Siguiente', '鍵盤：R 加注 / F 棄牌 / Enter 下一題', '키보드: R 레이즈 / F 폴드 / Enter 다음'));
+  // 実戦練習と同じ卓：相手5人をあなたの左隣から順に。あなたより前の席はフォールド、SB・BB はブラインドを出している
   const me = POS.indexOf(curQ.pos);
-  posRowEl.innerHTML = POS.map((p, i) => {
-    const st = i === me ? 'me' : (i < me ? 'folded' : 'wait');
-    const sub = i === me ? L('あなた', 'You', 'Tú', '你', '나') : (i < me ? L('降りた', 'Folded', 'Retirado', '棄牌', '폴드') : '');
-    return '<div class="seat ' + st + '"><b>' + p + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
+  document.getElementById('preOpps').innerHTML = [1, 2, 3, 4, 5].map(k => {
+    const i = (me + k) % 6, pos = POS[i], folded = i < me, blind = pos === 'SB' ? 1 : pos === 'BB' ? 2 : 0;   // 額は 0.5BB 単位（bbText と同じ）
+    return '<div class="lv-seat' + (folded ? ' folded' : '') + '"><b>' + pos + '</b>'
+      + '<div class="lv-cards">' + (folded ? '' : '<div class="card back"></div><div class="card back"></div>') + '</div>'
+      + '<span class="lv-stack">' + bbText(200 - blind) + '</span>'
+      + '<span class="lv-last">' + (folded ? lvLastText(['fold']) : blind ? lvLastText([pos.toLowerCase(), blind], true) : '&nbsp;') + '</span></div>';
   }).join('');
+  setText('prePot', L('ポット ', 'Pot ', 'Bote ', '底池 ', '팟 ') + bbText(3));
+  document.getElementById('preHero').innerHTML = curQ.cards.map(cardHTML).join('');
+  document.getElementById('preHeroInfo').innerHTML = L('あなた（', 'You (', 'Tú (', '你（', '나(') + curQ.pos + L('）<br>持ち点 ', ')<br>Stack ', ')<br>Fichas ', '）<br>籌碼 ', ')<br>칩 ') + bbText(curQ.pos === 'SB' ? 199 : 200)
+    + (curQ.pos === 'SB' ? '<br><span class="lv-hero-last">' + lvLastText(['sb', 1]) + '</span>' : '');
   // 2つの問題文を重ね、長いほうの高さで場所を取る（狭い画面で2行になっても、問題ごとに動かないように）
   const qs = [L('あなたは最初に行動する席です。参加しますか？', 'You are first to act. Do you play?', 'Hablas primero. ¿Juegas?', '你是第一個行動的人。要參與嗎？', '가장 먼저 말하는 자리입니다. 참여할까요?'),
-    L('前の全員が降りました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores se retiraron. ¿Juegas?', '前面的人全部棄牌了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?')], qi = curQ.pos === 'UTG' ? 0 : 1;
+    L('前の全員がフォールドしました。参加しますか？', 'Everyone before you folded. Do you play?', 'Todos los anteriores se retiraron. ¿Juegas?', '前面的人全部棄牌了。要參與嗎？', '앞사람이 모두 폴드했습니다. 참여할까요?')], qi = curQ.pos === 'UTG' ? 0 : 1;
   document.getElementById('questionText').innerHTML = '<span class="tut-flow">' + qs.map((t, i) => '<span' + (i === qi ? '' : ' class="ghost" aria-hidden="true"') + '>' + t + '</span>').join('') + '</span>';
 }
 // 上の成績：判断練習では選んでいる種類の分、復習では両方を合わせた分
@@ -3152,7 +3175,7 @@ function nextQuestion(){
   if(curItem) curQ = curItem.question.k === 'pf' ? Object.assign({}, curItem.question) : dealFor(curItem.question);
   else curQ = drillKind === 'post' ? pfDeal() : dealHand();
   heroCardsEl.innerHTML = curQ.k === 'pf' ? curQ.hero.map(c => cardHTML(pfParse(c))).join('') : curQ.cards.map(cardHTML).join('');
-  setChoices(curQ.k === 'pf' ? pfChoices(curQ) : ['raise', 'fold']);   /* ボタンを先に置く（収まるかを、ボタンも入れた高さで測るため） */
+  setChoices(curQ.k === 'pf' ? pfChoices(curQ) : ['fold', 'raise']);   /* 実戦練習と同じ順 */   /* ボタンを先に置く（収まるかを、ボタンも入れた高さで測るため） */
   renderSeats();
   updateStats();
   saveState();
