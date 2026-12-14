@@ -1609,6 +1609,10 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   .modal-box > #rulesSheetBody{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   /* スクロールバーを文字に重ねない: 右に 10px の余白を足し、同じだけ外へずらす（中身の位置は変えず、スクロールバーだけを枠の余白に出す）（ブラックジャック版と同じ） */
   .modal-box > #rulesSheetBody{ padding-right:10px; margin-right:-10px; }
+  /* スクロールする欄のにじみ（全アプリ共通の決まり）: スクロールできる向きの端だけ、14px で中身がだんだん消える。
+     上は少しでもスクロールしたとき、下はまだ下に続きがあるときだけ（SFADE_JS が .ft・.fb を付ける）。余白を足さないので、中身の位置は変わらない */
+  .sfade{ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%); mask-image:linear-gradient(180deg,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%); }
+  .sfade.ft{ --ft:14px; } .sfade.fb{ --fb:14px; }
   .modal-box .modal-close-btn{ background:#2a5a4c; position:static; box-shadow:none; margin-top:2px; font-weight:400; font-size:calc(0.9rem * var(--ts-ui)) !important; }
   @media (orientation:landscape) and (max-height:520px){
     .modal-box .modal-close-btn{ display:block; width:fit-content; min-width:min(280px,100%); max-width:100%; white-space:nowrap; padding-left:20px; padding-right:20px; margin-left:auto; margin-right:auto; min-height:42px; padding-top:8px; padding-bottom:8px; }
@@ -1795,7 +1799,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <div class="tut-prog" id="tutProg" aria-hidden="true"></div>
     <span class="mode-badge" id="tutMode">入門</span>
   </div>
-  <div class="tut-body" id="tutBody"></div>
+  <div class="tut-body sfade" id="tutBody"></div>
   <div class="tut-foot" id="tutFoot"></div>
 </div>
 
@@ -1895,7 +1899,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 <div class="modal-overlay swipe-close" id="rulesModalOverlay">
   <div class="modal-box rules-modal-box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="modal-title" id="sheetTitle" data-i18n="mRules">設定</div>
-    <div id="rulesSheetBody">
+    <div id="rulesSheetBody" class="sfade">
       <div class="sheet-sec" data-i18n="dispTitle">表示</div><div id="sheetDisp"></div>
       <div class="sheet-sec" id="sheetSecLv" data-i18n="mLive">実戦練習</div><div id="sheetLv"></div>
     </div>
@@ -5037,6 +5041,12 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+</script>
+<script>
+/* スクロールする欄のにじみ（.sfade）: 上・下に続きがあるときだけ、その端に .ft・.fb を付ける。中身の入れ替え・大きさの変化・スクロールのたびに確かめる */
+(function(){function u(e){e.classList.toggle('ft',e.scrollTop>1);e.classList.toggle('fb',e.scrollTop+e.clientHeight<e.scrollHeight-1);}
+document.querySelectorAll('.sfade').forEach(function(e){e.addEventListener('scroll',function(){u(e);},{passive:true});
+if(window.ResizeObserver)new ResizeObserver(function(){u(e);}).observe(e);new MutationObserver(function(){u(e);}).observe(e,{childList:true,subtree:true,characterData:true});u(e);});})();
 </script>
 </body>
 </html>
