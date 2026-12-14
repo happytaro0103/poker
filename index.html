@@ -193,7 +193,9 @@
   .chart-top{ position:sticky; top:0; z-index:6; width:100%; background:#0a3d2e; padding-bottom:6px; }
   .chart-top .play-header{ position:static; padding-bottom:0; }
   .chart-top .chart-legend{ margin-bottom:6px; }
-  .chart-result{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:6px 10px; font-size:calc(clamp(0.66rem,1.8vw,0.78rem) * var(--ts-ui)); line-height:1.45; max-height:6.8em; overflow-y:auto; }
+  .chart-result{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:0; font-size:calc(clamp(0.66rem,1.8vw,0.78rem) * var(--ts-ui)); line-height:1.45; max-height:6.8em; display:flex; flex-direction:column; overflow:hidden; }
+  /* 枠と背景は外側に残し、中身は内側の .cr-in でスクロールする（にじみが枠の線を薄くしないように。ブラックジャック版と同じ） */
+  .cr-in{ padding:6px 10px; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   .chart-result.full{ border-color:var(--accent); }
   .chart-result .cr-title{ font-weight:bold; color:var(--accent); margin-bottom:2px; }
   .chart-result a{ color:var(--link); white-space:nowrap; }
@@ -216,7 +218,7 @@
     #chartView .chart-top{ display:contents; }
     #chartView .play-header{ grid-area:head; }
     #chartView .chart-legend{ grid-area:legend; margin:0 0 6px; gap:4px 8px; justify-content:flex-start; align-self:start; }
-    #chartView .chart-result{ grid-area:result; max-height:none; overflow-y:auto; align-self:stretch; margin-bottom:4px; }
+    #chartView .chart-result{ grid-area:result; max-height:none; align-self:stretch; margin-bottom:4px; }
     #chartContent{ grid-area:content; overflow-y:auto; min-height:0; }
   }
   .menu-btn-sub{
@@ -452,9 +454,12 @@
     line-height:1.6;
     background:rgba(0,0,0,0.25);
     border-radius:10px;
-    padding:10px 12px;
+    padding:0;
     margin-bottom:10px;
+    display:flex; flex-direction:column; overflow:hidden;
   }
+  /* 枠と背景は外側の .modal-explain に残し、中身は内側の .me-in でスクロールする（上下のにじみが枠の線や背景を薄くしないように。ブラックジャック版と同じ） */
+  .me-in{ padding:10px 12px; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .modal-explain .rule-context{
     display:block;
     margin-top:8px;
@@ -914,7 +919,7 @@ footer .footer-links a:not(:first-child) {
      一番下で引っ張ったときに伸びるのは説明の部分だけで、ボタンとスクロールバーは下に残る */
   .modal-box{ display:flex; flex-direction:column; overflow:hidden; }
   .modal-box > *{ flex-shrink:0; }
-  .modal-box > .modal-explain{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .modal-box > .modal-explain{ flex:0 1 auto; min-height:0; }
   .modal-box .next-btn{ position:static; box-shadow:none; margin-top:2px; }
 
   /* 文字の大きさ: 文章の部分だけに --ts を掛ける（ボタン・カード・戦略表のマスは変えない）。
@@ -1103,7 +1108,9 @@ footer .footer-links a:not(:first-child) {
   .undo-link:empty{ display:none; }
   .hist-link{ display:block; background:none; border:none; padding:6px 0; margin:0 0 6px; color:var(--link); font:inherit; font-size:calc(0.85rem * var(--ts-ui)); cursor:pointer; text-align:left; }
   .tut-pop.show{ display:flex; }
-  .tut-pop-box{ pointer-events:auto; width:100%; max-width:440px; max-height:100%; overflow-y:auto; box-sizing:border-box; background:#0f4535; border:1px solid rgba(143,214,180,0.55); border-radius:20px; padding:14px 16px; box-shadow:0 0 20px rgba(0,0,0,0.35); animation:sheet-up .22s ease-out; }
+  .tut-pop-box{ pointer-events:auto; width:100%; max-width:440px; max-height:100%; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; background:#0f4535; border:1px solid rgba(143,214,180,0.55); border-radius:20px; padding:0; box-shadow:0 0 20px rgba(0,0,0,0.35); animation:sheet-up .22s ease-out; }
+  /* 枠と背景は外側の .tut-pop-box に残し、中身は内側の .tp-in でスクロールする（にじみが枠の線や背景を薄くしないように。ブラックジャック版と同じ） */
+  .tp-in{ padding:14px 16px; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   /* 影はカードの周りに均等に付ける（下にずらすと、フッターのあたりに暗い帯ができるため） */
   .tut-pop-badge{ display:inline-block; font-size:calc(0.7rem * var(--ts-ui)); font-weight:700; background:var(--link); color:#0a3d2e; border-radius:999px; padding:2px 9px; }
   .tut-pop-title{ font-weight:700; font-size:calc(1.05rem * var(--ts-ui)); margin:8px 0 4px; }
@@ -1113,7 +1120,8 @@ footer .footer-links a:not(:first-child) {
   .tut-pop-start{ flex:1; margin:0; }
   @media (orientation:landscape) and (max-height:520px){
     .tut-pop{ justify-content:flex-end; padding:0 16px calc(env(safe-area-inset-bottom) + 10px); }
-    .tut-pop-box{ max-width:360px; padding:10px 14px; }
+    .tut-pop-box{ max-width:360px; }
+    .tp-in{ padding:10px 14px; }
     .tut-pop-text{ margin-bottom:8px; }
     .tut-pop-close, .tut-pop-start{ min-height:40px; }
   }
@@ -1754,7 +1762,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
     <span><i class="swatch swatch-fold"></i><span data-i18n="a_fold">フォールド</span></span>
     <a class="chart-guide-link" id="chartGuide" href="./hand-chart.html"></a>
   </div>
-  <div class="chart-result" id="chartResult" aria-live="polite"></div>
+  <div class="chart-result"><div class="cr-in sfade" id="chartResult" aria-live="polite"></div></div>
   </div>
   <div id="chartContent"></div>
   <p class="chart-hint" data-i18n="cHint">右上はスーテッド、左下はオフスーツ、斜めの列はポケットペア。マスを押すと、その手で参加する席が出ます。</p>
@@ -1886,7 +1894,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   <div class="modal-box">
     <div class="modal-result" id="modalResult"></div>
     <div class="modal-hand" id="modalHand"></div>
-    <div class="modal-explain" id="modalExplain"></div>
+    <div class="modal-explain"><div class="me-in sfade" id="modalExplain"></div></div>
     <div class="modal-guide" id="modalGuide"></div>
     <div class="btn-row"><button type="button" class="btn-menu" data-menu="play" data-i18n="menu">メニュー</button><button class="next-btn" id="nextBtn" data-i18n="next">次の問題</button></div>
   </div>
@@ -1908,36 +1916,36 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 </div>
 
 <div class="tut-pop" id="impPop" role="dialog" aria-modal="true" aria-labelledby="impTitle">
-  <div class="tut-pop-box">
+  <div class="tut-pop-box"><div class="tp-in sfade">
     <div class="tut-pop-title" id="impTitle"></div>
     <table class="imp-table" id="impTable"></table>
     <p class="imp-warn" id="impWarn"></p>
     <p class="imp-note" id="impNote"></p>
-    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="impCancel"></button><button type="button" class="next-btn tut-pop-start" id="impGo"></button></div>
+    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="impCancel"></button><button type="button" class="next-btn tut-pop-start" id="impGo"></button></div></div>
   </div>
 </div>
 <div class="tut-pop" id="revPop" role="dialog" aria-modal="false" aria-labelledby="revPopTitle">
-  <div class="tut-pop-box">
+  <div class="tut-pop-box"><div class="tp-in sfade">
     <div class="tut-pop-title" id="revPopTitle"></div>
     <p class="tut-pop-text" id="revPopText"></p>
-    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="revPopClose"></button><button type="button" class="next-btn tut-pop-start" id="revPopPlay"></button></div>
+    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="revPopClose"></button><button type="button" class="next-btn tut-pop-start" id="revPopPlay"></button></div></div>
   </div>
 </div>
 <!-- 実戦練習で［やめる］を押したら出す小窓（今回の結果）。ブラックジャック版・バカラ版の「今回の結果」と同じ形 -->
 <div class="tut-pop" id="lvPop" role="dialog" aria-modal="false" aria-labelledby="lvPopTitle">
-  <div class="tut-pop-box">
+  <div class="tut-pop-box"><div class="tp-in sfade">
     <div class="tut-pop-title" id="lvPopTitle"></div>
     <p class="tut-pop-text" id="lvPopText"></p>
-    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="lvPopMenu"></button><button type="button" class="next-btn tut-pop-start" id="lvPopGo"></button></div>
+    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="lvPopMenu"></button><button type="button" class="next-btn tut-pop-start" id="lvPopGo"></button></div></div>
   </div>
 </div>
 <div class="tut-pop" id="tutPop" role="dialog" aria-modal="false" aria-labelledby="tutPopTitle">
-  <div class="tut-pop-box">
+  <div class="tut-pop-box"><div class="tp-in sfade">
     <div class="tut-pop-badge" id="tutPopBadge"></div>
     <div class="tut-pop-title" id="tutPopTitle"></div>
     <p class="tut-pop-text" id="tutPopText"></p>
     <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="tutPopClose"></button><button type="button" class="next-btn tut-pop-start" id="tutPopStart"></button></div>
-    <button type="button" class="tut-pop-never" id="tutPopNever"></button>
+    <button type="button" class="tut-pop-never" id="tutPopNever"></button></div>
   </div>
 </div>
 
@@ -1945,7 +1953,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   <div class="modal-box">
     <div class="modal-result" id="tutModalResult"></div>
     <div class="modal-hand" id="tutModalHand"></div>
-    <div class="modal-explain" id="tutModalExplain"></div>
+    <div class="modal-explain"><div class="me-in sfade" id="tutModalExplain"></div></div>
     <div class="btn-row"><button type="button" class="btn-menu" data-menu="tut" data-i18n="menu">メニュー</button><button class="next-btn" id="tutModalNext"></button></div>
   </div>
 </div>
