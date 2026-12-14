@@ -1607,6 +1607,8 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   .rules-chip .gear{ display:inline-flex; font-size:1em; }
   .rules-modal-box{ display:flex; flex-direction:column; overflow:hidden; }
   .modal-box > #rulesSheetBody{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  /* スクロールバーを文字に重ねない: 右に 10px の余白を足し、同じだけ外へずらす（中身の位置は変えず、スクロールバーだけを枠の余白に出す）（ブラックジャック版と同じ） */
+  .modal-box > #rulesSheetBody{ padding-right:10px; margin-right:-10px; }
   .modal-box .modal-close-btn{ background:#2a5a4c; position:static; box-shadow:none; margin-top:2px; font-weight:400; font-size:calc(0.9rem * var(--ts-ui)) !important; }
   @media (orientation:landscape) and (max-height:520px){
     .modal-box .modal-close-btn{ display:block; width:fit-content; min-width:min(280px,100%); max-width:100%; white-space:nowrap; padding-left:20px; padding-right:20px; margin-left:auto; margin-right:auto; min-height:42px; padding-top:8px; padding-bottom:8px; }
