@@ -1635,7 +1635,7 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
 </head>
 <body>
 
-<h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">Games</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">ポーカー</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
+<h1><a class="site-parent" href="https://happytaro0103.github.io/games/" data-games-page data-i18n="siteParent">Games</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">ポーカー</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
 
 <div class="storage-warning" id="storageWarning" data-i18n="storageWarning">この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。</div>
 
@@ -2301,9 +2301,13 @@ function applyStaticI18n(){
   document.querySelectorAll('[data-page]').forEach(el => {
     el.setAttribute('href', LANG_DIR[LANG] + el.dataset.page);
   });
-  // 規約・お問い合わせは、親ページ（Games）の全アプリ共通のページ
+  // 規約・お問い合わせは、親ページの全アプリ共通のページ
   document.querySelectorAll('[data-site-page]').forEach(el => {
     el.setAttribute('href', 'https://happytaro0103.github.io/' + LANG_DIR[LANG].replace('./', '') + el.dataset.sitePage);
+  });
+  // 上段の「Games」は、Games の一覧（/games/）の今の言語のページ
+  document.querySelectorAll('[data-games-page]').forEach(el => {
+    el.setAttribute('href', 'https://happytaro0103.github.io/games/' + LANG_DIR[LANG].replace('./', ''));
   });
   const m = META[LANG] || META_JA;
   document.title = m.title;
