@@ -1094,8 +1094,12 @@ footer .footer-links a:not(:first-child) {
   /* 下端はフッターのすぐ上（--foot-h は表示するときに JS で測る）。案内が出ていても「規約・プライバシー」などが見えて押せるように */
   .tut-pop{ position:fixed; top:0; left:0; right:0; bottom:var(--foot-h,0px); z-index:60; display:none; align-items:flex-end; justify-content:center; padding:0 12px calc(env(safe-area-inset-bottom) + 12px); background:transparent; -webkit-tap-highlight-color:transparent; }
   /* 自分で開いた復習のポップアップは、背景を少し暗くする（自動で出る入門の案内は暗くしない） */
-  #revPop.show, #impPop.show{ background:rgba(0,0,0,0.45); }
+  #revPop.show, #impPop.show, #expPop.show{ background:rgba(0,0,0,0.45); }
   /* インポートの確認：左に項目、中に今の記録、右にこのファイル（バカラ版と同じ） */
+  .exp-opt{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:8px 0 0;padding:8px 12px;border:1px solid var(--link);border-radius:14px;background:transparent;color:var(--text);font-family:inherit;font-size:1rem;line-height:1.4;cursor:pointer}
+  .exp-opt small{display:block;color:var(--muted);font-size:0.75rem;overflow-wrap:anywhere}
+  #expOverNote{margin:6px 0 16px}
+  #expCancel{margin-top:14px;flex:1}
   .imp-table{ width:100%; border-collapse:collapse; font-size:calc(0.85rem * var(--ts)); margin:6px 0 8px; }
   .imp-table th, .imp-table td{ padding:5px 4px; border-bottom:1px solid rgba(255,255,255,0.12); text-align:right; font-weight:normal; }
   .imp-table th{ color:var(--muted); font-size:0.75rem; }
@@ -1916,6 +1920,16 @@ table.chart-table.hand-grid td.act-fold{ background:var(--surface-2); color:var(
   </div>
 </div>
 
+<!-- エクスポートの2回目から：上書き保存か、名前を付けて保存かを選ぶ（3つのゲームで同じ） -->
+<div class="tut-pop" id="expPop" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+  <div class="tut-pop-box"><div class="tp-in sfade">
+    <div class="tut-pop-title" id="expTitle"></div>
+    <button type="button" class="exp-opt" id="expOver"><span></span><small></small></button>
+    <p class="imp-note" id="expOverNote"></p>
+    <button type="button" class="exp-opt" id="expNew"><span></span><small></small></button>
+    <div class="tut-pop-btns"><button type="button" class="tut-pop-close" id="expCancel"></button></div></div>
+  </div>
+</div>
 <div class="tut-pop" id="impPop" role="dialog" aria-modal="true" aria-labelledby="impTitle">
   <div class="tut-pop-box"><div class="tp-in sfade">
     <div class="tut-pop-title" id="impTitle"></div>
@@ -2517,25 +2531,41 @@ function renderExportStatus(){
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if(!p) navigator.storage.persist(); }).catch(() => {}); }catch(e){}
 
 // ---------- 学習記録の書き出し・読み込み ----------
-function exportProgress(){
-  try{
-    // app：どのアプリのファイルかの印（ブラックジャック版・バカラ版のファイルを取り違えて読み込まないため）
-    const data = JSON.stringify(Object.assign({ app:'poker', v:1 }, buildStateObject(), { exportedAt: Date.now() }), null, 2);   // exportedAt：保存した時刻（インポートの確認で、いつのファイルかを出すため）
-    const blob = new Blob([data], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    // ファイル名の日時は、使っている端末の地域の時刻（toISOString は世界標準時なので、日本では朝9時前に前の日の日付になっていた）。時刻まで付けて、同じ日に何回取っても名前が重ならず、名前順＝新しい順にする（バカラ版と同じ）
-    const d = new Date(), z = n => String(n).padStart(2, '0');
-    a.href = url;
-    a.download = 'poker-progress-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.json';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    saveExportMeta({ at: Date.now(), sig: recordSig() });
-    renderExportStatus();
-  }catch(e){
-    alert(L('エクスポートに失敗しました: ', 'Export failed: ', 'Error al exportar: ', '匯出失敗：', '내보내기에 실패했습니다: ') + e.message);
-  }
+// app：どのアプリのファイルかの印（ほかのゲームのファイルを取り違えて読み込まないため）。exportedAt：保存した時刻（インポートの確認で、いつのファイルかを出すため）
+const exportFile = name => new File([JSON.stringify(Object.assign({ app:'poker', v:1 }, buildStateObject(), { exportedAt: Date.now() }), null, 2)], name, { type:'application/json' });
+// ファイル名の日時は、使っている端末の地域の時刻（toISOString は世界標準時なので、日本では朝9時前に前の日の日付になる）。時刻まで付けて、名前順＝新しい順にする
+function exportName(){
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  return 'poker-progress-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.json';
 }
+function exported(name){ saveExportMeta({ at: Date.now(), sig: recordSig(), f: name }); renderExportStatus(); }   // f：前回のファイルの名前（上書き保存で使う）
+function exportNew(){
+  closeExportPop();
+  try{
+  const name = exportName(), url = URL.createObjectURL(exportFile(name)), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exported(name);
+  }catch(e){ alert(L('エクスポートに失敗しました: ', 'Export failed: ', 'Error al exportar: ', '匯出失敗：', '내보내기에 실패했습니다: ') + e.message); }
+}
+// 上書き保存：ブラウザのダウンロードは同じ名前でも別のファイルになるので、共有の画面（「"ファイル"に保存」）で前と同じ名前のまま保存する
+function exportOver(){
+  closeExportPop();
+  const name = loadExportMeta().f;
+  navigator.share({ files: [exportFile(name)] }).then(() => exported(name)).catch(e => { if(e.name !== 'AbortError') alert(L('上書き保存の画面を開けませんでした。「名前を付けて保存」を使ってください。', 'The overwrite screen could not be opened. Please use “Save as a new file”.', 'No se pudo abrir la pantalla para sobrescribir. Usa «Guardar como archivo nuevo».', '無法開啟覆寫的畫面。請使用「另存新檔」。', '덮어쓰기 화면을 열 수 없습니다. ‘새 파일로 저장’을 사용하세요.')); });
+}
+// 2回目からは、上書き保存か、名前を付けて保存かを選ぶ。前の名前が分からないときと、共有の画面が使えない端末では、選ばずに名前を付けて保存する
+function exportProgress(){
+  const f = (loadExportMeta() || {}).f;
+  if(!f || !navigator.canShare || !navigator.canShare({ files: [exportFile(f)] })) return exportNew();
+  const set = (id, a, b) => { const e = document.getElementById(id); e.querySelector('span').textContent = a; e.querySelector('small').textContent = b; };
+  document.getElementById('expTitle').textContent = L('保存のしかた', 'How to save', 'Cómo guardar', '儲存方式', '저장 방법');
+  set('expOver', L('上書き保存', 'Overwrite', 'Sobrescribir', '覆寫儲存', '덮어쓰기'), f); set('expNew', L('名前を付けて保存', 'Save as a new file', 'Guardar como archivo nuevo', '另存新檔', '새 파일로 저장'), exportName());
+  document.getElementById('expOverNote').textContent = L('次の画面で「"ファイル"に保存」を選び、前と同じ場所に保存します。「置き換える」を選ぶと、前のファイルは残りません。', 'On the next screen, choose “Save to Files” and save to the same place as before. If you choose “Replace”, the previous file is not kept.', 'En la pantalla siguiente, elige «Guardar en Archivos» y guárdalo en el mismo lugar que antes. Si eliges «Reemplazar», el archivo anterior no se conserva.', '在下一個畫面選擇「儲存到檔案」，並儲存到和上次相同的位置。選擇「取代」後，之前的檔案不會保留。', '다음 화면에서 ‘파일에 저장’을 선택해 이전과 같은 위치에 저장합니다. ‘대치’를 선택하면 이전 파일은 남지 않습니다.');
+  document.getElementById('expCancel').textContent = L('やめる', 'Cancel', 'Cancelar', '取消', '그만두기');
+  setFootH(); document.getElementById('expPop').classList.add('show');
+}
+function closeExportPop(){ document.getElementById('expPop').classList.remove('show'); }
 // ---------- インポートの確認・元に戻す（バカラ版・ブラックジャック版と同じ） ----------
 // 記録の中身（ファイルの中身からも、今の記録からも同じ形で数える）
 function recordSummary(o){
@@ -2617,6 +2647,10 @@ document.getElementById('exportProgressBtn').addEventListener('click', exportPro
 document.getElementById('importProgressBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
 document.getElementById('undoBtn').addEventListener('click', doUndo);
 document.getElementById('impCancel').addEventListener('click', closeImportCheck);
+document.getElementById('expCancel').addEventListener('click', closeExportPop);
+document.getElementById('expOver').addEventListener('click', exportOver);
+document.getElementById('expNew').addEventListener('click', exportNew);
+document.getElementById('expPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) closeExportPop(); });
 document.getElementById('impPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) closeImportCheck(); });
 document.getElementById('impGo').addEventListener('click', () => { const f = impPending; if(!f) return; saveUndo('import'); closeImportCheck(); applyImport(f); });
 document.getElementById('importFileInput').addEventListener('change', (e) => { const f = e.target.files[0]; if(f) importProgress(f); e.target.value = ''; });
